@@ -2,7 +2,6 @@ package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
 
-
 import org.kohsuke.stapler.DataBoundConstructor;
 
 import hudson.EnvVars;

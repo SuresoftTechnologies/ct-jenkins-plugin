@@ -1,12 +1,13 @@
 package com.codescroll.plugins.controllertester;
 
+import java.io.File;
 import java.io.IOException;
 
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.StaplerRequest;
 
-import com.codescroll.plugins.controllertester.util.KeyConstant;
-import com.codescroll.plugins.controllertester.util.License;
+import com.codescroll.plugins.controllertester.model.License;
+import com.codescroll.plugins.controllertester.util.Const;
 
 import hudson.EnvVars;
 import hudson.Extension;
@@ -22,27 +23,32 @@ import net.sf.json.JSONObject;
 
 public class CTBuildWrapper extends SimpleBuildWrapper {
 	
+	private static final String CT_LIC = "ct.lic";
+	
 	// Installed CT Path
 	private String ctPath;
 	
 	// License Properties 
 	private String licenseOption;
+	private String licenseFilePath;
 	
 	private String serverOs;
 	private String serverIp;
 	private String port;
 	
 	@DataBoundConstructor
-	public CTBuildWrapper(String ctPath, String licenseOption, String serverOs, String serverIp, String port) {
+	public CTBuildWrapper(String ctPath, String licenseOption, String licenseFilePath, String serverOs, String serverIp,
+			String port) {
 		this.ctPath = ctPath;
 		this.licenseOption = licenseOption;
+		this.licenseFilePath = Util.fixNull(licenseFilePath);
 		this.serverOs = Util.fixNull(serverOs);
 		this.serverIp = Util.fixNull(serverIp);
 		this.port = Util.fixNull(port);
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 
-		globalDescriptor.setGlobal(ctPath, licenseOption, serverOs, serverIp, port);
+		globalDescriptor.setGlobal(ctPath, licenseOption, licenseFilePath, serverOs, serverIp, port);
 	}
 	
 	public String getCtPath() {
@@ -51,6 +57,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	
 	public String getLicenseOption() {
 		return licenseOption;
+	}
+
+	public String getLicenseFilePath() {
+		return licenseFilePath;
 	}
 
 	public String getServerOs() {
@@ -71,11 +81,55 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		
-		context.env(KeyConstant.CTPATH, globalDescriptor.getGlobalCtPath());
-		context.env(KeyConstant.SERVER_OS, globalDescriptor.getGlobalServerOs());
-		context.env(KeyConstant.SERVER_IP, globalDescriptor.getGlobalServerIp());
-		context.env(KeyConstant.PORT, globalDescriptor.getGlobalPort());
-		context.env(KeyConstant.LICENSE_TYPE, License.getLicenseOption(globalDescriptor.getGlobalLicenseOption()));
+		context.env(Const.CTPATH, globalDescriptor.getGlobalCtPath());
+		context.env(Const.SERVER_OS, globalDescriptor.getGlobalServerOs());
+		context.env(Const.SERVER_IP, globalDescriptor.getGlobalServerIp());
+		context.env(Const.PORT, globalDescriptor.getGlobalPort());
+		
+		String type;
+		
+		// Const - enum 하나로
+		// TODO 수정
+		if (licenseOption.equals(License.FLOATING.name())) {
+			
+			type = License.FLOATING.getLicenseNumber();
+			
+		} else if (licenseOption.equals(License.NODELOCKED.name())) {
+			
+			copyLicense();
+			type = License.NODELOCKED.getLicenseNumber();
+			
+		} else {
+			
+			type = License.NONE.getLicenseNumber();
+			
+		}
+		
+		context.env(Const.LICENSE_TYPE, type);
+		
+	}
+	
+	// TODO admin이 아닌 경우 테스트
+	private void copyLicense() {
+		
+		FilePath ctInstalledLicensePath = getLicPath(ctPath);
+		FilePath localLicenseFilePath = getLicPath(licenseFilePath);
+		
+		try {
+			localLicenseFilePath.copyTo(ctInstalledLicensePath);
+		} catch (IOException e) {
+			e.printStackTrace();
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+			Thread.currentThread().interrupt();
+		}
+		
+	}
+	
+	private FilePath getLicPath(String rootPathString) {
+		
+		FilePath rootPath = new FilePath(new File(rootPathString));
+		return new FilePath(rootPath, CT_LIC);
 		
 	}
 	
@@ -87,6 +141,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		// License Properties 
 		private String globalLicenseOption;
+		private String globalLicenseFilePath;
 		private String globalServerOs;
 		private String globalServerIp;
 		private String globalPort;
@@ -95,9 +150,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			load();
 		}
 
-		public void setGlobal(String globalCtPath, String globalLicenseOption, String globalServerOs, String globalServerIp, String globalPort) {
+		public void setGlobal(String globalCtPath, String globalLicenseOption, String globalLicenseFilePath, String globalServerOs, String globalServerIp, String globalPort) {
 			this.globalCtPath = globalCtPath;
 			this.globalLicenseOption = globalLicenseOption;
+			this.globalLicenseFilePath = globalLicenseFilePath;
 			this.globalServerOs = globalServerOs;
 			this.globalServerIp = globalServerIp;
 			this.globalPort = globalPort;
@@ -110,6 +166,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		public String getGlobalLicenseOption() {
 			return globalLicenseOption;
+		}
+		
+		public String getGlobalLicenseFilePath() {
+			return globalLicenseFilePath;
 		}
 		
 		public String getGlobalServerOs() {

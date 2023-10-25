@@ -24,16 +24,16 @@ public class PathFinder {
     }
 	
 	public static String cutNPartsFromEnd(String path, int n) {
-        String[] parts = path.replace("\\", "/").split("/");
+        String[] parts = path.replace(Const.REV_SEPARATOR, Const.SEPARATOR).split(Const.SEPARATOR);
         if (n >= parts.length) {
-            return "";
+            return Const.EMPTY;
         }
 
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < parts.length - n; i++) {
             result.append(parts[i]);
             if (i < parts.length - n - 1) {
-                result.append("/");
+                result.append(Const.SEPARATOR);
             }
         }
         return result.toString();
@@ -47,7 +47,7 @@ public class PathFinder {
 		}
 		
 		int maxFrequency = 0;
-		String maxFrequencyPath = "";
+		String maxFrequencyPath = Const.EMPTY;
 
         for (Map.Entry<String, Integer> entry : frequency.entrySet()) {
             if (entry.getValue() > maxFrequency) {

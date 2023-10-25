@@ -1,0 +1,61 @@
+package com.codescroll.plugins.controllertester.util;
+
+public class Const {
+
+	// common
+	public static final String EMPTY = "";
+	public static final String BLANK = " ";
+	public static final String COMMA = ",";
+	public static final String SINGLE_QUOTE = "\'";
+	public static final String SEPARATOR = "/";
+	public static final String REV_SEPARATOR = "\\";
+	
+	// command
+	public static final String CMD_CMD_EXE = "cmd.exe";
+	public static final String CMD_CSC_EXE= "csc.exe";
+	public static final String CMD_C = "/C";
+	public static final String CMD_G = "-g";
+	public static final String CMD_E = "-e";
+	public static final String CMD_W = "-w";
+	public static final String CMD_O = "-O";
+	public static final String CMD_PROJECT = "-p";
+	public static final String CMD_INI = "--ini";
+	
+	public static final String CMD_IMPORT = "--import";
+	public static final String CMD_PATH = "--path";
+	public static final String CMD_INCLUDE_SRC = "--include-src";
+	public static final String CMD_INCLUDE_TCH = "--include-tch";
+	
+	public static final String CMD_SYNC_SOURCE = "--sync-source";
+	public static final String CMD_ADD_SOURCE = "--add";
+	public static final String CMD_DELETE_SOURCE = "--delete";
+	
+	public static final String CMD_IMPORT_TEAM_PROJECT = "--import-team-project";
+	public static final String CMD_PROJECT_NAME = "--project-name";
+	public static final String CMD_ADDRESS = "--address";
+	public static final String CMD_PORT = "--port";
+	
+	public static final String CMD_SELF_HEALING = "--self-healing";
+	public static final String CMD_RETRY_COUNT = "--retry";
+	public static final String CMD_AUTO_COMMIT = "--auto-commit";
+	public static final String CMD_RESULT_PATH = "--result-path";
+	
+	// replace constant
+	public static final String CTPATH = "$CTPATH";
+	
+	public static final String SERVER_IP = "$SERVER_IP";
+	public static final String SERVER_OS = "$SERVER_OS";
+	public static final String PORT = "$PORT";
+	public static final String LICENSE_TYPE = "$LICENSE_TYPE";
+	
+	public static final String NAME = "$NAME";
+	public static final String REMOTE_TARGET = "$REMOTE_TARGET";
+	public static final String OUTPUT_DIR = "$OUTPUT_DIR";
+	public static final String HTML = "$HTML";
+	public static final String PDF = "$PDF";
+	
+	public static final String ANALYSIS = "$ANALYSIS";
+	public static final String RUN_TEST = "$RUN_TEST";
+	
+	private Const() {}
+}

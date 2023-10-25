@@ -1,0 +1,83 @@
+package com.codescroll.plugins.controllertester.model;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
+
+import com.codescroll.plugins.controllertester.Command;
+import com.codescroll.plugins.controllertester.PathProvider;
+import com.codescroll.plugins.controllertester.util.Const;
+
+import hudson.FilePath;
+import hudson.util.ArgumentListBuilder;
+
+public class GeneralProject extends CTProject {
+
+	private static final String PROJECT_NAME = "PROJECT_NAME";
+	
+	public GeneralProject(String localProjectPath) throws IOException, InterruptedException {
+		FilePath tempProjectPath = PathProvider.getInstance().getTempProjectPath();
+		copyProject(tempProjectPath, localProjectPath);
+		this.projectName = getProjectNameFromCtMacro();
+	}
+	
+	@Override
+	public Command getImportProjectCommand() {
+		return new Command() {
+			
+			@Override
+			public String getErrorMessage() {
+				return "Failed to import project";
+			}
+			
+			@Override
+			public ArgumentListBuilder getCommand() {
+				ArgumentListBuilder cmd = PathProvider.getInstance().getCommandBuilder();
+				cmd.add(Const.CMD_IMPORT, Const.CMD_O);
+
+				String pathOption = PathProvider.getInstance().getTempProjectPath().getRemote();
+				String finalOption = String.join(Const.BLANK, 
+						Const.CMD_PATH, wrapSingleQuote(pathOption), 
+						Const.CMD_INCLUDE_SRC, 
+						Const.CMD_INCLUDE_TCH);
+
+				cmd.addQuoted(finalOption);
+
+				return cmd;
+			}
+		};
+	}
+	
+	private void copyProject(FilePath tempProjectPath, String localProjectPath) throws IOException, InterruptedException {
+		FilePath resolvedLocalProjectPath = new FilePath(new File(localProjectPath));
+		resolvedLocalProjectPath.copyRecursiveTo(tempProjectPath);
+	}
+	
+	private String getProjectNameFromCtMacro() {
+		String parsedName = Const.EMPTY;
+		
+		// json parser
+		JSONParser parser = new JSONParser();
+		FilePath macroFilePath = PathProvider.getInstance().getCtMacroFilePath();
+		
+		try (InputStream reader = macroFilePath.read()){
+			Reader fileReader = new InputStreamReader(reader);
+			JSONObject json = (JSONObject) parser.parse(fileReader);
+			parsedName = (String) json.get(PROJECT_NAME);
+			
+		} catch (IOException | ParseException e) {
+			e.printStackTrace();
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+			Thread.currentThread().interrupt();
+		} 
+		
+		return parsedName;
+	}
+}
