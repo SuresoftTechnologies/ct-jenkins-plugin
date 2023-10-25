@@ -9,7 +9,19 @@
 				</f:entry>
 		    </f:nested>
 	    </f:radio>
-		
+		<f:radio name="projectOption" title="CT 팀 프로젝트" value="teamProject" checked="${instance.projectOption == 'teamProject'}">
+		    <f:nested>
+		    	<f:entry title="프로젝트 이름" field="projectName">
+					<f:textbox></f:textbox>
+				</f:entry>
+				<f:entry title="팀 서버 주소" field="address">
+					<f:textbox></f:textbox>
+				</f:entry>
+				<f:entry title="팀 서버 포트" field="port">
+					<f:textbox></f:textbox>
+				</f:entry>
+		    </f:nested>
+	    </f:radio>
 	</f:entry>
 	
 	<f:entry title="소스코드 설정">
@@ -28,6 +40,16 @@
     </f:entry>
 	
 	<f:entry title="테스트 설정">
+		<f:optionalBlock title="Self Healing" field="selfHealing" inline="true">
+			<f:nested>
+				<f:entry title="Auto-commit" field="autoCommit">
+					<f:checkbox></f:checkbox>
+				</f:entry>
+				<f:entry title="재시도 횟수" field="retryCount">
+					<f:number min="1" max="100" default="1" style="width: 100px;"></f:number>
+				</f:entry>
+			</f:nested>
+		</f:optionalBlock>
 		<f:entry title="리눅스 환경에서 테스트 (RTV Test)" field="isRtvTest">
 			<f:checkbox></f:checkbox>
 		</f:entry>
