@@ -1,13 +1,12 @@
 package com.codescroll.plugins.controllertester.util;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 
 import com.codescroll.plugins.controllertester.PathProvider;
 
@@ -67,17 +66,10 @@ public class ResourceFileUtil {
 		String resourcePath = resourceInfo.resourcePath();
 
 		String line = Const.EMPTY;
-		// TODO utf-8
 		try (InputStream is = ResourceFileUtil.class.getResourceAsStream(resourcePath)) {
-
-			BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(is));
-
-			// TODO 한번에 읽기
-			String tempLine;
-			while ((tempLine = bufferedReader.readLine()) != null ) {
-				line = line.concat(tempLine).concat(System.lineSeparator());
-			}
-
+			
+			line = new Scanner(is, StandardCharsets.UTF_8).useDelimiter("\\A").next();
+			
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
