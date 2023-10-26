@@ -1,6 +1,8 @@
 package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.servlet.ServletException;
 
@@ -16,6 +18,7 @@ import com.codescroll.plugins.controllertester.model.SyncSourceCommand;
 import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
+import com.codescroll.plugins.controllertester.util.PathFinder;
 import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 import com.google.inject.Inject;
 
@@ -29,6 +32,7 @@ import hudson.model.Item;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.plugins.git.UserRemoteConfig;
+import hudson.plugins.git.util.GitUtils;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
@@ -76,23 +80,19 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean htmlReport;
 	private boolean pdfReport;
 	
-	// Advanced
-	private String mappingFilePath;
-	
 	@DataBoundConstructor
-	public CTDefaultBuilder(String projectOption, String localProjectPath, String gitSourcePath, 
-			String gitSourceBranch, String projectName, String address, String port, 
-			String gitSourceRootPath, String credentialsId, boolean isRtvTest, 
-			boolean selfHealing, boolean autoCommit, String retryCount, 
-			boolean htmlReport, boolean pdfReport, String mappingFilePath) {
+	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String address,
+			String port, String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
+			boolean isRtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
+			boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.projectName = projectName;
 		this.address = address;
 		this.port = port;
 		this.gitSourcePath = gitSourcePath;
-		this.gitSourceBranch = gitSourceBranch;
 		this.gitSourceRootPath = gitSourceRootPath;
+		this.gitSourceBranch = gitSourceBranch;
 		this.credentialsId = credentialsId;
 		this.isRtvTest = isRtvTest;
 		this.selfHealing = selfHealing;
@@ -100,25 +100,23 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.retryCount = retryCount;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
-		this.mappingFilePath = mappingFilePath;
 	}
 	
-	public String getRepoOption() { return projectOption; }
+	public String getProjectOption() { return projectOption; }
 	public String getLocalProjectPath() { return localProjectPath; }
 	public String getProjectName() { return projectName; }
 	public String getAddress() { return address; }
 	public String getPort() { return port; }
-	public String getGitProjectPath() { return gitSourcePath; }
-	public String getGitProjectBranch() { return gitSourceBranch; }
-	public String getGitProjectRootPath() { return gitSourceRootPath; }
+	public String getGitSourcePath() { return gitSourcePath; }
+	public String getGitSourceBranch() { return gitSourceBranch; }
+	public String getGitSourceRootPath() { return gitSourceRootPath; }
 	public String getCredentialsId() { return credentialsId; }
-	public boolean isRtvTest() { return isRtvTest; }
-	public boolean isSelfHealing() { return selfHealing; }
-	public boolean isAutoCommit() { return autoCommit; }
+	public boolean getRtvTest() { return isRtvTest; }
+	public boolean getSelfHealing() { return selfHealing; }
+	public boolean getAutoCommit() { return autoCommit; }
 	public String getRetryCount() { return retryCount; }
-	public boolean isHtmlReport() { return htmlReport; }
-	public boolean isPdfReport() { return pdfReport; }
-	public String getMappingFilePath() { return mappingFilePath; }
+	public boolean getHtmlReport() { return htmlReport; }
+	public boolean getPdfReport() { return pdfReport; }
 	
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
@@ -147,18 +145,27 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		GitRepositoryUtil.cloneSources(gitInfo, run, env, listener);
 		
+		// 기존 프로젝트 소스코드와 클론한 소스코드 비교해서 삭제된 파일 찾기
+		List<FilePath> importedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
+		List<FilePath> clonedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getTempSourcesPath());
+		List<String> deletedList = GitRepositoryUtil.getChangedFiles(importedSourcePaths, clonedSourcePaths);
+		
 		// 최신 소스코드 반영
 		listener.getLogger().println("Update Source Code from SCM");
 		GitRepositoryUtil.updateSourceCode(gitSourceRootPath);
-		// TODO 추가, 삭제된 파일 동기화
-		commandExecutor.execute(new SyncSourceCommand(projectName, null, null));
+		
+		// 기존의 프로젝트 소스코드와 덮어쓴 소스코드 비교해서 추가된 파일 찾기
+		List<FilePath> replacedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
+		List<String> addedList = GitRepositoryUtil.getChangedFiles(replacedSourcePaths, importedSourcePaths);
+		
+		commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
 		
 		// execute
-		commandExecutor.execute(new IniExecutionCommand(env, projectName, true, true));
+		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));
 		
 		if (selfHealing) {
-			commandExecutor.execute(new SelfHealingCommand(projectName, retryCount, autoCommit));
-			commandExecutor.execute(new IniExecutionCommand(env, projectName + "_temp", false, false));
+			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit));
+			commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName() + "_temp", false, false));
 		}
 	}
 	
@@ -225,9 +232,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		public ListBoxModel doFillCredentialsIdItems(@AncestorInPath Item project,
-				@QueryParameter String gitProjectPath,
+				@QueryParameter String gitSourcePath,
 				@QueryParameter String credentialsId) {
-			return delegate.doFillCredentialsIdItems(project, gitProjectPath, credentialsId);
+			return delegate.doFillCredentialsIdItems(project, gitSourcePath, credentialsId);
 		}
 
 		@RequirePOST
@@ -239,15 +246,24 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
         }
 		
 		@RequirePOST
-		public FormValidation doCheckUrl(@AncestorInPath Item item,
-									    @QueryParameter String credentialsId,
-									    @QueryParameter String gitProjectPath) throws IOException, InterruptedException {
-			return delegate.doCheckUrl(item, credentialsId, gitProjectPath);
+		public FormValidation doCheckGitSourcePath(@AncestorInPath Item item,
+										@QueryParameter String credentialsId,
+										@QueryParameter String gitSourcePath
+									    ) throws IOException, InterruptedException {
+			return delegate.doCheckUrl(item, credentialsId, gitSourcePath);
 		}
 		
 		@RequirePOST
-		public FormValidation doCheckGitSourcePath(@QueryParameter String gitSourcePath) throws IOException, ServletException {
-            if (gitSourcePath.isEmpty()) {
+		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
+										@QueryParameter String gitSourcePath,
+									    @QueryParameter String credentialsId
+									    ) throws IOException, InterruptedException {
+			return delegate.doCheckCredentialsId(item, gitSourcePath, credentialsId);
+		}
+		
+		@RequirePOST
+		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
+            if (gitSourceBranch.isEmpty()) {
             	return FormValidation.error("필수 입력란입니다.");
             }
             return FormValidation.ok();
@@ -260,14 +276,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			}
 			return FormValidation.ok();
 		}
-		
-		@RequirePOST
-		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
-            if (gitSourceBranch.isEmpty()) {
-            	return FormValidation.error("필수 입력란입니다.");
-            }
-            return FormValidation.ok();
-        }
 		
 		@Override
 		public String getDisplayName() {

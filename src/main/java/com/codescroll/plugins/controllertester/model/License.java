@@ -14,4 +14,18 @@ public enum License {
 	public String getLicenseNumber() {
 		return licenseNumber;
 	}
+	
+	public static String getLicenseOption(String option) {
+		
+		if (option.equals(FLOATING.name())) {
+			return FLOATING.getLicenseNumber();
+			
+		} else if (option.equals(NODELOCKED.name())) {
+			return NODELOCKED.getLicenseNumber();
+			
+		} else {
+			return NONE.getLicenseNumber();
+		}
+		
+	}
 }

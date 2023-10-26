@@ -12,6 +12,7 @@ import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
 import com.cloudbees.plugins.credentials.domains.URIRequirementBuilder;
 import com.codescroll.plugins.controllertester.PathProvider;
+import com.codescroll.plugins.controllertester.model.FileList;
 import com.codescroll.plugins.controllertester.model.GitInfo;
 
 import hudson.AbortException;
@@ -52,6 +53,26 @@ public class GitRepositoryUtil {
 		client.checkoutBranch(gitInfo.branch(), client.revParse(revName).getName());
 	}
 
+	public static List<String> getChangedFiles(List<FilePath> originalList, List<FilePath> newList) throws IOException, InterruptedException {
+		
+		List<String> changedList = new ArrayList<>();
+		
+		for (FilePath originalChildPath : originalList) {
+			for (FilePath newChildPath : newList) {
+				if (Objects.equals(originalChildPath.getName(), newChildPath.getName())) {
+					originalList.remove(originalChildPath);
+					newList.remove(newChildPath);
+				}
+			}
+		}
+		
+		for (FilePath cleanedOriginal : originalList) {
+			changedList.add(cleanedOriginal.getRemote());
+		}
+		
+		return changedList;
+	}
+	
 
 	// import 이후에 사용할 소스코드 덮어쓰는 함수
 	public static void updateSourceCode(String gitSourceRootPath) throws IOException, InterruptedException {
@@ -69,7 +90,7 @@ public class GitRepositoryUtil {
     	
     	List<FilePath> originList = PathFinder.getAllChildren(originPath);
     	List<FilePath> userSourceList = PathFinder.getAllChildren(userSourcePath);
-    	
+
     	List<String> originCommonToken = new ArrayList<>();
     	
     	String tempChildToken = Const.EMPTY;
