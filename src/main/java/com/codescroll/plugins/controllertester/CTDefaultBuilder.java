@@ -158,14 +158,14 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		List<FilePath> replacedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
 		List<String> addedList = GitRepositoryUtil.getChangedFiles(replacedSourcePaths, importedSourcePaths);
 		
-		commandExecutor.execute(new SyncSourceCommand(projectName, addedList, deletedList));
+		commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
 		
 		// execute
 		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));
 		
 		if (selfHealing) {
-			commandExecutor.execute(new SelfHealingCommand(projectName, retryCount, autoCommit));
-			commandExecutor.execute(new IniExecutionCommand(env, projectName + "_temp", false, false));
+			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit));
+			commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName() + "_temp", false, false));
 		}
 	}
 	
