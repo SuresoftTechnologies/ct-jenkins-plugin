@@ -12,7 +12,6 @@ import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
 import com.cloudbees.plugins.credentials.domains.URIRequirementBuilder;
 import com.codescroll.plugins.controllertester.PathProvider;
-import com.codescroll.plugins.controllertester.model.FileList;
 import com.codescroll.plugins.controllertester.model.GitInfo;
 
 import hudson.AbortException;
