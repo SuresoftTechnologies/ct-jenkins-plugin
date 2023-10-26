@@ -9,30 +9,29 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
-import com.codescroll.plugins.controllertester.project.CTGeneralProject;
-import com.codescroll.plugins.controllertester.project.ProjectManager;
-import com.codescroll.plugins.controllertester.util.GitInfo;
-import com.codescroll.plugins.controllertester.util.KeyConstant;
-import com.codescroll.plugins.controllertester.util.PathProvider;
+import com.codescroll.plugins.controllertester.model.CTProject;
+import com.codescroll.plugins.controllertester.model.GitInfo;
+import com.codescroll.plugins.controllertester.model.SelfHealingCommand;
+import com.codescroll.plugins.controllertester.model.SyncSourceCommand;
+import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
+import com.codescroll.plugins.controllertester.util.Const;
+import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
+import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 import com.google.inject.Inject;
 
-import hudson.AbortException;
 import hudson.EnvVars;
 import hudson.Extension;
 import hudson.FilePath;
 import hudson.Launcher;
-import hudson.Launcher.ProcStarter;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
 import hudson.model.Item;
-import hudson.model.Result;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.plugins.git.UserRemoteConfig;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
-import hudson.util.ArgumentListBuilder;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
 import jenkins.tasks.SimpleBuildStep;
@@ -40,9 +39,7 @@ import jenkins.tasks.SimpleBuildStep;
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
 	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, ct/ini/*.ini";
-	
 	private static final String GENERAL_PROJECT = "generalProject";
-	private static final String TEAM_PROJECT = "teamProject";
 	
 	/**
 	 * Repository Option
@@ -79,19 +76,23 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean htmlReport;
 	private boolean pdfReport;
 	
+	// Advanced
+	private String mappingFilePath;
+	
 	@DataBoundConstructor
-	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String address,
-			String port, String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
-			boolean isRtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
-			boolean pdfReport) {
+	public CTDefaultBuilder(String projectOption, String localProjectPath, String gitSourcePath, 
+			String gitSourceBranch, String projectName, String address, String port, 
+			String gitSourceRootPath, String credentialsId, boolean isRtvTest, 
+			boolean selfHealing, boolean autoCommit, String retryCount, 
+			boolean htmlReport, boolean pdfReport, String mappingFilePath) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.projectName = projectName;
 		this.address = address;
 		this.port = port;
 		this.gitSourcePath = gitSourcePath;
-		this.gitSourceRootPath = gitSourceRootPath;
 		this.gitSourceBranch = gitSourceBranch;
+		this.gitSourceRootPath = gitSourceRootPath;
 		this.credentialsId = credentialsId;
 		this.isRtvTest = isRtvTest;
 		this.selfHealing = selfHealing;
@@ -99,185 +100,101 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.retryCount = retryCount;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
+		this.mappingFilePath = mappingFilePath;
 	}
 	
+	public String getRepoOption() { return projectOption; }
+	public String getLocalProjectPath() { return localProjectPath; }
+	public String getProjectName() { return projectName; }
+	public String getAddress() { return address; }
+	public String getPort() { return port; }
+	public String getGitProjectPath() { return gitSourcePath; }
+	public String getGitProjectBranch() { return gitSourceBranch; }
+	public String getGitProjectRootPath() { return gitSourceRootPath; }
+	public String getCredentialsId() { return credentialsId; }
+	public boolean isRtvTest() { return isRtvTest; }
+	public boolean isSelfHealing() { return selfHealing; }
+	public boolean isAutoCommit() { return autoCommit; }
+	public String getRetryCount() { return retryCount; }
+	public boolean isHtmlReport() { return htmlReport; }
+	public boolean isPdfReport() { return pdfReport; }
+	public String getMappingFilePath() { return mappingFilePath; }
 	
-
-	public String getProjectOption() {
-		return projectOption;
-	}
-
-
-
-	public String getLocalProjectPath() {
-		return localProjectPath;
-	}
-
-
-
-	public String getProjectName() {
-		return projectName;
-	}
-
-
-
-	public String getAddress() {
-		return address;
-	}
-
-
-
-	public String getPort() {
-		return port;
-	}
-
-
-
-	public String getGitSourcePath() {
-		return gitSourcePath;
-	}
-
-
-
-	public String getGitSourceRootPath() {
-		return gitSourceRootPath;
-	}
-
-
-
-	public String getGitSourceBranch() {
-		return gitSourceBranch;
-	}
-
-
-
-	public String getCredentialsId() {
-		return credentialsId;
-	}
-
-
-
-	public boolean getRtvTest() {
-		return isRtvTest;
-	}
-
-
-
-	public boolean getSelfHealing() {
-		return selfHealing;
-	}
-
-
-
-	public boolean getAutoCommit() {
-		return autoCommit;
-	}
-
-
-
-	public String getRetryCount() {
-		return retryCount;
-	}
-
-
-
-	public boolean getHtmlReport() {
-		return htmlReport;
-	}
-
-
-
-	public boolean getPdfReport() {
-		return pdfReport;
-	}
-
-
-
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
+		PathProvider.getInstance().setWorkSpace(workspace);
+		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
 		
-		PathProvider pathProvider = new PathProvider(workspace);
-		ProjectManager manager = new ProjectManager(pathProvider);
-		manager.initWorkspace();
+		initWorkspace();
+		
+		ResourceFileUtil.writeLicenseInfo(env);
 		
 		// AbstractBuild 타입으로 Run 타입 형변환 -> 해당 타입 활용해서 job 정보를 가져오고 Publisher 추가
 		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
 		addArtifact(build.getProject());
 		
-		// 내보낸 프로젝트 임시경로로 복사해오기
-		if (projectOption.equals(GENERAL_PROJECT)) {
-			manager.copyProject(localProjectPath);
-			
-		} else if (projectOption.equals(TEAM_PROJECT)) {
-			/*
-			 * 팀프로젝트 가져오기
-			 */
-		}
+		CTProject ctProject = isGeneralProject(projectOption) ?
+				 CTProject.create(localProjectPath) : CTProject.create(projectName, address, port);
+
+		// ini 설정
+		configureIni(env, ctProject.getProjectName());
+		
+		// import project
+		commandExecutor.execute(ctProject.getImportProjectCommand());
 		
 		// git에서 소스코드 가져오기
 		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
-		manager.cloneSources(gitInfo, run, env, listener);
-
-		// TODO Team일 경우 CTTeamProject 생성
-		CTGeneralProject singleProject = new CTGeneralProject(pathProvider.getTempProjectPath());
-		
-		// 환경변수에 대입
-		env.put(KeyConstant.NAME, singleProject.getProjectName());
-		env.put(KeyConstant.REMOTE_TARGET, String.valueOf(isRtvTest));
-		
-		String reportPath = pathProvider.getReportPath().getRemote();
-		String replacedReportPath = reportPath.replace(PathProvider.REV_SEPARATOR, PathProvider.SEPARATOR);
-		env.put(KeyConstant.OUTPUT_DIR, replacedReportPath);
-		
-		env.put(KeyConstant.HTML, String.valueOf(htmlReport));
-		env.put(KeyConstant.PDF, String.valueOf(pdfReport));
-		
-		manager.writeInfo(env);
-		
-		// 커맨드 생성
-		// TODO Team일 경우 CTTeamCommand 생성
-		CTGeneralCommand generalProjectCommand = new CTGeneralCommand(pathProvider);
-		
-		// import
-		if (startCommand(generalProjectCommand.importCommand(), env, launcher, listener) != Result.SUCCESS.ordinal) {
-			run.setResult(Result.FAILURE);
-			throw new AbortException("Import Fail");
-		}
+		GitRepositoryUtil.cloneSources(gitInfo, run, env, listener);
 		
 		// 최신 소스코드 반영
 		listener.getLogger().println("Update Source Code from SCM");
-		manager.updateSourceCode(gitSourceRootPath);
+		GitRepositoryUtil.updateSourceCode(gitSourceRootPath);
+		// TODO 추가, 삭제된 파일 동기화
+		commandExecutor.execute(new SyncSourceCommand(projectName, null, null));
 		
 		// execute
-		if (startCommand(generalProjectCommand.executeCommand(), env, launcher, listener) != Result.SUCCESS.ordinal) {
-			run.setResult(Result.FAILURE);
-			throw new AbortException("Execution Fail");
+		commandExecutor.execute(new IniExecutionCommand(env, projectName, true, true));
+		
+		if (selfHealing) {
+			commandExecutor.execute(new SelfHealingCommand(projectName, retryCount, autoCommit));
+			commandExecutor.execute(new IniExecutionCommand(env, projectName + "_temp", false, false));
 		}
 	}
 	
-	// 커맨드 실행 메소드
-	private int startCommand(ArgumentListBuilder cmd, EnvVars env, Launcher launcher, TaskListener listener) {
-		
-		String envCtPath = env.get(KeyConstant.CTPATH);
-		
-		ProcStarter initProcStarter = launcher.launch();
-		ProcStarter listenerProcStarter = initProcStarter.stdout(listener).stderr(listener.getLogger());
-		ProcStarter cmdProcStarter = listenerProcStarter.pwd(envCtPath).cmds(cmd);
-		
-		int result = Result.UNSTABLE.ordinal;
-		
+	private void initWorkspace() {
 		try {
-			result = cmdProcStarter.join();
+			// ctdata, ctworkspace 폴더 삭제 (global, ini, report, 임시프로젝트 경로 포함)
+			PathProvider.getInstance().getCtPath().deleteRecursive();
+			PathProvider.getInstance().getFloatingLicensePath().mkdirs();
+			
+			// ctdata, ctworkspace 생성
+			PathProvider.getInstance().getIniPath().mkdirs();
+			PathProvider.getInstance().getReportPath().mkdirs();
+			PathProvider.getInstance().getTempProjectPath().mkdirs();
+			PathProvider.getInstance().getTempSourcesPath().mkdirs();
+			PathProvider.getInstance().getCtWorkspacePath().mkdirs();
 		} catch (IOException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
 			e.printStackTrace();
 			Thread.currentThread().interrupt();
 		}
-		
-		return result;
-		
+	}
+
+	private boolean isGeneralProject(String projectOption) {
+		return projectOption.equals(GENERAL_PROJECT);
+	}
+
+	private void configureIni(EnvVars env, String projectName) {
+		env.put(Const.NAME, projectName);
+		env.put(Const.REMOTE_TARGET, String.valueOf(isRtvTest));
+
+		String reportPath = PathProvider.getInstance().getReportPath().getRemote();
+		String replacedReportPath = reportPath.replace(Const.REV_SEPARATOR, Const.SEPARATOR);
+		env.put(Const.OUTPUT_DIR, replacedReportPath);
+		env.put(Const.HTML, String.valueOf(htmlReport));
+		env.put(Const.PDF, String.valueOf(pdfReport));
 	}
 	
 	// 아티팩트 추가 메소드
@@ -289,12 +206,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			ArtifactArchiver artifactArchiver = createArtifactArchiver();
 			project.getPublishersList().add(artifactArchiver);
 		}
-		
-		/*
-		 * if (project.getPublishersList().get(CTPublisher.class) == null) { CTPublisher
-		 * ctPublisher = new CTPublisher();
-		 * project.getPublishersList().add(ctPublisher); }
-		 */
 	}
 	
 	private ArtifactArchiver createArtifactArchiver() {
@@ -328,11 +239,19 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
         }
 		
 		@RequirePOST
-		public FormValidation doCheckGitSourcePath(@AncestorInPath Item item,
+		public FormValidation doCheckUrl(@AncestorInPath Item item,
 									    @QueryParameter String credentialsId,
-									    @QueryParameter String gitSourcePath) throws IOException, InterruptedException {
-			return delegate.doCheckUrl(item, credentialsId, gitSourcePath);
+									    @QueryParameter String gitProjectPath) throws IOException, InterruptedException {
+			return delegate.doCheckUrl(item, credentialsId, gitProjectPath);
 		}
+		
+		@RequirePOST
+		public FormValidation doCheckGitSourcePath(@QueryParameter String gitSourcePath) throws IOException, ServletException {
+            if (gitSourcePath.isEmpty()) {
+            	return FormValidation.error("필수 입력란입니다.");
+            }
+            return FormValidation.ok();
+        }
 		
 		@RequirePOST
 		public FormValidation doCheckGitSourceRootPath(@QueryParameter String gitSourceRootPath) throws IOException, ServletException {
@@ -359,26 +278,5 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		public boolean isApplicable(Class<? extends AbstractProject> jobType) {
 			return true;
 		}
-	}
-	
-	@Override
-	public String toString() {
-		return "CTDefaultBuilder [projectOption=" + projectOption
-				+ ", localProjectPath=" + localProjectPath
-				+ ", projectName=" + projectName
-				+ ", address=" + address
-				+ ", port=" + port
-				+ ", gitSourcePath=" + gitSourcePath
-				+ ", gitSourceRootPath=" + gitSourceRootPath
-				+ ", gitSourceBranch=" + gitSourceBranch
-				+ ", credentialsId=" + credentialsId
-				+ ", isRtvTest=" + isRtvTest
-				+ ", selfHealing=" + selfHealing
-				+ ", autoCommit=" + autoCommit
-				+ ", retryCount=" + retryCount
-				+ ", htmlReport=" + htmlReport
-				+ ", pdfReport=" + pdfReport
-                + "]";
-		
 	}
 }
