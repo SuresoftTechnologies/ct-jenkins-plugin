@@ -46,7 +46,7 @@
 					<f:checkbox></f:checkbox>
 				</f:entry>
 				<f:entry title="재시도 횟수" field="retryCount">
-					<f:number min="1" max="100" default="1" style="width: 100px;"></f:number>
+					<f:number min="1" max="100" default="5" style="width: 100px;"></f:number>
 				</f:entry>
 			</f:nested>
 		</f:optionalBlock>

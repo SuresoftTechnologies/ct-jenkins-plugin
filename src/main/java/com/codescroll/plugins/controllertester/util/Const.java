@@ -51,6 +51,9 @@ public class Const {
 	public static final String NAME = "$NAME";
 	public static final String REMOTE_TARGET = "$REMOTE_TARGET";
 	public static final String OUTPUT_DIR = "$OUTPUT_DIR";
+	public static final String TEST_ENV_KIND = "$TEST_ENV_KIND";
+	public static final String TEST_ENV_KIND_HOST = "1";
+	public static final String TEST_ENV_KIND_RTV_OR_TARGET = "2";
 	public static final String HTML = "$HTML";
 	public static final String PDF = "$PDF";
 	
