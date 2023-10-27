@@ -1,7 +1,6 @@
 package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.ServletException;
@@ -11,11 +10,10 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
-import com.codescroll.plugins.controllertester.model.CTProject;
 import com.codescroll.plugins.controllertester.model.GitInfo;
+import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
 import com.codescroll.plugins.controllertester.model.SelfHealingCommand;
 import com.codescroll.plugins.controllertester.model.SyncSourceCommand;
-import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
@@ -32,7 +30,6 @@ import hudson.model.Item;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.plugins.git.UserRemoteConfig;
-import hudson.plugins.git.util.GitUtils;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
@@ -158,7 +155,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		List<FilePath> replacedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
 		List<String> addedList = GitRepositoryUtil.getChangedFiles(replacedSourcePaths, importedSourcePaths);
 		
-		commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
+		if (!addedList.isEmpty() || !deletedList.isEmpty()) {
+			commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
+		}
 		
 		// execute
 		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));
