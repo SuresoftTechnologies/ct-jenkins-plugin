@@ -10,6 +10,7 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
+import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
 import com.codescroll.plugins.controllertester.model.GitInfo;
 import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
 import com.codescroll.plugins.controllertester.model.SelfHealingCommand;
@@ -40,6 +41,7 @@ import jenkins.tasks.SimpleBuildStep;
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
 	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, ct/ini/*.ini";
+	private static final String COVERAGE_PATTERN = "ct/report/*.xml";
 	private static final String GENERAL_PROJECT = "generalProject";
 	
 	/**
@@ -199,6 +201,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		String reportPath = PathProvider.getInstance().getReportPath().getRemote();
 		String replacedReportPath = reportPath.replace(Const.REV_SEPARATOR, Const.SEPARATOR);
 		env.put(Const.OUTPUT_DIR, replacedReportPath);
+		env.put(Const.TEST_ENV_KIND, isRtvTest ? Const.TEST_ENV_KIND_RTV_OR_TARGET : Const.TEST_ENV_KIND_HOST);
 		env.put(Const.HTML, String.valueOf(htmlReport));
 		env.put(Const.PDF, String.valueOf(pdfReport));
 	}
@@ -209,15 +212,17 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		// ArtifactArchiver 추가
 		if (project.getPublishersList().get(ArtifactArchiver.class) == null) {
-			ArtifactArchiver artifactArchiver = createArtifactArchiver();
+			ArtifactArchiver artifactArchiver = new ArtifactArchiver(ARTIFACT_PATTERN);
+			artifactArchiver.setOnlyIfSuccessful(true);
 			project.getPublishersList().add(artifactArchiver);
 		}
-	}
-	
-	private ArtifactArchiver createArtifactArchiver() {
-		ArtifactArchiver artifactArchiver = new ArtifactArchiver(ARTIFACT_PATTERN);
-		artifactArchiver.setOnlyIfSuccessful(true);
-		return artifactArchiver;
+		
+		// ct coverage 추가
+		if (project.getPublishersList().get(CTPublisher.class) == null) {
+			CTPublisher ctPublisher = new CTPublisher();
+			ctPublisher.setExecPattern(COVERAGE_PATTERN);
+			project.getPublishersList().add(ctPublisher);
+		}
 	}
 	
 	@Extension
