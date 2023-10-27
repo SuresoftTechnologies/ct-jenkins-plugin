@@ -220,17 +220,17 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			project.getPublishersList().add(artifactArchiver);
 		}
 		
-		// Junit Result 추가
-		if (project.getPublishersList().get(JUnitResultArchiver.class) == null) {
-			JUnitResultArchiver junitArchiver = new JUnitResultArchiver(TESTRESULT_PATTERN);
-			project.getPublishersList().add(junitArchiver);
-		}
-		
 		// ct coverage 추가
 		if (project.getPublishersList().get(CTPublisher.class) == null) {
 			CTPublisher ctPublisher = new CTPublisher();
 			ctPublisher.setExecPattern(COVERAGE_PATTERN);
 			project.getPublishersList().add(ctPublisher);
+		}
+		
+		// Junit Result 추가
+		if (project.getPublishersList().get(JUnitResultArchiver.class) == null) {
+			JUnitResultArchiver junitArchiver = new JUnitResultArchiver(TESTRESULT_PATTERN);
+			project.getPublishersList().add(junitArchiver);
 		}
 	}
 	

@@ -47,7 +47,6 @@ public class GitRepositoryUtil {
 		Git git = Git.with(listener, env).in(tempPath).using(GIT_EXE);
 		GitClient client = git.getClient();
 		client.addCredentials(gitInfo.gitrepo(), credential);
-		client.setRemoteUrl(ORIGIN, gitInfo.gitrepo());
 		client.clone(gitInfo.gitrepo(), ORIGIN, false, null);
 		client.checkoutBranch(gitInfo.branch(), client.revParse(revName).getName());
 	}
