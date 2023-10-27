@@ -31,9 +31,22 @@ public class SyncSourceCommand implements Command {
 		String addedFileString = addedFiles.stream().collect(Collectors.joining(Const.COMMA));
 		String deletedFileString = deletedFiles.stream().collect(Collectors.joining(Const.COMMA));
 		
-		String optionParam = String.join(Const.BLANK, 
-				Const.CMD_ADD_SOURCE, wrapSingleQuote(addedFileString), 
-				Const.CMD_DELETE_SOURCE, wrapSingleQuote(deletedFileString));
+		String optionParam;
+		
+		if (addedFiles.isEmpty()) {
+			optionParam = String.join(Const.BLANK, 
+					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deletedFileString));
+		}
+		else if (deletedFiles.isEmpty()) {
+			optionParam = String.join(Const.BLANK, 
+					Const.CMD_ADD_SOURCE, wrapSingleQuote(addedFileString));
+		}
+		else {
+			optionParam = String.join(Const.BLANK, 
+					Const.CMD_ADD_SOURCE, wrapSingleQuote(addedFileString), 
+					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deletedFileString));
+		}
+		
 		cmd.addQuoted(optionParam);
 		
 		return cmd;

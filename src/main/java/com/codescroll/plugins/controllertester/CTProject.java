@@ -1,8 +1,9 @@
-package com.codescroll.plugins.controllertester.model;
+package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
 
-import com.codescroll.plugins.controllertester.Command;
+import com.codescroll.plugins.controllertester.model.GeneralProject;
+import com.codescroll.plugins.controllertester.model.TeamProject;
 
 public abstract class CTProject {
 

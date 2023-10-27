@@ -11,7 +11,6 @@ import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
-import com.codescroll.plugins.controllertester.model.CTProject;
 import com.codescroll.plugins.controllertester.model.GitInfo;
 import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
 import com.codescroll.plugins.controllertester.model.SelfHealingCommand;
@@ -158,7 +157,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		List<FilePath> replacedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
 		List<String> addedList = GitRepositoryUtil.getChangedFiles(replacedSourcePaths, importedSourcePaths);
 		
-		commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
+		if (!addedList.isEmpty() || !deletedList.isEmpty()) {
+			commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
+		}
 		
 		// execute
 		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));

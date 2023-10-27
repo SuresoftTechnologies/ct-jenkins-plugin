@@ -52,24 +52,25 @@ public class GitRepositoryUtil {
 		client.checkoutBranch(gitInfo.branch(), client.revParse(revName).getName());
 	}
 
-	public static List<String> getChangedFiles(List<FilePath> originalList, List<FilePath> newList) throws IOException, InterruptedException {
-		
-		List<String> changedList = new ArrayList<>();
-		
-		for (FilePath originalChildPath : originalList) {
-			for (FilePath newChildPath : newList) {
-				if (Objects.equals(originalChildPath.getName(), newChildPath.getName())) {
-					originalList.remove(originalChildPath);
-					newList.remove(newChildPath);
-				}
-			}
-		}
-		
-		for (FilePath cleanedOriginal : originalList) {
-			changedList.add(cleanedOriginal.getRemote());
-		}
-		
-		return changedList;
+	public static List<String> getChangedFiles(List<FilePath> originalList, List<FilePath> newList) {
+	    List<String> changedList = new ArrayList<>();
+	    List<FilePath> originalCopy = new ArrayList<>(originalList);
+	    List<FilePath> newCopy = new ArrayList<>(newList);
+
+	    for (FilePath originalChildPath : originalList) {
+	        for (FilePath newChildPath : newList) {
+	            if (Objects.equals(originalChildPath.getName(), newChildPath.getName())) {
+	                originalCopy.remove(originalChildPath);
+	                newCopy.remove(newChildPath);
+	            }
+	        }
+	    }
+
+	    for (FilePath cleanedOriginal : originalCopy) {
+	        changedList.add(cleanedOriginal.getRemote());
+	    }
+
+	    return changedList;
 	}
 	
 
@@ -85,15 +86,15 @@ public class GitRepositoryUtil {
 		}
 	}
 	
-	private static FilePath getSourceRootPath(FilePath originPath, FilePath userSourcePath) throws IOException, InterruptedException {
+	private static FilePath getSourceRootPath(FilePath originPath, FilePath userSourcePath) throws IOException {
     	
     	List<FilePath> originList = PathFinder.getAllChildren(originPath);
     	List<FilePath> userSourceList = PathFinder.getAllChildren(userSourcePath);
 
     	List<String> originCommonToken = new ArrayList<>();
     	
-    	String tempChildToken = Const.EMPTY;
-    	String tempOriginToken = Const.EMPTY;
+    	String tempChildToken;
+    	String tempOriginToken;
     	int countChildren = 0;
     	for (FilePath originChildPath : originList) {
     		for (FilePath userChildPath : userSourceList) {
