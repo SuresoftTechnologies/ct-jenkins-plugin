@@ -40,7 +40,7 @@
     </f:entry>
 	
 	<f:entry title="테스트 설정">
-		<f:optionalBlock title="Self Healing" field="selfHealing" inline="true">
+		<f:optionalBlock title="자동 복구(Self-healing)" field="selfHealing" inline="true">
 			<f:nested>
 				<f:entry title="Auto-commit" field="autoCommit">
 					<f:checkbox></f:checkbox>
