@@ -267,6 +267,14 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		@RequirePOST
+		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
+			if (gitSourceBranch.isEmpty()) {
+            	return FormValidation.error("필수 입력란입니다.");
+            }
+            return FormValidation.ok();
+        }
+		
+		@RequirePOST
 		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
 										@QueryParameter String gitSourcePath,
 									    @QueryParameter String credentialsId
