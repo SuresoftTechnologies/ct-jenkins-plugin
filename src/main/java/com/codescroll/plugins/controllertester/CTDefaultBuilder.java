@@ -25,6 +25,7 @@ import hudson.EnvVars;
 import hudson.Extension;
 import hudson.FilePath;
 import hudson.Launcher;
+import hudson.Util;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
 import hudson.model.Item;
@@ -34,6 +35,7 @@ import hudson.plugins.git.UserRemoteConfig;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
+import hudson.tasks.junit.JUnitResultArchiver;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
 import jenkins.tasks.SimpleBuildStep;
@@ -41,7 +43,8 @@ import jenkins.tasks.SimpleBuildStep;
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
 	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, ct/ini/*.ini";
-	private static final String COVERAGE_PATTERN = "ct/report/*.xml";
+	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";
+	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	private static final String GENERAL_PROJECT = "generalProject";
 	
 	/**
@@ -90,8 +93,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.address = address;
 		this.port = port;
 		this.gitSourcePath = gitSourcePath;
-		this.gitSourceRootPath = gitSourceRootPath;
-		this.gitSourceBranch = gitSourceBranch;
+		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
+		this.gitSourceBranch = Util.fixNull(gitSourceBranch);
 		this.credentialsId = credentialsId;
 		this.isRtvTest = isRtvTest;
 		this.selfHealing = selfHealing;
@@ -217,6 +220,12 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			project.getPublishersList().add(artifactArchiver);
 		}
 		
+		// Junit Result 추가
+		if (project.getPublishersList().get(JUnitResultArchiver.class) == null) {
+			JUnitResultArchiver junitArchiver = new JUnitResultArchiver(TESTRESULT_PATTERN);
+			project.getPublishersList().add(junitArchiver);
+		}
+		
 		// ct coverage 추가
 		if (project.getPublishersList().get(CTPublisher.class) == null) {
 			CTPublisher ctPublisher = new CTPublisher();
@@ -258,27 +267,19 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		@RequirePOST
-		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
-										@QueryParameter String gitSourcePath,
-									    @QueryParameter String credentialsId
-									    ) throws IOException, InterruptedException {
-			return delegate.doCheckCredentialsId(item, gitSourcePath, credentialsId);
-		}
-		
-		@RequirePOST
 		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
-            if (gitSourceBranch.isEmpty()) {
+			if (gitSourceBranch.isEmpty()) {
             	return FormValidation.error("필수 입력란입니다.");
             }
             return FormValidation.ok();
         }
 		
 		@RequirePOST
-		public FormValidation doCheckGitSourceRootPath(@QueryParameter String gitSourceRootPath) throws IOException, ServletException {
-			if (gitSourceRootPath.isEmpty()) {
-				return FormValidation.error("필수 입력란입니다.");
-			}
-			return FormValidation.ok();
+		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
+										@QueryParameter String gitSourcePath,
+									    @QueryParameter String credentialsId
+									    ) throws IOException, InterruptedException {
+			return delegate.doCheckCredentialsId(item, gitSourcePath, credentialsId);
 		}
 		
 		@Override
