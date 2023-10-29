@@ -5,6 +5,9 @@ import java.util.List;
 
 import javax.servlet.ServletException;
 
+import org.jenkinsci.lib.dtkit.type.TestType;
+import org.jenkinsci.plugins.xunit.XUnitPublisher;
+import org.jenkinsci.plugins.xunit.types.XUnitDotNetTestType;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
@@ -94,7 +97,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.port = port;
 		this.gitSourcePath = gitSourcePath;
 		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
-		this.gitSourceBranch = Util.fixNull(gitSourceBranch);
+		this.gitSourceBranch = gitSourceBranch;
 		this.credentialsId = credentialsId;
 		this.isRtvTest = isRtvTest;
 		this.selfHealing = selfHealing;
@@ -228,9 +231,10 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		// Junit Result 추가
-		if (project.getPublishersList().get(JUnitResultArchiver.class) == null) {
-			JUnitResultArchiver junitArchiver = new JUnitResultArchiver(TESTRESULT_PATTERN);
-			project.getPublishersList().add(junitArchiver);
+		if (project.getPublishersList().get(XUnitPublisher.class) == null) {
+			TestType[] testType = { new XUnitDotNetTestType(TESTRESULT_PATTERN) };
+			XUnitPublisher xunitPublisher = new XUnitPublisher(testType, null, 0, "3000");
+			project.getPublishersList().add(xunitPublisher);
 		}
 	}
 	
@@ -257,14 +261,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
             }
             return FormValidation.ok();
         }
-		
-		@RequirePOST
-		public FormValidation doCheckGitSourcePath(@AncestorInPath Item item,
-										@QueryParameter String credentialsId,
-										@QueryParameter String gitSourcePath
-									    ) throws IOException, InterruptedException {
-			return delegate.doCheckUrl(item, credentialsId, gitSourcePath);
-		}
 		
 		@RequirePOST
 		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
