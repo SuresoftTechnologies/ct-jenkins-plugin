@@ -39,6 +39,7 @@ public class Const {
 	public static final String CMD_RETRY_COUNT = "--retry";
 	public static final String CMD_AUTO_COMMIT = "--auto-commit";
 	public static final String CMD_RESULT_PATH = "--result-path";
+	public static final String CMD_TEST_ENV_KIND = "--test-env-kind";
 	
 	// replace constant
 	public static final String CTPATH = "$CTPATH";

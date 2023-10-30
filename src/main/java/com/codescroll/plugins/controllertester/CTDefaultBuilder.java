@@ -171,7 +171,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));
 		
 		if (selfHealing) {
-			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit));
+			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 			commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName() + "_temp", false, false));
 		}
 	}
@@ -230,7 +230,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			project.getPublishersList().add(ctPublisher);
 		}
 		
-		// Junit Result 추가
+		// Xunit Result 추가
 		if (project.getPublishersList().get(XUnitPublisher.class) == null) {
 			TestType[] testType = { new XUnitDotNetTestType(TESTRESULT_PATTERN) };
 			XUnitPublisher xunitPublisher = new XUnitPublisher(testType, null, 0, "3000");

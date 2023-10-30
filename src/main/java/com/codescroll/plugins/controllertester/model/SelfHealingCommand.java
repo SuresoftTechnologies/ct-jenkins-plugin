@@ -10,11 +10,13 @@ public class SelfHealingCommand implements Command {
 	private String projectName;
 	private String retryCount;
 	private boolean autoCommit;
+	private String testEnvKind;
 
-	public SelfHealingCommand(String projectName, String retryCount, boolean autoCommit) {
+	public SelfHealingCommand(String projectName, String retryCount, boolean autoCommit, String testEnvKind) {
 		this.projectName = projectName;
 		this.retryCount = retryCount;
 		this.autoCommit = autoCommit;
+		this.testEnvKind = testEnvKind;
 	}
 	
 	@Override
