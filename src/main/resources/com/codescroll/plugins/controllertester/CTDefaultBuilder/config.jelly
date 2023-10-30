@@ -4,14 +4,14 @@
 	<f:entry title="프로젝트 설정" field="projectOption">
 		<f:radio name="projectOption" title="CT 프로젝트" value="generalProject" checked="${instance.projectOption == 'generalProject'}">
 		    <f:nested>
-		    	<f:entry title="프로젝트 경로" field="localProjectPath">
+		    	<f:entry title="프로젝트 경로" field="localProjectPath" description="(e.g. C:\MyProject_20230101010101)">
 					<f:textbox></f:textbox>
 				</f:entry>
 		    </f:nested>
 	    </f:radio>
 		<f:radio name="projectOption" title="CT 팀 프로젝트" value="teamProject" checked="${instance.projectOption == 'teamProject'}">
 		    <f:nested>
-		    	<f:entry title="프로젝트 이름" field="projectName">
+		    	<f:entry title="프로젝트 이름" field="projectName" description="(e.g. MyProject)">
 					<f:textbox></f:textbox>
 				</f:entry>
 				<f:entry title="팀 서버 주소" field="address">
@@ -25,13 +25,13 @@
 	</f:entry>
 	
 	<f:entry title="소스코드 설정">
-    	<f:entry title="Git Repository 주소" field="gitSourcePath">
+    	<f:entry title="Git Repository 주소" field="gitSourcePath" description="(e.g. git@bitbucket.org:myrepo/project-source.git)">
 			<f:textbox></f:textbox>
 		</f:entry>
-		<f:entry title="소스코드 루트 경로" field="gitSourceRootPath">
+		<f:entry title="소스코드 루트 경로" field="gitSourceRootPath" description="If the repository itself is the root path, leave it blank (e.g. dir/my_sources)">
 			<f:textbox></f:textbox>
 		</f:entry>
-		<f:entry title="Branch" field="gitSourceBranch">
+		<f:entry title="Branch" field="gitSourceBranch" description="(e.g. my_branch)">
 			<f:textbox></f:textbox>
 		</f:entry>
 		<f:entry field="credentialsId" title="${%Credentials}">
