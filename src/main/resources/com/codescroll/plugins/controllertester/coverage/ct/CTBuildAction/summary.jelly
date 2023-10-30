@@ -2,8 +2,8 @@
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler"
 	xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson"
 	xmlns:f="/lib/form" xmlns:i="jelly:fmt">
-	<link rel="stylesheet" href="${rootURL}/plugin/ct-coverage/css/style.css"/>
-	<t:summary icon="/plugin/ct-coverage/icons/jacoco-48x48.png">
+	<link rel="stylesheet" href="${rootURL}/plugin/controller-tester/css/style.css"/>
+	<t:summary icon="/plugin/controller-tester/icons/jacoco-48x48.png">
 	 	<b>CT - ${%Overall Coverage Summary}</b>
 	 	<table class="pane" border="1" style="width: 95%;margin-left: 5%;">
 	 		<j:forEach var="coverageRatio" items="${it.coverageRatios}">
