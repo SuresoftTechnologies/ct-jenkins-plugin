@@ -44,7 +44,7 @@ import jenkins.tasks.SimpleBuildStep;
 
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
-	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, ct/ini/*.ini";
+	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, self-healing/**";
 	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";
 	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	private static final String GENERAL_PROJECT = "generalProject";
