@@ -38,7 +38,6 @@ import hudson.plugins.git.UserRemoteConfig;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
-import hudson.tasks.junit.JUnitResultArchiver;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
 import jenkins.tasks.SimpleBuildStep;
@@ -147,21 +146,22 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		commandExecutor.execute(ctProject.getImportProjectCommand());
 		
 		// git에서 소스코드 가져오기
+		listener.getLogger().println("Update Source Code from SCM");
 		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		GitRepositoryUtil.cloneSources(gitInfo, run, env, listener);
 		
 		// 기존 프로젝트 소스코드와 클론한 소스코드 비교해서 삭제된 파일 찾기
-		List<FilePath> importedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
-		List<FilePath> clonedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getTempSourcesPath());
-		List<String> deletedList = GitRepositoryUtil.getChangedFiles(importedSourcePaths, clonedSourcePaths);
+		List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
+		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(PathProvider.getInstance().getTempSourcesPath());
+		List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
 		
 		// 최신 소스코드 반영
-		listener.getLogger().println("Update Source Code from SCM");
-		GitRepositoryUtil.updateSourceCode(gitSourceRootPath);
+		FilePath cloneGitSourcePath = new FilePath(PathProvider.getInstance().getTempSourcesPath(), gitSourceRootPath);
+		GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
 		
 		// 기존의 프로젝트 소스코드와 덮어쓴 소스코드 비교해서 추가된 파일 찾기
-		List<FilePath> replacedSourcePaths = PathFinder.getAllChildren(PathProvider.getInstance().getImportedSourcePath());
-		List<String> addedList = GitRepositoryUtil.getChangedFiles(replacedSourcePaths, importedSourcePaths);
+		List<FilePath> sourceFilesAfterReplace = ctProject.getImportedSourceFiles();
+		List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 		
 		if (!addedList.isEmpty() || !deletedList.isEmpty()) {
 			commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));

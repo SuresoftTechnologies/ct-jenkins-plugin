@@ -21,7 +21,7 @@ public class PathFinder {
 	
 	private PathFinder() {	}
 	
-	public static List<FilePath> getAllChildren(FilePath topDir) throws IOException {
+	public static List<FilePath> findSourceFilesIn(FilePath topDir) throws IOException {
 		Path topDirPath = Paths.get(topDir.getRemote());
 		
 		if (!Files.isDirectory(topDirPath)) {

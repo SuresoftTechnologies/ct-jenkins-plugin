@@ -17,6 +17,8 @@ public class PathProvider {
 	
 	private static final String ONE_ONE = "1.1";
 	private static final String IMPORTED = "imported";
+	private static final String TEAM = "team";
+	private static final String PROJECTS = "projects";
 	private static final String SOURCES = "sources";
 	
 	private static final String INI = "ini";
@@ -59,6 +61,11 @@ public class PathProvider {
 	public FilePath getImportedSourcePath() throws IOException, InterruptedException {
 		FilePath importPath = new FilePath(workspace, String.join(Const.SEPARATOR, CT, GLOBAL, CODESCROLL, ONE_ONE, IMPORTED));
 		return new FilePath(importPath.listDirectories().get(0), SOURCES);
+	}
+	
+	public FilePath getImportedSourcePath(String projectName) {
+		return new FilePath(workspace, String.join(Const.SEPARATOR, CT, GLOBAL, CODESCROLL, 
+				ONE_ONE, TEAM, PROJECTS, projectName, SOURCES));
 	}
 	
 	public FilePath getIniPath() {

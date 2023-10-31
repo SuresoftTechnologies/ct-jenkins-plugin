@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.util.Collections;
+import java.util.List;
 
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -14,6 +16,7 @@ import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.util.Const;
+import com.codescroll.plugins.controllertester.util.PathFinder;
 
 import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
@@ -53,6 +56,19 @@ public class GeneralProject extends CTProject {
 				return cmd;
 			}
 		};
+	}
+	
+	@Override
+	public List<FilePath> getImportedSourceFiles() {
+		try {
+			FilePath importedSourcePath = PathProvider.getInstance().getImportedSourcePath();
+			return PathFinder.findSourceFilesIn(importedSourcePath);
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+			Thread.currentThread().interrupt();
+		}
+		
+		return Collections.emptyList();
 	}
 	
 	private void copyProject(FilePath tempProjectPath, String localProjectPath) throws IOException, InterruptedException {

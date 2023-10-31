@@ -1,10 +1,17 @@
 package com.codescroll.plugins.controllertester.model;
 
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Stream;
+
 import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.util.Const;
+import com.codescroll.plugins.controllertester.util.PathFinder;
 
+import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
 public class TeamProject extends CTProject {
@@ -41,5 +48,28 @@ public class TeamProject extends CTProject {
 				return cmd;
 			}
 		};
+	}
+	
+	@Override
+	public List<FilePath> getImportedSourceFiles() {
+		FilePath importedSourcePath = PathProvider.getInstance().getImportedSourcePath(projectName);
+		
+		try {
+			return importedSourcePath.listDirectories()
+					.stream()
+					.flatMap(d -> {
+						try {
+							return PathFinder.findSourceFilesIn(d).stream();
+						} catch (IOException e) {
+							e.printStackTrace();
+							return Stream.empty();
+						}
+					})
+					.toList();
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+			Thread.currentThread().interrupt();
+			return Collections.emptyList();
+		}
 	}
 }

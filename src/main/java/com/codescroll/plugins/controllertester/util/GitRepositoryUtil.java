@@ -51,16 +51,14 @@ public class GitRepositoryUtil {
 		client.checkoutBranch(gitInfo.branch(), client.revParse(revName).getName());
 	}
 
-	public static List<String> getChangedFiles(List<FilePath> originalList, List<FilePath> newList) {
+	public static List<String> getFilesOnlyInOriginals(List<FilePath> originals, List<FilePath> listToCompare) {
 	    List<String> changedList = new ArrayList<>();
-	    List<FilePath> originalCopy = new ArrayList<>(originalList);
-	    List<FilePath> newCopy = new ArrayList<>(newList);
+	    List<FilePath> originalCopy = new ArrayList<>(originals);
 
-	    for (FilePath originalChildPath : originalList) {
-	        for (FilePath newChildPath : newList) {
+	    for (FilePath originalChildPath : originals) {
+	        for (FilePath newChildPath : listToCompare) {
 	            if (Objects.equals(originalChildPath.getName(), newChildPath.getName())) {
 	                originalCopy.remove(originalChildPath);
-	                newCopy.remove(newChildPath);
 	            }
 	        }
 	    }
@@ -72,33 +70,18 @@ public class GitRepositoryUtil {
 	    return changedList;
 	}
 	
-
 	// import 이후에 사용할 소스코드 덮어쓰는 함수
-	public static void updateSourceCode(String gitSourceRootPath) throws IOException, InterruptedException {
-
-		FilePath importedSourcePath = PathProvider.getInstance().getImportedSourcePath();
-		FilePath gitSourcePath = new FilePath(PathProvider.getInstance().getTempSourcesPath(), gitSourceRootPath);
-		
-		FilePath resolvedSourcePath = getSourceRootPath(importedSourcePath, gitSourcePath);
-		if (gitSourcePath.exists()) {
-			gitSourcePath.copyRecursiveTo(resolvedSourcePath);
-		}
-	}
-	
-	private static FilePath getSourceRootPath(FilePath originPath, FilePath userSourcePath) throws IOException {
-    	
-    	List<FilePath> originList = PathFinder.getAllChildren(originPath);
-    	List<FilePath> userSourceList = PathFinder.getAllChildren(userSourcePath);
-
+	public static void updateSourceCode(List<FilePath> originList, FilePath cloneGitSourcePath) throws IOException, InterruptedException {
+		List<FilePath> gitSourceFiles = PathFinder.findSourceFilesIn(cloneGitSourcePath);
     	List<String> originCommonToken = new ArrayList<>();
     	
     	String tempChildToken;
     	String tempOriginToken;
     	int countChildren = 0;
     	for (FilePath originChildPath : originList) {
-    		for (FilePath userChildPath : userSourceList) {
+    		for (FilePath userChildPath : gitSourceFiles) {
         		if (Objects.equals(userChildPath.getName(), originChildPath.getName())) {
-        			tempChildToken = userChildPath.getRemote().replace(userSourcePath.getRemote(), Const.EMPTY);
+        			tempChildToken = userChildPath.getRemote().replace(cloneGitSourcePath.getRemote(), Const.EMPTY);
         			countChildren = tempChildToken.length() - tempChildToken.replace(Const.REV_SEPARATOR, Const.EMPTY).length();
         			tempOriginToken = PathFinder.cutNPartsFromEnd(originChildPath.getRemote(), countChildren);
         			originCommonToken.add(tempOriginToken);
@@ -106,7 +89,10 @@ public class GitRepositoryUtil {
         	}
     	}
     	
-    	return PathFinder.calcFrequency(originCommonToken);
+    	FilePath resolvedSourcePath = PathFinder.calcFrequency(originCommonToken);
+    	if (cloneGitSourcePath.exists()) {
+    		cloneGitSourcePath.copyRecursiveTo(resolvedSourcePath);
+		}
     }
 	
 	private GitRepositoryUtil() {}
