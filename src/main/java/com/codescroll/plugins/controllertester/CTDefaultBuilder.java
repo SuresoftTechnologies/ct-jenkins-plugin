@@ -179,7 +179,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private void initWorkspace() {
 		try {
 			// ctdata, ctworkspace 폴더 삭제 (global, ini, report, 임시프로젝트 경로 포함)
-			PathProvider.getInstance().getCtPath().deleteRecursive();
+			PathProvider.getInstance().getWorkspace().deleteRecursive();
 			PathProvider.getInstance().getFloatingLicensePath().mkdirs();
 			
 			// ctdata, ctworkspace 생성
