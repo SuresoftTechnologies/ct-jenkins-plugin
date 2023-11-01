@@ -35,7 +35,7 @@
 			<f:textbox></f:textbox>
 		</f:entry>
 		<f:entry field="credentialsId" title="${%Credentials}">
-			<c:select includeUser="true"/>
+			<c:select />
 		</f:entry>
     </f:entry>
 	

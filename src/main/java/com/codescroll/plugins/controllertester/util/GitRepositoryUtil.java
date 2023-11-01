@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import org.jenkinsci.plugins.gitclient.CheckoutCommand;
+import org.jenkinsci.plugins.gitclient.CloneCommand;
 import org.jenkinsci.plugins.gitclient.Git;
 import org.jenkinsci.plugins.gitclient.GitClient;
 
@@ -25,6 +27,7 @@ public class GitRepositoryUtil {
 	
 	private static final String GIT_EXE = "git.exe";
 	private static final String ORIGIN = "origin";
+	private static final int GIT_TIMEOUT = 90;
 			
 	// git에서 임시 디렉터리로 클론
 	public static void cloneSources(GitInfo gitInfo, Run<?, ?> run, EnvVars env, TaskListener listener) throws IOException, InterruptedException {
@@ -47,8 +50,20 @@ public class GitRepositoryUtil {
 		Git git = Git.with(listener, env).in(tempPath).using(GIT_EXE);
 		GitClient client = git.getClient();
 		client.addCredentials(gitInfo.gitrepo(), credential);
-		client.clone(gitInfo.gitrepo(), ORIGIN, false, null);
-		client.checkoutBranch(gitInfo.branch(), client.revParse(revName).getName());
+		
+		// init, fetch, set credentials
+		client.clone_()
+			.url(gitInfo.gitrepo())
+			.repositoryName(ORIGIN)
+			.timeout(GIT_TIMEOUT)
+			.execute();
+		
+		// actual clone
+		client.checkout()
+			.branch(gitInfo.branch())
+			.ref(revName)
+			.timeout(GIT_TIMEOUT)
+			.execute();
 	}
 
 	public static List<String> getFilesOnlyInOriginals(List<FilePath> originals, List<FilePath> listToCompare) {
