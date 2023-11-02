@@ -14,12 +14,6 @@
 		    	<f:entry title="프로젝트 이름" field="projectName" description="(e.g. MyProject)">
 					<f:textbox></f:textbox>
 				</f:entry>
-				<f:entry title="팀 서버 주소" field="address">
-					<f:textbox></f:textbox>
-				</f:entry>
-				<f:entry title="팀 서버 포트" field="port">
-					<f:textbox></f:textbox>
-				</f:entry>
 		    </f:nested>
 	    </f:radio>
 	</f:entry>
