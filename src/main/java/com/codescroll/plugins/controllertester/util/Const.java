@@ -44,9 +44,6 @@ public class Const {
 	// replace constant
 	public static final String CTPATH = "$CTPATH";
 	
-	public static final String TEAM_ADDRESS = "$TEAM_ADDRESS";
-	public static final String TEAM_PORT = "$TEAM_PORT";
-	
 	public static final String SERVER_IP = "$SERVER_IP";
 	public static final String SERVER_OS = "$SERVER_OS";
 	public static final String PORT = "$PORT";

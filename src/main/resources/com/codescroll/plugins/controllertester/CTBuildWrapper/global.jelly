@@ -3,15 +3,7 @@
 
 	<f:section title="Controller Tester">
 	
-	    <f:entry title="${%ct_path_title}" field="globalCtPath" description="${%ct_description}">
-			<f:textbox />
-		</f:entry>
-		
-		<f:entry title="${%team_address_title}" field="globalTeamAddress" description="${%team_address_description}">
-			<f:textbox />
-		</f:entry>
-		
-		<f:entry title="${%team_port_title}" field="globalTeamPort" description="${%team_port_description}">
+	    <f:entry title="${%ct_path_title}" field="globalCtPath" description="${%ctDescription}">
 			<f:textbox />
 		</f:entry>
 		

@@ -63,6 +63,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	 * Project from team
 	 */
 	private String projectName;
+	private String address;
+	private String port;
 	
 	/**
 	 * Source Code from Git
@@ -83,12 +85,15 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean pdfReport;
 	
 	@DataBoundConstructor
-	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String gitSourcePath,
-			String gitSourceRootPath, String gitSourceBranch, String credentialsId, boolean isRtvTest,
-			boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport, boolean pdfReport) {
+	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String address,
+			String port, String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
+			boolean isRtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
+			boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.projectName = projectName;
+		this.address = address;
+		this.port = port;
 		this.gitSourcePath = gitSourcePath;
 		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
 		this.gitSourceBranch = gitSourceBranch;
@@ -104,6 +109,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public String getProjectOption() { return projectOption; }
 	public String getLocalProjectPath() { return localProjectPath; }
 	public String getProjectName() { return projectName; }
+	public String getAddress() { return address; }
+	public String getPort() { return port; }
 	public String getGitSourcePath() { return gitSourcePath; }
 	public String getGitSourceBranch() { return gitSourceBranch; }
 	public String getGitSourceRootPath() { return gitSourceRootPath; }
@@ -130,7 +137,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		addArtifact(build.getProject());
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(localProjectPath) : CTProject.create(projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+				 CTProject.create(localProjectPath) : CTProject.create(projectName, address, port);
 
 		// ini 설정
 		configureIni(env, ctProject.getProjectName());

@@ -5,14 +5,6 @@
 		<f:textbox default="${descriptor.globalCtPath}"/>
 	</f:entry>
 	
-	<f:entry title="${%team_address_title}" field="teamAddress" description="${%team_address_description}">
-		<f:textbox default="${descriptor.globalTeamAddress}"/>
-	</f:entry>
-	
-	<f:entry title="${%team_port_title}" field="teamPort" description="${%team_port_description}">
-		<f:textbox default="${descriptor.globalTeamPort}"/>
-	</f:entry>
-	
 	<f:entry title="${%license_properties_title}" field="licenseOption" description="${%license_properties_description}">
 		<f:radio name="licenseOption" title="Node-locked" value="NODELOCKED" checked="${descriptor.globalLicenseOption == 'NODELOCKED'}">
 	    </f:radio>
