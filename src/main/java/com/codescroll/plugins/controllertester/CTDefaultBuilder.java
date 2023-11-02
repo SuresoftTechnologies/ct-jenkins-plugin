@@ -44,10 +44,13 @@ import jenkins.tasks.SimpleBuildStep;
 
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
-	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, self-healing/**";
-	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";
-	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	private static final String GENERAL_PROJECT = "generalProject";
+	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, self-healing/**";
+	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
+	
+	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";
+	private static final int THRESHOLD_MODE = 0;
+	private static final String TEST_TIME_MARGIN = "3000";
 	
 	/**
 	 * Repository Option
@@ -63,8 +66,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	 * Project from team
 	 */
 	private String projectName;
-	private String address;
-	private String port;
 	
 	/**
 	 * Source Code from Git
@@ -85,15 +86,12 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean pdfReport;
 	
 	@DataBoundConstructor
-	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String address,
-			String port, String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
-			boolean isRtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
-			boolean pdfReport) {
+	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String gitSourcePath,
+			String gitSourceRootPath, String gitSourceBranch, String credentialsId, boolean isRtvTest,
+			boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.projectName = projectName;
-		this.address = address;
-		this.port = port;
 		this.gitSourcePath = gitSourcePath;
 		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
 		this.gitSourceBranch = gitSourceBranch;
@@ -109,8 +107,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public String getProjectOption() { return projectOption; }
 	public String getLocalProjectPath() { return localProjectPath; }
 	public String getProjectName() { return projectName; }
-	public String getAddress() { return address; }
-	public String getPort() { return port; }
 	public String getGitSourcePath() { return gitSourcePath; }
 	public String getGitSourceBranch() { return gitSourceBranch; }
 	public String getGitSourceRootPath() { return gitSourceRootPath; }
@@ -132,34 +128,34 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		ResourceFileUtil.writeLicenseInfo(env);
 		
-		// AbstractBuild 타입으로 Run 타입 형변환 -> 해당 타입 활용해서 job 정보를 가져오고 Publisher 추가
+		// typecast Run to AbstractBuild -> make possible to add publishers to a project
 		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
 		addArtifact(build.getProject());
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(localProjectPath) : CTProject.create(projectName, address, port);
+				 CTProject.create(localProjectPath) : CTProject.create(projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 
-		// ini 설정
+		// set ini
 		configureIni(env, ctProject.getProjectName());
 		
 		// import project
 		commandExecutor.execute(ctProject.getImportProjectCommand());
 		
-		// git에서 소스코드 가져오기
+		// clone sources from Git
 		listener.getLogger().println("Update Source Code from SCM");
 		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		GitRepositoryUtil.cloneSources(gitInfo, run, env, listener);
 		
-		// 기존 프로젝트 소스코드와 클론한 소스코드 비교해서 삭제된 파일 찾기
+		// compare project sources with new sources to get deleted files
 		List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
 		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(PathProvider.getInstance().getTempSourcesPath());
 		List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
 		
-		// 최신 소스코드 반영
+		// update project sources to new sources
 		FilePath cloneGitSourcePath = new FilePath(PathProvider.getInstance().getTempSourcesPath(), gitSourceRootPath);
 		GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
 		
-		// 기존의 프로젝트 소스코드와 덮어쓴 소스코드 비교해서 추가된 파일 찾기
+		// compare project sources with new sources to get added files
 		List<FilePath> sourceFilesAfterReplace = ctProject.getImportedSourceFiles();
 		List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 		
@@ -170,6 +166,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		// execute
 		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));
 		
+		// self-healing
 		if (selfHealing) {
 			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 			commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName() + "_temp", false, false));
@@ -178,11 +175,13 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
 	private void initWorkspace() {
 		try {
-			// ctdata, ctworkspace 폴더 삭제 (global, ini, report, 임시프로젝트 경로 포함)
+			// delete workspace
 			PathProvider.getInstance().getWorkspace().deleteRecursive();
+			
+			// create license path
 			PathProvider.getInstance().getFloatingLicensePath().mkdirs();
 			
-			// ctdata, ctworkspace 생성
+			// create ini, report, project, source, workspace path
 			PathProvider.getInstance().getIniPath().mkdirs();
 			PathProvider.getInstance().getReportPath().mkdirs();
 			PathProvider.getInstance().getTempProjectPath().mkdirs();
@@ -212,28 +211,27 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		env.put(Const.PDF, String.valueOf(pdfReport));
 	}
 	
-	// 아티팩트 추가 메소드
-	// 보고서, ini 파일 아티팩트로 추가
+	// artifacts
 	private void addArtifact(AbstractProject<?, ?> project) {
 		
-		// ArtifactArchiver 추가
+		// ArtifactArchiver
 		if (project.getPublishersList().get(ArtifactArchiver.class) == null) {
 			ArtifactArchiver artifactArchiver = new ArtifactArchiver(ARTIFACT_PATTERN);
 			artifactArchiver.setOnlyIfSuccessful(true);
 			project.getPublishersList().add(artifactArchiver);
 		}
 		
-		// ct coverage 추가
+		// ct coverage
 		if (project.getPublishersList().get(CTPublisher.class) == null) {
 			CTPublisher ctPublisher = new CTPublisher();
 			ctPublisher.setExecPattern(COVERAGE_PATTERN);
 			project.getPublishersList().add(ctPublisher);
 		}
 		
-		// Xunit Result 추가
+		// Xunit Result
 		if (project.getPublishersList().get(XUnitPublisher.class) == null) {
 			TestType[] testType = { new XUnitDotNetTestType(TESTRESULT_PATTERN) };
-			XUnitPublisher xunitPublisher = new XUnitPublisher(testType, null, 0, "3000");
+			XUnitPublisher xunitPublisher = new XUnitPublisher(testType, /* thresholds */null, THRESHOLD_MODE, TEST_TIME_MARGIN);
 			project.getPublishersList().add(xunitPublisher);
 		}
 	}
@@ -257,7 +255,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		@RequirePOST
 		public FormValidation doCheckLocalProjectPath(@QueryParameter String localProjectPath) throws IOException, ServletException {
 			if (localProjectPath.isEmpty()) {
-            	return FormValidation.error("필수 입력란입니다.");
+            	return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_missingLocalProjectPath());
             }
             return FormValidation.ok();
         }
@@ -265,7 +263,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		@RequirePOST
 		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
 			if (gitSourceBranch.isEmpty()) {
-            	return FormValidation.error("필수 입력란입니다.");
+            	return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_missingGitProjectBranch());
             }
             return FormValidation.ok();
         }
@@ -280,7 +278,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		@Override
 		public String getDisplayName() {
-			return "Controller Tester";
+			return Messages.CTDefaultBuilder_DisplayName();
 		}
 
 		@Override
