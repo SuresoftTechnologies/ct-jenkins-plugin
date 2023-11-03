@@ -29,21 +29,33 @@ public class CTDefaultBuilderTest {
 		// Connecting the agent
 		jenkins.waitOnline(agent);
 		
+		// Creating FreeStyleProject
 		FreeStyleProject project = jenkins.createFreeStyleProject();
 		project.setAssignedLabel(testingLabel);
 		
+		// Setting wrapper
+		CTBuildWrapper newWrapper = new CTBuildWrapper("D:/CodeScroll", "127.0.0.1", "13000", "FLOATING", "2", "1.1.1.1", "8080");
+		project.getBuildWrappersList().add(newWrapper);
+		
+		// Setting builder
 		CTDefaultBuilder newBuilder = new CTDefaultBuilder("generalProject", "C:/data", "my_team_project",
-				"10.10.10.10", "10", "https://github.com/", "root", "my_branch", "id", false, false, false, "10", false,
-				true);
+				"https://github.com/", "root", "my_branch", "id", false, false, false, "10", false, true);
 		project.getBuildersList().add(newBuilder);
 		jenkins.submit(jenkins.createWebClient().getPage(project,"configure").getFormByName("config"));
 		
-		// checking the submitted form
+		// checking the submitted form for wrapper
+		Assert.assertEquals("D:/CodeScroll", newWrapper.getCtPath());
+		Assert.assertEquals("127.0.0.1", newWrapper.getTeamAddress());
+		Assert.assertEquals("13000", newWrapper.getTeamPort());
+		Assert.assertEquals("FLOATING", newWrapper.getLicenseOption());
+		Assert.assertEquals("2", newWrapper.getServerOs());
+		Assert.assertEquals("1.1.1.1", newWrapper.getServerIp());
+		Assert.assertEquals("8080", newWrapper.getPort());
+		
+		// checking the submitted form for builder
 		Assert.assertEquals("generalProject", newBuilder.getProjectOption());
 		Assert.assertEquals("C:/data", newBuilder.getLocalProjectPath());
 		Assert.assertEquals("my_team_project", newBuilder.getProjectName());
-		Assert.assertEquals("10.10.10.10", newBuilder.getAddress());
-		Assert.assertEquals("10", newBuilder.getPort());
 		Assert.assertEquals("https://github.com/", newBuilder.getGitSourcePath());
 		Assert.assertEquals("root", newBuilder.getGitSourceRootPath());
 		Assert.assertEquals("my_branch", newBuilder.getGitSourceBranch());
