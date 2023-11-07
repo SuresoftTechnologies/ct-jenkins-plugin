@@ -7,12 +7,14 @@ import com.codescroll.plugins.controllertester.util.Const;
 import hudson.util.ArgumentListBuilder;
 
 public class SelfHealingCommand implements Command {
+	private PathProvider pathProvider;
 	private String projectName;
 	private String retryCount;
 	private boolean autoCommit;
 	private String testEnvKind;
 
-	public SelfHealingCommand(String projectName, String retryCount, boolean autoCommit, String testEnvKind) {
+	public SelfHealingCommand(PathProvider pathProvider, String projectName, String retryCount, boolean autoCommit, String testEnvKind) {
+		this.pathProvider = pathProvider;
 		this.projectName = projectName;
 		this.retryCount = retryCount;
 		this.autoCommit = autoCommit;
@@ -21,7 +23,7 @@ public class SelfHealingCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = PathProvider.getInstance().getCommandBuilder();
+		ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
 		cmd.add(Const.CMD_PROJECT);
 		cmd.addQuoted(projectName);
 		cmd.add(Const.CMD_SELF_HEALING);
@@ -29,7 +31,7 @@ public class SelfHealingCommand implements Command {
 		
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_RETRY_COUNT, wrapSingleQuote(retryCount), 
-				Const.CMD_RESULT_PATH, wrapSingleQuote(PathProvider.getInstance().getWorkspace().getRemote()),
+				Const.CMD_RESULT_PATH, wrapSingleQuote(pathProvider.getWorkspace().getRemote()),
 				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY)
 				.trim();
 		

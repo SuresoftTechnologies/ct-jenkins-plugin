@@ -21,16 +21,16 @@ public class ResourceFileUtil {
 
 	private record ResourceInfo(String resourcePath, FilePath targetPath, Map<String, String> keyValue) { }
 	
-	public static void writeIniInfo(EnvVars env, String projectName, boolean analysis, boolean runTest) {
+	public static void writeIniInfo(PathProvider pathProvider, EnvVars env, String projectName, boolean analysis, boolean runTest) {
 		env.put(Const.NAME, projectName);
 		env.put(Const.ANALYSIS, String.valueOf(analysis));
 		env.put(Const.RUN_TEST, String.valueOf(runTest));
 		
-		writeIniInfo(env);
+		writeIniInfo(pathProvider.getIniTemplateFile(), env);
 	}
 	
 	// ini 쓰기
-	private static void writeIniInfo(EnvVars env) {
+	private static void writeIniInfo(FilePath iniTemplateFile, EnvVars env) {
 		Map<String, String> iniInfo = new HashMap<>();
 		iniInfo.put(Const.NAME, env.get(Const.NAME));
 		iniInfo.put(Const.ANALYSIS, env.get(Const.ANALYSIS));
@@ -41,20 +41,19 @@ public class ResourceFileUtil {
 		iniInfo.put(Const.HTML, env.get(Const.HTML));
 		iniInfo.put(Const.PDF, env.get(Const.PDF));
 
-		FilePath iniFilePath = PathProvider.getInstance().getIniTemplateFile();
-		ResourceInfo iniResourceInfo = new ResourceInfo(INI_RESOURCE_PATH, iniFilePath, iniInfo);
+		ResourceInfo iniResourceInfo = new ResourceInfo(INI_RESOURCE_PATH, iniTemplateFile, iniInfo);
 		writeResource(iniResourceInfo);
 	}
 
 	// 라이선스 쓰기
-	public static void writeLicenseInfo(EnvVars env) {
+	public static void writeLicenseInfo(PathProvider pathProvider, EnvVars env) {
 		Map<String, String> licInfo = new HashMap<>();
 		licInfo.put(Const.SERVER_IP, env.get(Const.SERVER_IP));
 		licInfo.put(Const.SERVER_OS, env.get(Const.SERVER_OS));
 		licInfo.put(Const.PORT, env.get(Const.PORT));
 		licInfo.put(Const.LICENSE_TYPE, env.get(Const.LICENSE_TYPE));
 
-		FilePath licFilePath = new FilePath(PathProvider.getInstance().getFloatingLicensePath(), CSUT_LIC_PROPERTIES);
+		FilePath licFilePath = new FilePath(pathProvider.getFloatingLicensePath(), CSUT_LIC_PROPERTIES);
 		ResourceInfo licResourceInfo = new ResourceInfo(FLOATING_LICENSE_RESOURCE_PATH, licFilePath, licInfo);
 		writeResource(licResourceInfo);
 

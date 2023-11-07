@@ -26,11 +26,11 @@ public abstract class CTProject {
 		return projectName;
 	}
 	
-	public static CTProject create(String localProjectPath) throws IOException, InterruptedException {
-		return new GeneralProject(localProjectPath);
+	public static CTProject create(PathProvider pathProvider, String localProjectPath) throws IOException, InterruptedException {
+		return new GeneralProject(pathProvider, localProjectPath);
 	}
 	
-	public static CTProject create(String projectName, String address, String port) {
-		return new TeamProject(projectName, address, port);
+	public static CTProject create(PathProvider pathProvider, String projectName, String address, String port) {
+		return new TeamProject(pathProvider, projectName, address, port);
 	}
 }

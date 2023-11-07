@@ -15,10 +15,12 @@ import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
 public class TeamProject extends CTProject {
+	private PathProvider pathProvider;
 	private String address;
 	private String port;
 	
-	public TeamProject(String projectName, String address, String port) {
+	public TeamProject(PathProvider pathProvider, String projectName, String address, String port) {
+		this.pathProvider = pathProvider;
 		this.projectName = projectName;
 		this.address = address;
 		this.port = port;
@@ -34,7 +36,7 @@ public class TeamProject extends CTProject {
 			
 			@Override
 			public ArgumentListBuilder getCommand() {
-				ArgumentListBuilder cmd = PathProvider.getInstance().getCommandBuilder();
+				ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
 				cmd.add(Const.CMD_IMPORT_TEAM_PROJECT);
 				cmd.add(Const.CMD_O);
 				
@@ -52,7 +54,7 @@ public class TeamProject extends CTProject {
 	
 	@Override
 	public List<FilePath> getImportedSourceFiles() {
-		FilePath importedSourcePath = PathProvider.getInstance().getImportedSourcePath(projectName);
+		FilePath importedSourcePath = pathProvider.getImportedSourcePath(projectName);
 		
 		try {
 			return importedSourcePath.listDirectories()

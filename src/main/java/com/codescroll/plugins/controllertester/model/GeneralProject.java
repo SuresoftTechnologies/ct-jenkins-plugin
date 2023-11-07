@@ -24,9 +24,11 @@ import hudson.util.ArgumentListBuilder;
 public class GeneralProject extends CTProject {
 
 	private static final String PROJECT_NAME = "PROJECT_NAME";
+	private PathProvider pathProvider;
 	
-	public GeneralProject(String localProjectPath) throws IOException, InterruptedException {
-		FilePath tempProjectPath = PathProvider.getInstance().getTempProjectPath();
+	public GeneralProject(PathProvider pathProvider, String localProjectPath) throws IOException, InterruptedException {
+		this.pathProvider = pathProvider;
+		FilePath tempProjectPath = pathProvider.getTempProjectPath();
 		copyProject(tempProjectPath, localProjectPath);
 		this.projectName = getProjectNameFromCtMacro();
 	}
@@ -42,10 +44,10 @@ public class GeneralProject extends CTProject {
 			
 			@Override
 			public ArgumentListBuilder getCommand() {
-				ArgumentListBuilder cmd = PathProvider.getInstance().getCommandBuilder();
+				ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
 				cmd.add(Const.CMD_IMPORT, Const.CMD_O);
 
-				String pathOption = PathProvider.getInstance().getTempProjectPath().getRemote();
+				String pathOption = pathProvider.getTempProjectPath().getRemote();
 				String finalOption = String.join(Const.BLANK, 
 						Const.CMD_PATH, wrapSingleQuote(pathOption), 
 						Const.CMD_INCLUDE_SRC, 
@@ -61,7 +63,7 @@ public class GeneralProject extends CTProject {
 	@Override
 	public List<FilePath> getImportedSourceFiles() {
 		try {
-			FilePath importedSourcePath = PathProvider.getInstance().getImportedSourcePath();
+			FilePath importedSourcePath = pathProvider.getImportedSourcePath();
 			return PathFinder.findSourceFilesIn(importedSourcePath);
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();
@@ -81,7 +83,7 @@ public class GeneralProject extends CTProject {
 		
 		// json parser
 		JSONParser parser = new JSONParser();
-		FilePath macroFilePath = PathProvider.getInstance().getCtMacroFilePath();
+		FilePath macroFilePath = pathProvider.getCtMacroFilePath();
 		
 		try (InputStream reader = macroFilePath.read()){
 			Reader fileReader = new InputStreamReader(reader);

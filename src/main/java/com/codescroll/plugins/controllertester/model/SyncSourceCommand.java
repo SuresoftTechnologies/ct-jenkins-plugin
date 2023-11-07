@@ -10,11 +10,13 @@ import com.codescroll.plugins.controllertester.util.Const;
 import hudson.util.ArgumentListBuilder;
 
 public class SyncSourceCommand implements Command {
+	private PathProvider pathProvider;
 	private String projectName;
 	private List<String> addedFiles;
 	private List<String> deletedFiles;
 
-	public SyncSourceCommand(String projectName, List<String> addedFiles, List<String> deletedFiles) {
+	public SyncSourceCommand(PathProvider pathProvider, String projectName, List<String> addedFiles, List<String> deletedFiles) {
+		this.pathProvider = pathProvider;
 		this.projectName = projectName;
 		this.addedFiles = addedFiles;
 		this.deletedFiles = deletedFiles;
@@ -22,7 +24,7 @@ public class SyncSourceCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = PathProvider.getInstance().getCommandBuilder();
+		ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
 		cmd.add(Const.CMD_PROJECT);
 		cmd.addQuoted(projectName);
 		cmd.add(Const.CMD_SYNC_SOURCE);

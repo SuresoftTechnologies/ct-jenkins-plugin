@@ -9,17 +9,20 @@ import hudson.EnvVars;
 import hudson.util.ArgumentListBuilder;
 
 public class IniExecutionCommand implements Command {
+	
+	private PathProvider pathProvider;
 
-	public IniExecutionCommand(EnvVars env, String projectName, boolean analysis, boolean runTest) {
-		ResourceFileUtil.writeIniInfo(env, projectName, analysis, runTest);
+	public IniExecutionCommand(PathProvider pathProvider, EnvVars env, String projectName, boolean analysis, boolean runTest) {
+		this.pathProvider = pathProvider;
+		ResourceFileUtil.writeIniInfo(pathProvider, env, pathProvider.getSelfHealedProjectName(projectName), analysis, runTest);
 	}
 	
 	@Override
 	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = PathProvider.getInstance().getCommandBuilder();
+		ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
 		
 		cmd.add(Const.CMD_INI, Const.CMD_O);
-		cmd.addQuoted(PathProvider.getInstance().getIniTemplateFile().getRemote());
+		cmd.addQuoted(pathProvider.getIniTemplateFile().getRemote());
 		
 		return cmd;
 	}

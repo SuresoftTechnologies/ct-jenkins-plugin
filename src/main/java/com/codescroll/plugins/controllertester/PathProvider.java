@@ -35,15 +35,7 @@ public class PathProvider {
 	
 	private FilePath workspace;
 	
-	private static final PathProvider INSTANCE = new PathProvider();
-	
-	public static PathProvider getInstance() {
-		return INSTANCE;
-	}
-	
-	private PathProvider() {}
-	
-	void setWorkSpace(FilePath workspace) {
+	public PathProvider(FilePath workspace) {
 		this.workspace = workspace;
 	}
 	
@@ -82,7 +74,7 @@ public class PathProvider {
 	}
 	
 	public FilePath getIniTemplateFile() {
-		return new FilePath(PathProvider.getInstance().getIniPath(), SAMPLE_CLI_INI);
+		return new FilePath(getIniPath(), SAMPLE_CLI_INI);
 	}
 	
 	public FilePath getReportPath() {

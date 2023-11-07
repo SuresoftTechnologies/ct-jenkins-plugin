@@ -17,7 +17,6 @@ import org.jenkinsci.plugins.gitclient.GitClient;
 import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
 import com.cloudbees.plugins.credentials.domains.URIRequirementBuilder;
-import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.model.GitInfo;
 
 import hudson.AbortException;
@@ -35,7 +34,7 @@ public class GitRepositoryUtil {
 	private static final int GIT_TIMEOUT = 90;
 			
 	// git에서 임시 디렉터리로 클론
-	public static void cloneSources(GitInfo gitInfo, Run<?, ?> run, EnvVars env, TaskListener listener) throws IOException, InterruptedException {
+	public static void cloneSources(GitInfo gitInfo, FilePath tempSourcesPath,  Run<?, ?> run, EnvVars env, TaskListener listener) throws IOException, InterruptedException {
 
 		StandardUsernameCredentials credential = CredentialsProvider.findCredentialById(
 				gitInfo.credentialsId(),
@@ -50,9 +49,7 @@ public class GitRepositoryUtil {
 
 		String revName = String.join(Const.SEPARATOR, ORIGIN, gitInfo.branch());
 
-		FilePath tempPath = PathProvider.getInstance().getTempSourcesPath();
-
-		Git git = Git.with(listener, env).in(tempPath).using(GIT_EXE);
+		Git git = Git.with(listener, env).in(tempSourcesPath).using(GIT_EXE);
 		GitClient client = git.getClient();
 		client.addCredentials(gitInfo.gitrepo(), credential);
 		

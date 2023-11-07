@@ -119,22 +119,23 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
-		PathProvider.getInstance().setWorkSpace(workspace);
+		PathProvider pathProvider = new PathProvider(workspace);
+		
 		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
 		
-		initWorkspace();
+		initWorkspace(pathProvider);
 		
-		ResourceFileUtil.writeLicenseInfo(env);
+		ResourceFileUtil.writeLicenseInfo(pathProvider, env);
 		
 		// typecast Run to AbstractBuild -> make possible to add publishers to a project
 		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
 		addArtifact(build.getProject());
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(localProjectPath) : CTProject.create(projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+				 CTProject.create(pathProvider, localProjectPath) : CTProject.create(pathProvider, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 
 		// set ini
-		configureIni(env, ctProject.getProjectName());
+		configureIni(env, ctProject.getProjectName(), pathProvider.getReportPath());
 		
 		// import project
 		commandExecutor.execute(ctProject.getImportProjectCommand());
@@ -142,15 +143,15 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		// clone sources from Git
 		listener.getLogger().println("Update Source Code from SCM");
 		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
-		GitRepositoryUtil.cloneSources(gitInfo, run, env, listener);
+		GitRepositoryUtil.cloneSources(gitInfo, pathProvider.getTempSourcesPath(), run, env, listener);
 		
 		// compare project sources with new sources to get deleted files
 		List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
-		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(PathProvider.getInstance().getTempSourcesPath());
+		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(pathProvider.getTempSourcesPath());
 		List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
 		
 		// update project sources to new sources
-		FilePath cloneGitSourcePath = new FilePath(PathProvider.getInstance().getTempSourcesPath(), gitSourceRootPath);
+		FilePath cloneGitSourcePath = new FilePath(pathProvider.getTempSourcesPath(), gitSourceRootPath);
 		GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
 		
 		// compare project sources with new sources to get added files
@@ -158,36 +159,36 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 		
 		if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-			commandExecutor.execute(new SyncSourceCommand(ctProject.getProjectName(), addedList, deletedList));
+			commandExecutor.execute(new SyncSourceCommand(pathProvider, ctProject.getProjectName(), addedList, deletedList));
 		}
 		
 		// execute
-		commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName(), true, true));
+		commandExecutor.execute(new IniExecutionCommand(pathProvider, env, ctProject.getProjectName(), true, true));
 		
 		// self-healing
 		if (selfHealing) {
-			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
+			commandExecutor.execute(new SelfHealingCommand(pathProvider, ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 
-			if (PathProvider.getInstance().getSelfHealedProjectPath(projectName).exists()) {
-				commandExecutor.execute(new IniExecutionCommand(env, PathProvider.getInstance().getSelfHealedProjectName(ctProject.getProjectName()), false, false));
+			if (pathProvider.getSelfHealedProjectPath(projectName).exists()) {
+				commandExecutor.execute(new IniExecutionCommand(pathProvider, env, ctProject.getProjectName(), false, false));
 			}
 		}
 	}
 	
-	private void initWorkspace() {
+	private void initWorkspace(PathProvider pathProvider) {
 		try {
 			// delete workspace
-			PathProvider.getInstance().getWorkspace().deleteRecursive();
+			pathProvider.getWorkspace().deleteRecursive();
 			
 			// create license path
-			PathProvider.getInstance().getFloatingLicensePath().mkdirs();
+			pathProvider.getFloatingLicensePath().mkdirs();
 			
 			// create ini, report, project, source, workspace path
-			PathProvider.getInstance().getIniPath().mkdirs();
-			PathProvider.getInstance().getReportPath().mkdirs();
-			PathProvider.getInstance().getTempProjectPath().mkdirs();
-			PathProvider.getInstance().getTempSourcesPath().mkdirs();
-			PathProvider.getInstance().getCtWorkspacePath().mkdirs();
+			pathProvider.getIniPath().mkdirs();
+			pathProvider.getReportPath().mkdirs();
+			pathProvider.getTempProjectPath().mkdirs();
+			pathProvider.getTempSourcesPath().mkdirs();
+			pathProvider.getCtWorkspacePath().mkdirs();
 		} catch (IOException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
@@ -200,12 +201,11 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		return projectOption.equals(GENERAL_PROJECT);
 	}
 
-	private void configureIni(EnvVars env, String projectName) {
+	private void configureIni(EnvVars env, String projectName, FilePath reportPath) {
 		env.put(Const.NAME, projectName);
 		env.put(Const.REMOTE_TARGET, String.valueOf(isRtvTest));
 
-		String reportPath = PathProvider.getInstance().getReportPath().getRemote();
-		String replacedReportPath = reportPath.replace(Const.REV_SEPARATOR, Const.SEPARATOR);
+		String replacedReportPath = reportPath.getRemote().replace(Const.REV_SEPARATOR, Const.SEPARATOR);
 		env.put(Const.OUTPUT_DIR, replacedReportPath);
 		env.put(Const.TEST_ENV_KIND, isRtvTest ? Const.TEST_ENV_KIND_RTV_OR_TARGET : Const.TEST_ENV_KIND_HOST);
 		env.put(Const.HTML, String.valueOf(htmlReport));
