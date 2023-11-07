@@ -21,9 +21,6 @@ public class IniExecutionCommand implements Command {
 		cmd.add(Const.CMD_INI, Const.CMD_O);
 		cmd.addQuoted(PathProvider.getInstance().getIniTemplateFile().getRemote());
 		
-		// TODO --result-path
-		// TODO self healing시 보고서 생성만 true로 해서 ini 재실행
-		
 		return cmd;
 	}
 

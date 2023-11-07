@@ -3,8 +3,6 @@ package com.codescroll.plugins.controllertester;
 import java.io.IOException;
 import java.util.List;
 
-import javax.servlet.ServletException;
-
 import org.jenkinsci.lib.dtkit.type.TestType;
 import org.jenkinsci.plugins.xunit.XUnitPublisher;
 import org.jenkinsci.plugins.xunit.types.XUnitDotNetTestType;
@@ -169,7 +167,10 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		// self-healing
 		if (selfHealing) {
 			commandExecutor.execute(new SelfHealingCommand(ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
-			commandExecutor.execute(new IniExecutionCommand(env, ctProject.getProjectName() + "_temp", false, false));
+
+			if (PathProvider.getInstance().getSelfHealedProjectPath(projectName).exists()) {
+				commandExecutor.execute(new IniExecutionCommand(env, PathProvider.getInstance().getSelfHealedProjectName(ctProject.getProjectName()), false, false));
+			}
 		}
 	}
 	
@@ -253,7 +254,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 
 		@RequirePOST
-		public FormValidation doCheckLocalProjectPath(@QueryParameter String localProjectPath) throws IOException, ServletException {
+		public FormValidation doCheckLocalProjectPath(@QueryParameter String localProjectPath) {
 			if (localProjectPath.isEmpty()) {
             	return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_missingLocalProjectPath());
             }
@@ -261,7 +262,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
         }
 		
 		@RequirePOST
-		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) throws IOException, ServletException {
+		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) {
 			if (gitSourceBranch.isEmpty()) {
             	return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_missingGitProjectBranch());
             }
@@ -271,8 +272,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		@RequirePOST
 		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
 										@QueryParameter String gitSourcePath,
-									    @QueryParameter String credentialsId
-									    ) throws IOException, InterruptedException {
+									    @QueryParameter String credentialsId) {
 			return delegate.doCheckCredentialsId(item, gitSourcePath, credentialsId);
 		}
 		

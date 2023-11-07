@@ -29,6 +29,7 @@ public class PathProvider {
 	private static final String CTWORKSPACE = "workspace";
 	private static final String TEMP = "temp";
 	private static final String PROJECT = "project";
+	private static final String SELF_HEALING_SUFFIX = "_self-healing";
 	
 	private static final String CTMACRO_JSON = "ctmacro.json";
 	
@@ -66,6 +67,14 @@ public class PathProvider {
 	public FilePath getImportedSourcePath(String projectName) {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, CT, GLOBAL, CODESCROLL, 
 				ONE_ONE, TEAM, PROJECTS, projectName, SOURCES));
+	}
+	
+	public FilePath getSelfHealedProjectPath(String projectName) {
+		return new FilePath(workspace, String.join(Const.SEPARATOR, CT, CTWORKSPACE, getSelfHealedProjectName(projectName)));
+	}
+	
+	public String getSelfHealedProjectName(String projectName) {
+		return projectName + SELF_HEALING_SUFFIX;
 	}
 	
 	public FilePath getIniPath() {

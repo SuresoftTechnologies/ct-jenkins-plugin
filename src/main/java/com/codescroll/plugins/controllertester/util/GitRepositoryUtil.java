@@ -1,12 +1,16 @@
 package com.codescroll.plugins.controllertester.util;
 
+import static java.util.stream.Collectors.*;
+
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Objects;
 
-import org.jenkinsci.plugins.gitclient.CheckoutCommand;
-import org.jenkinsci.plugins.gitclient.CloneCommand;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.jenkinsci.plugins.gitclient.Git;
 import org.jenkinsci.plugins.gitclient.GitClient;
 
@@ -25,6 +29,7 @@ import hudson.model.TaskListener;
 
 public class GitRepositoryUtil {
 	
+	private static LevenshteinDistance levenshteinDistance = new LevenshteinDistance();
 	private static final String GIT_EXE = "git.exe";
 	private static final String ORIGIN = "origin";
 	private static final int GIT_TIMEOUT = 90;
@@ -67,48 +72,64 @@ public class GitRepositoryUtil {
 	}
 
 	public static List<String> getFilesOnlyInOriginals(List<FilePath> originals, List<FilePath> listToCompare) {
-	    List<String> changedList = new ArrayList<>();
 	    List<FilePath> originalCopy = new ArrayList<>(originals);
 
 	    for (FilePath originalChildPath : originals) {
 	        for (FilePath newChildPath : listToCompare) {
 	            if (Objects.equals(originalChildPath.getName(), newChildPath.getName())) {
 	                originalCopy.remove(originalChildPath);
+	                break;
 	            }
 	        }
 	    }
 
-	    for (FilePath cleanedOriginal : originalCopy) {
-	        changedList.add(cleanedOriginal.getRemote());
-	    }
-
-	    return changedList;
+	    return originalCopy.stream().map(FilePath::getRemote).toList();
 	}
 	
 	// import 이후에 사용할 소스코드 덮어쓰는 함수
 	public static void updateSourceCode(List<FilePath> originList, FilePath cloneGitSourcePath) throws IOException, InterruptedException {
 		List<FilePath> gitSourceFiles = PathFinder.findSourceFilesIn(cloneGitSourcePath);
-    	List<String> originCommonToken = new ArrayList<>();
-    	
-    	String tempChildToken;
-    	String tempOriginToken;
-    	int countChildren = 0;
-    	for (FilePath originChildPath : originList) {
-    		for (FilePath userChildPath : gitSourceFiles) {
-        		if (Objects.equals(userChildPath.getName(), originChildPath.getName())) {
-        			tempChildToken = userChildPath.getRemote().replace(cloneGitSourcePath.getRemote(), Const.EMPTY);
-        			countChildren = tempChildToken.length() - tempChildToken.replace(Const.REV_SEPARATOR, Const.EMPTY).length();
-        			tempOriginToken = PathFinder.cutNPartsFromEnd(originChildPath.getRemote(), countChildren);
-        			originCommonToken.add(tempOriginToken);
-        		}
-        	}
-    	}
-    	
-    	FilePath resolvedSourcePath = PathFinder.calcFrequency(originCommonToken);
-    	if (cloneGitSourcePath.exists()) {
-    		cloneGitSourcePath.copyRecursiveTo(resolvedSourcePath);
+		if (gitSourceFiles.isEmpty()) {
+			return;
 		}
+
+		Map<String, FilePath> originSourceMap = originList.stream()
+												.collect(toMap(FilePath::getName, f -> f, (k1, k2) -> k1));
+		
+		FilePath mostCommonPath = findMostCommonPath(originSourceMap, gitSourceFiles);
+		
+		Map<String, FilePath> gitSourceMap = gitSourceFiles.stream()
+											.collect(groupingBy(FilePath::getName, 
+													collectingAndThen(toList(), list -> getClosestSourcePath(mostCommonPath, list))));
+		   	
+		// key: src, value: dst
+    	Map<FilePath, FilePath> copyMap = gitSourceMap.entrySet().stream()
+						    	        .filter(entry -> originSourceMap.containsKey(entry.getKey()))
+						    	        .collect(toMap(Entry::getValue, entry -> originSourceMap.get(entry.getKey())));
+    	
+    	for (Entry<FilePath, FilePath> entry : copyMap.entrySet()) {
+    		entry.getKey().copyToWithPermission(entry.getValue());
+    	}
     }
+	
+	private static FilePath findMostCommonPath(Map<String, FilePath> originSourceMap, List<FilePath> gitSourcePaths) {
+		Map<FilePath, Long> collect = gitSourcePaths.stream()
+									.filter(path -> originSourceMap.containsKey(path.getName()))
+									.map(FilePath::getParent)
+									.collect(groupingBy(path -> path, counting()));
+									
+		return collect.entrySet()
+				.stream()
+				.max(Entry.comparingByValue())
+				.map(Entry::getKey)
+				.orElse(gitSourcePaths.get(0).getParent()); // originSourcePaths가 empty인 경우
+	}
+	
+	private static FilePath getClosestSourcePath(FilePath commonPath, List<FilePath> duplicateNamedSourcePath) {
+		return duplicateNamedSourcePath.stream()
+				.min(Comparator.comparingInt(sourcePath -> levenshteinDistance.apply(commonPath.getRemote(), sourcePath.getRemote())))
+				.orElseThrow(IllegalArgumentException::new);
+	}
 	
 	private GitRepositoryUtil() {}
 }
