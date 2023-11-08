@@ -110,10 +110,6 @@ THE SOFTWARE.
 	    <groupId>org.jenkins-ci.plugins</groupId>
 	    <artifactId>git-client</artifactId>
 	</dependency>
-	<dependency>
-	    <groupId>org.jenkins-ci.plugins</groupId>
-	    <artifactId>git</artifactId>
-	</dependency>
 	<!-- https://mvnrepository.com/artifact/com.googlecode.json-simple/json-simple -->
 	<dependency>
 	    <groupId>com.googlecode.json-simple</groupId>
@@ -151,7 +147,6 @@ THE SOFTWARE.
         <artifactId>mockito-core</artifactId>
         <scope>test</scope>
     </dependency>
-
     <dependency>
         <groupId>org.codehaus.plexus</groupId>
         <artifactId>plexus-utils</artifactId>

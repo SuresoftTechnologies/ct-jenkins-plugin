@@ -2,8 +2,12 @@ package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 import org.jenkinsci.lib.dtkit.type.TestType;
+import org.jenkinsci.plugins.gitclient.GitClient;
+import org.jenkinsci.plugins.gitclient.GitURIRequirementsBuilder;
 import org.jenkinsci.plugins.xunit.XUnitPublisher;
 import org.jenkinsci.plugins.xunit.types.XUnitDotNetTestType;
 import org.kohsuke.stapler.AncestorInPath;
@@ -11,6 +15,9 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
+import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.common.StandardListBoxModel;
+import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
 import com.codescroll.plugins.controllertester.model.CommandHandler;
 import com.codescroll.plugins.controllertester.model.GitInfo;
@@ -18,7 +25,6 @@ import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
-import com.google.inject.Inject;
 
 import hudson.EnvVars;
 import hudson.Extension;
@@ -27,15 +33,19 @@ import hudson.Launcher;
 import hudson.Util;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
+import hudson.model.FreeStyleProject;
 import hudson.model.Item;
+import hudson.model.Queue;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import hudson.plugins.git.UserRemoteConfig;
+import hudson.model.queue.Tasks;
+import hudson.security.ACL;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
+import jenkins.model.Jenkins;
 import jenkins.tasks.SimpleBuildStep;
 
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
@@ -217,17 +227,36 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@Extension
 	public static final class DescriptorImpl extends BuildStepDescriptor<Builder> {
 		
-		@Inject
-		private UserRemoteConfig.DescriptorImpl delegate;
-		
 		public DescriptorImpl() {
 			load();
 		}
 		
+		// UserRemoteConfig from Git Plugin
 		public ListBoxModel doFillCredentialsIdItems(@AncestorInPath Item project,
 				@QueryParameter String gitSourcePath,
 				@QueryParameter String credentialsId) {
-			return delegate.doFillCredentialsIdItems(project, gitSourcePath, credentialsId);
+			if (project == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER) ||
+	                project != null && !project.hasPermission(Item.EXTENDED_READ)) {
+	                return new StandardListBoxModel().includeCurrentValue(credentialsId);
+	            }
+	            if (project == null) {
+	                /* Construct a fake project, suppress the deprecation warning because the
+	                 * replacement for the deprecated API isn't accessible in this context. */
+	                @SuppressWarnings("deprecation")
+	                Item fakeProject = new FreeStyleProject(Jenkins.get(), "fake-" + UUID.randomUUID());
+	                project = fakeProject;
+	            }
+	            return new StandardListBoxModel()
+	                    .includeEmptyValue()
+	                    .includeMatchingAs(
+	                            project instanceof Queue.Task
+	                                    ? Tasks.getAuthenticationOf((Queue.Task) project)
+	                                    : ACL.SYSTEM,
+	                            project,
+	                            StandardUsernameCredentials.class,
+	                            GitURIRequirementsBuilder.fromUri(gitSourcePath).build(),
+	                            GitClient.CREDENTIALS_MATCHER)
+	                    .includeCurrentValue(credentialsId);
 		}
 
 		@RequirePOST
@@ -246,11 +275,45 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
             return FormValidation.ok();
         }
 		
+		// UserRemoteConfig from Git Plugin
 		@RequirePOST
 		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
 										@QueryParameter String gitSourcePath,
 									    @QueryParameter String credentialsId) {
-			return delegate.doCheckCredentialsId(item, gitSourcePath, credentialsId);
+			if (item == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER) ||
+					item != null && !item.hasPermission(Item.EXTENDED_READ)) {
+	                return FormValidation.ok();
+	            }
+
+				credentialsId = Util.fixEmptyAndTrim(credentialsId);
+	            if (credentialsId == null) {
+	                return FormValidation.ok();
+	            }
+
+	            gitSourcePath = Util.fixEmptyAndTrim(gitSourcePath);
+	            if (gitSourcePath == null)
+	            // not set, can't check
+	            {
+	                return FormValidation.ok();
+	            }
+
+	            if (gitSourcePath.indexOf('$') >= 0)
+	            // set by variable, can't check
+	            {
+	                return FormValidation.ok();
+	            }
+	            for (ListBoxModel.Option o : CredentialsProvider
+	                    .listCredentials(StandardUsernameCredentials.class, item, item instanceof Queue.Task
+	                                    ? Tasks.getAuthenticationOf((Queue.Task) item)
+	                                    : ACL.SYSTEM,
+	                            GitURIRequirementsBuilder.fromUri(gitSourcePath).build(),
+	                            GitClient.CREDENTIALS_MATCHER)) {
+	                if (Objects.equals(credentialsId, o.value)) {
+	                    return FormValidation.ok();
+	                }
+	            }
+	            // no credentials available, can't check
+	            return FormValidation.warning("Cannot find any credentials with id " + credentialsId);
 		}
 		
 		@Override
