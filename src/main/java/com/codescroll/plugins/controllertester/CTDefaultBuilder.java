@@ -12,10 +12,8 @@ import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
+import com.codescroll.plugins.controllertester.model.CommandHandler;
 import com.codescroll.plugins.controllertester.model.GitInfo;
-import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
-import com.codescroll.plugins.controllertester.model.SelfHealingCommand;
-import com.codescroll.plugins.controllertester.model.SyncSourceCommand;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
@@ -119,39 +117,40 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
-		PathProvider pathProvider = new PathProvider(workspace);
-		
 		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
+		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
 		
-		initWorkspace(pathProvider);
+		baseWorkpath.initWorkspace();
 		
-		ResourceFileUtil.writeLicenseInfo(pathProvider, env);
+		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
 		
 		// typecast Run to AbstractBuild -> make possible to add publishers to a project
 		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
-		addArtifact(build.getProject());
+		addArtifact(build.getProject());		
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(pathProvider, localProjectPath) : CTProject.create(pathProvider, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 
+		CommandHandler commandHandler = new CommandHandler(workspace, ctProject.getProjectName());
+		
 		// set ini
-		configureIni(env, ctProject.getProjectName(), pathProvider.getReportPath());
+		configureIni(env, ctProject.getProjectName(), baseWorkpath.getReportPath());
 		
 		// import project
-		commandExecutor.execute(ctProject.getImportProjectCommand());
+		commandExecutor.execute(commandHandler.getImportCommand(ctProject));
 		
 		// clone sources from Git
 		listener.getLogger().println("Update Source Code from SCM");
 		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
-		GitRepositoryUtil.cloneSources(gitInfo, pathProvider.getTempSourcesPath(), run, env, listener);
+		GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
 		
 		// compare project sources with new sources to get deleted files
 		List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
-		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(pathProvider.getTempSourcesPath());
+		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(baseWorkpath.getTempSourcesPath());
 		List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
 		
 		// update project sources to new sources
-		FilePath cloneGitSourcePath = new FilePath(pathProvider.getTempSourcesPath(), gitSourceRootPath);
+		FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
 		GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
 		
 		// compare project sources with new sources to get added files
@@ -159,41 +158,19 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 		
 		if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-			commandExecutor.execute(new SyncSourceCommand(pathProvider, ctProject.getProjectName(), addedList, deletedList));
+			commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
 		}
 		
 		// execute
-		commandExecutor.execute(new IniExecutionCommand(pathProvider, env, ctProject.getProjectName(), true, true));
+		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
 		
 		// self-healing
 		if (selfHealing) {
-			commandExecutor.execute(new SelfHealingCommand(pathProvider, ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
+			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 
-			if (pathProvider.getSelfHealedProjectPath(projectName).exists()) {
-				commandExecutor.execute(new IniExecutionCommand(pathProvider, env, ctProject.getProjectName(), false, false));
+			if (commandHandler.getSelfHealedProjectPath().exists()) {
+				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true));
 			}
-		}
-	}
-	
-	private void initWorkspace(PathProvider pathProvider) {
-		try {
-			// delete workspace
-			pathProvider.getWorkspace().deleteRecursive();
-			
-			// create license path
-			pathProvider.getFloatingLicensePath().mkdirs();
-			
-			// create ini, report, project, source, workspace path
-			pathProvider.getIniPath().mkdirs();
-			pathProvider.getReportPath().mkdirs();
-			pathProvider.getTempProjectPath().mkdirs();
-			pathProvider.getTempSourcesPath().mkdirs();
-			pathProvider.getCtWorkspacePath().mkdirs();
-		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-			Thread.currentThread().interrupt();
 		}
 	}
 
