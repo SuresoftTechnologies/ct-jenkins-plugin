@@ -4,19 +4,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.codescroll.plugins.controllertester.Command;
-import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.util.Const;
 
+import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
-public class SyncSourceCommand implements Command {
-	private PathProvider pathProvider;
+class SyncSourceCommand implements Command {
+	private FilePath workspace;
 	private String projectName;
 	private List<String> addedFiles;
 	private List<String> deletedFiles;
 
-	public SyncSourceCommand(PathProvider pathProvider, String projectName, List<String> addedFiles, List<String> deletedFiles) {
-		this.pathProvider = pathProvider;
+	public SyncSourceCommand(FilePath workspace, String projectName, List<String> addedFiles, List<String> deletedFiles) {
+		this.workspace = workspace;
 		this.projectName = projectName;
 		this.addedFiles = addedFiles;
 		this.deletedFiles = deletedFiles;
@@ -24,7 +24,7 @@ public class SyncSourceCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
+		ArgumentListBuilder cmd = getCommandBuilder(workspace);
 		cmd.add(Const.CMD_PROJECT);
 		cmd.addQuoted(projectName);
 		cmd.add(Const.CMD_SYNC_SOURCE);

@@ -38,7 +38,19 @@ Also check reports generated as a result of the test. They are stored in Jenkins
 
 ## Troubleshooting
 
-Refer to [this document](docs/troubleshooting.adoc).
+This section provides guidelines for CT plugin users to resolve issues that may arise when using the plugin.
+
+Whenever a new issue is discovered, it will be added to this document.
+
+### The command is not executed in the Jenkins console window and is stopped for a long time (for Window 7, 10, 11 Users)
+
+This problem is related to the issue of service logon credentials for Jenkins.
+
+Go to Start > services > find "Jenkins" and right click > properties > "log on" > check "this account" and specify your credential.
+
+### Invalid service logon credentials
+
+Refer to [this link](https://www.jenkins.io/doc/book/installing/windows/#invalid-service-logon-credentials).
 
 ## LICENSE
 

@@ -7,7 +7,6 @@ import java.util.stream.Stream;
 
 import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
-import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 
@@ -15,12 +14,11 @@ import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
 public class TeamProject extends CTProject {
-	private PathProvider pathProvider;
 	private String address;
 	private String port;
 	
-	public TeamProject(PathProvider pathProvider, String projectName, String address, String port) {
-		this.pathProvider = pathProvider;
+	public TeamProject(FilePath workspace, String projectName, String address, String port) {
+		this.workspace = workspace;
 		this.projectName = projectName;
 		this.address = address;
 		this.port = port;
@@ -36,7 +34,7 @@ public class TeamProject extends CTProject {
 			
 			@Override
 			public ArgumentListBuilder getCommand() {
-				ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
+				ArgumentListBuilder cmd = getCommandBuilder(workspace);
 				cmd.add(Const.CMD_IMPORT_TEAM_PROJECT);
 				cmd.add(Const.CMD_O);
 				
@@ -54,7 +52,7 @@ public class TeamProject extends CTProject {
 	
 	@Override
 	public List<FilePath> getImportedSourceFiles() {
-		FilePath importedSourcePath = pathProvider.getImportedSourcePath(projectName);
+		FilePath importedSourcePath = getImportedSourcePath(projectName);
 		
 		try {
 			return importedSourcePath.listDirectories()
@@ -73,5 +71,10 @@ public class TeamProject extends CTProject {
 			Thread.currentThread().interrupt();
 			return Collections.emptyList();
 		}
+	}
+
+	private FilePath getImportedSourcePath(String projectName) {
+		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL,
+				Const.ONE_ONE, Const.TEAM, Const.PROJECTS, projectName, Const.SOURCES));
 	}
 }

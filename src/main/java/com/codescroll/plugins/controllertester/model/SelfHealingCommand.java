@@ -1,20 +1,20 @@
 package com.codescroll.plugins.controllertester.model;
 
 import com.codescroll.plugins.controllertester.Command;
-import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.util.Const;
 
+import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
-public class SelfHealingCommand implements Command {
-	private PathProvider pathProvider;
+class SelfHealingCommand implements Command {
+	private FilePath workspace;
 	private String projectName;
 	private String retryCount;
 	private boolean autoCommit;
 	private String testEnvKind;
 
-	public SelfHealingCommand(PathProvider pathProvider, String projectName, String retryCount, boolean autoCommit, String testEnvKind) {
-		this.pathProvider = pathProvider;
+	public SelfHealingCommand(FilePath workspace, String projectName, String retryCount, boolean autoCommit, String testEnvKind) {
+		this.workspace = workspace;
 		this.projectName = projectName;
 		this.retryCount = retryCount;
 		this.autoCommit = autoCommit;
@@ -23,7 +23,7 @@ public class SelfHealingCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
+		ArgumentListBuilder cmd = getCommandBuilder(workspace);
 		cmd.add(Const.CMD_PROJECT);
 		cmd.addQuoted(projectName);
 		cmd.add(Const.CMD_SELF_HEALING);
@@ -31,7 +31,7 @@ public class SelfHealingCommand implements Command {
 		
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_RETRY_COUNT, wrapSingleQuote(retryCount), 
-				Const.CMD_RESULT_PATH, wrapSingleQuote(pathProvider.getWorkspace().getRemote()),
+				Const.CMD_RESULT_PATH, wrapSingleQuote(workspace.getRemote()),
 				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY)
 				.trim();
 		

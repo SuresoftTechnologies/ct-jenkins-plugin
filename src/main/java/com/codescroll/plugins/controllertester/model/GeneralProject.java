@@ -14,7 +14,6 @@ import org.json.simple.parser.ParseException;
 
 import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
-import com.codescroll.plugins.controllertester.PathProvider;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 
@@ -24,11 +23,10 @@ import hudson.util.ArgumentListBuilder;
 public class GeneralProject extends CTProject {
 
 	private static final String PROJECT_NAME = "PROJECT_NAME";
-	private PathProvider pathProvider;
 	
-	public GeneralProject(PathProvider pathProvider, String localProjectPath) throws IOException, InterruptedException {
-		this.pathProvider = pathProvider;
-		FilePath tempProjectPath = pathProvider.getTempProjectPath();
+	public GeneralProject(FilePath workspace, String localProjectPath) throws IOException, InterruptedException {
+		this.workspace = workspace;
+		FilePath tempProjectPath = getTempProjectPath();
 		copyProject(tempProjectPath, localProjectPath);
 		this.projectName = getProjectNameFromCtMacro();
 	}
@@ -44,10 +42,10 @@ public class GeneralProject extends CTProject {
 			
 			@Override
 			public ArgumentListBuilder getCommand() {
-				ArgumentListBuilder cmd = pathProvider.getCommandBuilder();
+				ArgumentListBuilder cmd = getCommandBuilder(workspace);
 				cmd.add(Const.CMD_IMPORT, Const.CMD_O);
 
-				String pathOption = pathProvider.getTempProjectPath().getRemote();
+				String pathOption = getTempProjectPath().getRemote();
 				String finalOption = String.join(Const.BLANK, 
 						Const.CMD_PATH, wrapSingleQuote(pathOption), 
 						Const.CMD_INCLUDE_SRC, 
@@ -63,7 +61,7 @@ public class GeneralProject extends CTProject {
 	@Override
 	public List<FilePath> getImportedSourceFiles() {
 		try {
-			FilePath importedSourcePath = pathProvider.getImportedSourcePath();
+			FilePath importedSourcePath = getImportedSourcePath();
 			return PathFinder.findSourceFilesIn(importedSourcePath);
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();
@@ -73,9 +71,19 @@ public class GeneralProject extends CTProject {
 		return Collections.emptyList();
 	}
 	
+	public FilePath getImportedSourcePath() throws IOException, InterruptedException {
+		FilePath importPath = new FilePath(workspace,
+				String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.IMPORTED));
+		return new FilePath(importPath.listDirectories().get(0), Const.SOURCES);
+	}
+	
 	private void copyProject(FilePath tempProjectPath, String localProjectPath) throws IOException, InterruptedException {
 		FilePath resolvedLocalProjectPath = new FilePath(new File(localProjectPath));
 		resolvedLocalProjectPath.copyRecursiveTo(tempProjectPath);
+	}
+	
+	private FilePath getTempProjectPath() {
+		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.TEMP, Const.PROJECT));
 	}
 	
 	private String getProjectNameFromCtMacro() {
@@ -83,7 +91,7 @@ public class GeneralProject extends CTProject {
 		
 		// json parser
 		JSONParser parser = new JSONParser();
-		FilePath macroFilePath = pathProvider.getCtMacroFilePath();
+		FilePath macroFilePath = new FilePath(getTempProjectPath(), Const.CTMACRO_JSON);
 		
 		try (InputStream reader = macroFilePath.read()){
 			Reader fileReader = new InputStreamReader(reader);
