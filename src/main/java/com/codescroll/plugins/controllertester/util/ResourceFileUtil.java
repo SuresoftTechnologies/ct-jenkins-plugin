@@ -8,8 +8,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 
-import com.codescroll.plugins.controllertester.PathProvider;
-
 import hudson.EnvVars;
 import hudson.FilePath;
 
@@ -21,12 +19,12 @@ public class ResourceFileUtil {
 
 	private record ResourceInfo(String resourcePath, FilePath targetPath, Map<String, String> keyValue) { }
 	
-	public static void writeIniInfo(PathProvider pathProvider, EnvVars env, String projectName, boolean analysis, boolean runTest) {
+	public static void writeIniInfo(FilePath iniTemplateFile, EnvVars env, String projectName, boolean analysis, boolean runTest) {
 		env.put(Const.NAME, projectName);
 		env.put(Const.ANALYSIS, String.valueOf(analysis));
 		env.put(Const.RUN_TEST, String.valueOf(runTest));
 		
-		writeIniInfo(pathProvider.getIniTemplateFile(), env);
+		writeIniInfo(iniTemplateFile, env);
 	}
 	
 	// ini 쓰기
@@ -46,14 +44,14 @@ public class ResourceFileUtil {
 	}
 
 	// 라이선스 쓰기
-	public static void writeLicenseInfo(PathProvider pathProvider, EnvVars env) {
+	public static void writeLicenseInfo(FilePath floatingLicensePath, EnvVars env) {
 		Map<String, String> licInfo = new HashMap<>();
 		licInfo.put(Const.SERVER_IP, env.get(Const.SERVER_IP));
 		licInfo.put(Const.SERVER_OS, env.get(Const.SERVER_OS));
 		licInfo.put(Const.PORT, env.get(Const.PORT));
 		licInfo.put(Const.LICENSE_TYPE, env.get(Const.LICENSE_TYPE));
 
-		FilePath licFilePath = new FilePath(pathProvider.getFloatingLicensePath(), CSUT_LIC_PROPERTIES);
+		FilePath licFilePath = new FilePath(floatingLicensePath, CSUT_LIC_PROPERTIES);
 		ResourceInfo licResourceInfo = new ResourceInfo(FLOATING_LICENSE_RESOURCE_PATH, licFilePath, licInfo);
 		writeResource(licResourceInfo);
 

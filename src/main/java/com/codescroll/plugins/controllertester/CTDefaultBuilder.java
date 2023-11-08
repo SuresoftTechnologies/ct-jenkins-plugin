@@ -2,8 +2,12 @@ package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 import org.jenkinsci.lib.dtkit.type.TestType;
+import org.jenkinsci.plugins.gitclient.GitClient;
+import org.jenkinsci.plugins.gitclient.GitURIRequirementsBuilder;
 import org.jenkinsci.plugins.xunit.XUnitPublisher;
 import org.jenkinsci.plugins.xunit.types.XUnitDotNetTestType;
 import org.kohsuke.stapler.AncestorInPath;
@@ -11,16 +15,16 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.interceptor.RequirePOST;
 
+import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.common.StandardListBoxModel;
+import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
+import com.codescroll.plugins.controllertester.model.CommandHandler;
 import com.codescroll.plugins.controllertester.model.GitInfo;
-import com.codescroll.plugins.controllertester.model.IniExecutionCommand;
-import com.codescroll.plugins.controllertester.model.SelfHealingCommand;
-import com.codescroll.plugins.controllertester.model.SyncSourceCommand;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
-import com.google.inject.Inject;
 
 import hudson.EnvVars;
 import hudson.Extension;
@@ -29,15 +33,19 @@ import hudson.Launcher;
 import hudson.Util;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
+import hudson.model.FreeStyleProject;
 import hudson.model.Item;
+import hudson.model.Queue;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import hudson.plugins.git.UserRemoteConfig;
+import hudson.model.queue.Tasks;
+import hudson.security.ACL;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
+import jenkins.model.Jenkins;
 import jenkins.tasks.SimpleBuildStep;
 
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
@@ -123,40 +131,41 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
-		PathProvider pathProvider = new PathProvider(workspace);
-		
 		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
+		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
 		
-		initWorkspace(pathProvider);
+		baseWorkpath.initWorkspace();
 		
-		ResourceFileUtil.writeLicenseInfo(pathProvider, env);
+		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
 		
 		// typecast Run to AbstractBuild -> make possible to add publishers to a project
 		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
-		addArtifact(build.getProject());
+		addArtifact(build.getProject());		
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(pathProvider, localProjectPath) : CTProject.create(pathProvider, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 
+		CommandHandler commandHandler = new CommandHandler(workspace, ctProject.getProjectName());
+		
 		// set ini
-		configureIni(env, ctProject.getProjectName(), pathProvider.getReportPath());
+		configureIni(env, ctProject.getProjectName(), baseWorkpath.getReportPath());
 		
 		// import project
-		commandExecutor.execute(ctProject.getImportProjectCommand());
+		commandExecutor.execute(commandHandler.getImportCommand(ctProject));
 		
 		if (sourceCodeOption) {
 			// clone sources from Git
 			listener.getLogger().println("Update Source Code from SCM");
 			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
-			GitRepositoryUtil.cloneSources(gitInfo, pathProvider.getTempSourcesPath(), run, env, listener);
+			GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
 			
 			// compare project sources with new sources to get deleted files
 			List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
-			List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(pathProvider.getTempSourcesPath());
+			List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(baseWorkpath.getTempSourcesPath());
 			List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
 			
 			// update project sources to new sources
-			FilePath cloneGitSourcePath = new FilePath(pathProvider.getTempSourcesPath(), gitSourceRootPath);
+			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
 			GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
 			
 			// compare project sources with new sources to get added files
@@ -164,42 +173,20 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 			
 			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-				commandExecutor.execute(new SyncSourceCommand(pathProvider, ctProject.getProjectName(), addedList, deletedList));
+				commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
 			}
 		}
 		
 		// execute
-		commandExecutor.execute(new IniExecutionCommand(pathProvider, env, ctProject.getProjectName(), true, true));
+		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
 		
 		// self-healing
 		if (selfHealing) {
-			commandExecutor.execute(new SelfHealingCommand(pathProvider, ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
+			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 
-			if (pathProvider.getSelfHealedProjectPath(ctProject.getProjectName()).exists()) {
-				commandExecutor.execute(new IniExecutionCommand(pathProvider, env, pathProvider.getSelfHealedProjectName(ctProject.getProjectName()), false, false));
+			if (commandHandler.getSelfHealedProjectPath().exists()) {
+				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true));
 			}
-		}
-	}
-	
-	private void initWorkspace(PathProvider pathProvider) {
-		try {
-			// delete workspace
-			pathProvider.getWorkspace().deleteRecursive();
-			
-			// create license path
-			pathProvider.getFloatingLicensePath().mkdirs();
-			
-			// create ini, report, project, source, workspace path
-			pathProvider.getIniPath().mkdirs();
-			pathProvider.getReportPath().mkdirs();
-			pathProvider.getTempProjectPath().mkdirs();
-			pathProvider.getTempSourcesPath().mkdirs();
-			pathProvider.getCtWorkspacePath().mkdirs();
-		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-			Thread.currentThread().interrupt();
 		}
 	}
 
@@ -246,17 +233,36 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@Extension
 	public static final class DescriptorImpl extends BuildStepDescriptor<Builder> {
 		
-		@Inject
-		private UserRemoteConfig.DescriptorImpl delegate;
-		
 		public DescriptorImpl() {
 			load();
 		}
 		
+		// UserRemoteConfig from Git Plugin
 		public ListBoxModel doFillCredentialsIdItems(@AncestorInPath Item project,
 				@QueryParameter String gitSourcePath,
 				@QueryParameter String credentialsId) {
-			return delegate.doFillCredentialsIdItems(project, gitSourcePath, credentialsId);
+			if (project == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER) ||
+	                project != null && !project.hasPermission(Item.EXTENDED_READ)) {
+	                return new StandardListBoxModel().includeCurrentValue(credentialsId);
+	            }
+	            if (project == null) {
+	                /* Construct a fake project, suppress the deprecation warning because the
+	                 * replacement for the deprecated API isn't accessible in this context. */
+	                @SuppressWarnings("deprecation")
+	                Item fakeProject = new FreeStyleProject(Jenkins.get(), "fake-" + UUID.randomUUID());
+	                project = fakeProject;
+	            }
+	            return new StandardListBoxModel()
+	                    .includeEmptyValue()
+	                    .includeMatchingAs(
+	                            project instanceof Queue.Task
+	                                    ? Tasks.getAuthenticationOf((Queue.Task) project)
+	                                    : ACL.SYSTEM,
+	                            project,
+	                            StandardUsernameCredentials.class,
+	                            GitURIRequirementsBuilder.fromUri(gitSourcePath).build(),
+	                            GitClient.CREDENTIALS_MATCHER)
+	                    .includeCurrentValue(credentialsId);
 		}
 
 		@RequirePOST
@@ -275,11 +281,45 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
             return FormValidation.ok();
         }
 		
+		// UserRemoteConfig from Git Plugin
 		@RequirePOST
 		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
 										@QueryParameter String gitSourcePath,
 									    @QueryParameter String credentialsId) {
-			return delegate.doCheckCredentialsId(item, gitSourcePath, credentialsId);
+			if (item == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER) ||
+					item != null && !item.hasPermission(Item.EXTENDED_READ)) {
+	                return FormValidation.ok();
+	            }
+
+				credentialsId = Util.fixEmptyAndTrim(credentialsId);
+	            if (credentialsId == null) {
+	                return FormValidation.ok();
+	            }
+
+	            gitSourcePath = Util.fixEmptyAndTrim(gitSourcePath);
+	            if (gitSourcePath == null)
+	            // not set, can't check
+	            {
+	                return FormValidation.ok();
+	            }
+
+	            if (gitSourcePath.indexOf('$') >= 0)
+	            // set by variable, can't check
+	            {
+	                return FormValidation.ok();
+	            }
+	            for (ListBoxModel.Option o : CredentialsProvider
+	                    .listCredentials(StandardUsernameCredentials.class, item, item instanceof Queue.Task
+	                                    ? Tasks.getAuthenticationOf((Queue.Task) item)
+	                                    : ACL.SYSTEM,
+	                            GitURIRequirementsBuilder.fromUri(gitSourcePath).build(),
+	                            GitClient.CREDENTIALS_MATCHER)) {
+	                if (Objects.equals(credentialsId, o.value)) {
+	                    return FormValidation.ok();
+	                }
+	            }
+	            // no credentials available, can't check
+	            return FormValidation.warning("Cannot find any credentials with id " + credentialsId);
 		}
 		
 		@Override

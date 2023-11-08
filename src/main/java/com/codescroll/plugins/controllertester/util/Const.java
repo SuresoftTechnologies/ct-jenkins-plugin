@@ -10,6 +10,30 @@ public class Const {
 	public static final String SEPARATOR = "/";
 	public static final String REV_SEPARATOR = "\\";
 	
+	// path
+	public static final String CT = "ct";
+	public static final String GLOBAL = "global";
+	public static final String CODESCROLL = "CodeScroll";
+	
+	public static final String LICENSE = "license";
+	
+	public static final String ONE_ONE = "1.1";
+	public static final String IMPORTED = "imported";
+	public static final String TEAM = "team";
+	public static final String PROJECTS = "projects";
+	public static final String SOURCES = "sources";
+	
+	public static final String INI = "ini";
+	public static final String SAMPLE_CLI_INI = "sample_cli.ini";
+	
+	public static final String REPORT = "report";
+	
+	public static final String CTWORKSPACE = "workspace";
+	public static final String TEMP = "temp";
+	public static final String PROJECT = "project";
+	
+	public static final String CTMACRO_JSON = "ctmacro.json";
+	
 	// command
 	public static final String CMD_CMD_EXE = "cmd.exe";
 	public static final String CMD_CSC_EXE= "csc.exe";
