@@ -17,22 +17,24 @@
 		    </f:nested>
 	    </f:radio>
 	</f:entry>
-	
-	<f:entry title="${%source_code_settings_title}">
-    	<f:entry title="${%git_source_path_title}" field="gitSourcePath" description="${%git_source_path_description}">
-			<f:textbox></f:textbox>
-		</f:entry>
-		<f:entry title="${%git_source_root_title}" field="gitSourceRootPath" description="${%git_source_root_description}">
-			<f:textbox></f:textbox>
-		</f:entry>
-		<f:entry title="${%git_source_branch_title}" field="gitSourceBranch" description="${%git_source_branch_description}">
-			<f:textbox></f:textbox>
-		</f:entry>
-		<f:entry field="credentialsId" title="${%Credentials}">
-			<c:select />
-		</f:entry>
-    </f:entry>
-	
+	<f:entry>
+		<f:optionalBlock title="${%source_code_settings_title}" field="sourceCodeOption" inline="true">
+			<f:nested>
+		    	<f:entry title="${%git_source_path_title}" field="gitSourcePath" description="${%git_source_path_description}">
+					<f:textbox></f:textbox>
+				</f:entry>
+				<f:entry title="${%git_source_root_title}" field="gitSourceRootPath" description="${%git_source_root_description}">
+					<f:textbox></f:textbox>
+				</f:entry>
+				<f:entry title="${%git_source_branch_title}" field="gitSourceBranch" description="${%git_source_branch_description}">
+					<f:textbox></f:textbox>
+				</f:entry>
+				<f:entry field="credentialsId" title="${%Credentials}">
+					<c:select />
+				</f:entry>
+		    </f:nested>
+	    </f:optionalBlock>
+	</f:entry>
 	<f:entry title="${%test_settings_title}">
 		<f:optionalBlock title="${%self_healing_title}" field="selfHealing" inline="true">
 			<f:nested>

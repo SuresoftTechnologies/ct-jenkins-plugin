@@ -14,7 +14,7 @@ public class IniExecutionCommand implements Command {
 
 	public IniExecutionCommand(PathProvider pathProvider, EnvVars env, String projectName, boolean analysis, boolean runTest) {
 		this.pathProvider = pathProvider;
-		ResourceFileUtil.writeIniInfo(pathProvider, env, pathProvider.getSelfHealedProjectName(projectName), analysis, runTest);
+		ResourceFileUtil.writeIniInfo(pathProvider, env, projectName, analysis, runTest);
 	}
 	
 	@Override
