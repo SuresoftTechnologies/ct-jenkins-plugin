@@ -68,6 +68,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	/**
 	 * Source Code from Git
 	 */
+	private boolean sourceCodeOption;
 	private String gitSourcePath;
 	private String gitSourceRootPath;
 	private String gitSourceBranch;
@@ -84,12 +85,14 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean pdfReport;
 	
 	@DataBoundConstructor
-	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, String gitSourcePath,
-			String gitSourceRootPath, String gitSourceBranch, String credentialsId, boolean isRtvTest,
-			boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport, boolean pdfReport) {
+	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, boolean sourceCodeOption,
+			String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
+			boolean isRtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
+			boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.projectName = projectName;
+		this.sourceCodeOption = sourceCodeOption;
 		this.gitSourcePath = gitSourcePath;
 		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
 		this.gitSourceBranch = gitSourceBranch;
@@ -105,6 +108,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public String getProjectOption() { return projectOption; }
 	public String getLocalProjectPath() { return localProjectPath; }
 	public String getProjectName() { return projectName; }
+	public boolean getSourceCodeOption() { return sourceCodeOption; }
 	public String getGitSourcePath() { return gitSourcePath; }
 	public String getGitSourceBranch() { return gitSourceBranch; }
 	public String getGitSourceRootPath() { return gitSourceRootPath; }
@@ -140,26 +144,28 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		// import project
 		commandExecutor.execute(ctProject.getImportProjectCommand());
 		
-		// clone sources from Git
-		listener.getLogger().println("Update Source Code from SCM");
-		GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
-		GitRepositoryUtil.cloneSources(gitInfo, pathProvider.getTempSourcesPath(), run, env, listener);
-		
-		// compare project sources with new sources to get deleted files
-		List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
-		List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(pathProvider.getTempSourcesPath());
-		List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
-		
-		// update project sources to new sources
-		FilePath cloneGitSourcePath = new FilePath(pathProvider.getTempSourcesPath(), gitSourceRootPath);
-		GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
-		
-		// compare project sources with new sources to get added files
-		List<FilePath> sourceFilesAfterReplace = ctProject.getImportedSourceFiles();
-		List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
-		
-		if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-			commandExecutor.execute(new SyncSourceCommand(pathProvider, ctProject.getProjectName(), addedList, deletedList));
+		if (sourceCodeOption) {
+			// clone sources from Git
+			listener.getLogger().println("Update Source Code from SCM");
+			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
+			GitRepositoryUtil.cloneSources(gitInfo, pathProvider.getTempSourcesPath(), run, env, listener);
+			
+			// compare project sources with new sources to get deleted files
+			List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
+			List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(pathProvider.getTempSourcesPath());
+			List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
+			
+			// update project sources to new sources
+			FilePath cloneGitSourcePath = new FilePath(pathProvider.getTempSourcesPath(), gitSourceRootPath);
+			GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
+			
+			// compare project sources with new sources to get added files
+			List<FilePath> sourceFilesAfterReplace = ctProject.getImportedSourceFiles();
+			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
+			
+			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
+				commandExecutor.execute(new SyncSourceCommand(pathProvider, ctProject.getProjectName(), addedList, deletedList));
+			}
 		}
 		
 		// execute
@@ -169,8 +175,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		if (selfHealing) {
 			commandExecutor.execute(new SelfHealingCommand(pathProvider, ctProject.getProjectName(), retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 
-			if (pathProvider.getSelfHealedProjectPath(projectName).exists()) {
-				commandExecutor.execute(new IniExecutionCommand(pathProvider, env, ctProject.getProjectName(), false, false));
+			if (pathProvider.getSelfHealedProjectPath(ctProject.getProjectName()).exists()) {
+				commandExecutor.execute(new IniExecutionCommand(pathProvider, env, pathProvider.getSelfHealedProjectName(ctProject.getProjectName()), false, false));
 			}
 		}
 	}
