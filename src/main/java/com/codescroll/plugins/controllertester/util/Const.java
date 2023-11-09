@@ -58,6 +58,7 @@ public class Const {
 	public static final String CMD_PROJECT_NAME = "--project-name";
 	public static final String CMD_ADDRESS = "--address";
 	public static final String CMD_PORT = "--port";
+	public static final String CMD_RUN_WITH_COMMIT = "--run-test-with-commit";
 	
 	public static final String CMD_SELF_HEALING = "--self-healing";
 	public static final String CMD_RETRY_COUNT = "--retry";

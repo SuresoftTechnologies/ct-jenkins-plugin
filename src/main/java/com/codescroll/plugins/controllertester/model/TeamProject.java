@@ -41,7 +41,8 @@ public class TeamProject extends CTProject {
 				String optionParam = String.join(Const.BLANK, 
 						Const.CMD_PROJECT_NAME, wrapSingleQuote(projectName), 
 						Const.CMD_ADDRESS, wrapSingleQuote(address), 
-						Const.CMD_PORT, wrapSingleQuote(port));
+						Const.CMD_PORT, wrapSingleQuote(port),
+						Const.CMD_RUN_WITH_COMMIT);
 				
 				cmd.addQuoted(optionParam);
 				
