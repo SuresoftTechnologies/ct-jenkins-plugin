@@ -185,7 +185,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		if (sourceCodeOption) {
 			// clone sources from Git
-			listener.getLogger().println(String.join(NEXT_LINE, LOG_UPDATE_SOURCE_CODE, Const.BLANK, Const.BLANK));
+			listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_UPDATE_SOURCE_CODE, Const.BLANK));
 			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 			GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
 			
@@ -203,13 +203,13 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 			
 			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-				listener.getLogger().println(String.join(NEXT_LINE, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK, Const.BLANK));
+				listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
 				commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
 			}
 		}
 		
 		// execute
-		listener.getLogger().println(String.join(NEXT_LINE, LOG_EXECUTE_TEST, Const.BLANK, Const.BLANK));
+		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
 		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
 		
 		// self-healing
@@ -221,7 +221,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			}
 		}
 		
-		listener.getLogger().println(String.join(NEXT_LINE, LOG_PUBLISHING_RESULTS, Const.BLANK, Const.BLANK));
+		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
 	}
 
 	private boolean isGeneralProject(String projectOption) {
@@ -372,8 +372,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		/*
 		 * e.g.)
+		 * 
 		 * =============== READY FOR TEST ===============
-
 
 			Project Type: Team
 			Project Name: Test
@@ -387,8 +387,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			RTV Test: true
 			HTML Report: true
 			PDF Report: false
+			
 			=============== BUILD START ===============
-
 
 		 */
 		String projectType = String.join(Const.BLANK, ITEM_PROJECT_TYPE, isGeneralProject(projectOption) ? ITEM_GENERAL : ITEM_TEAM);
@@ -417,8 +417,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(htmlReport));
 		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(pdfReport));
 		
-		return String.join(NEXT_LINE, LOG_READY_FOR_TEST, Const.BLANK, Const.BLANK, projectType, projectInfo, gitInfo,
-				projectSelfHealing, projectRtvTest, projectHtmlReport, projectPdfReport, LOG_BUILD_START, Const.BLANK,
+		return String.join(NEXT_LINE, Const.BLANK, LOG_READY_FOR_TEST, Const.BLANK, projectType, projectInfo, gitInfo,
+				projectSelfHealing, projectRtvTest, projectHtmlReport, projectPdfReport, Const.BLANK, LOG_BUILD_START,
 				Const.BLANK);
 	}
 }
