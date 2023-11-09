@@ -50,7 +50,34 @@ import jenkins.tasks.SimpleBuildStep;
 
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
+	// for toString()
+	private static final String NEXT_LINE = System.lineSeparator();
+	private static final String LOG_READY_FOR_TEST = "=============== READY FOR TEST ===============";
+	private static final String LOG_BUILD_START = "=============== BUILD START ===============";
+	private static final String ITEM_PROJECT_TYPE = "Project Type:";
+	private static final String ITEM_GENERAL = "General";
+	private static final String ITEM_TEAM = "Team";
+	private static final String ITEM_PROJECT_PATH = "Project Path:";
+	private static final String ITEM_PROJECT_NAME = "Project Name:";
+	private static final String ITEM_UPDATE_SOURCE_CODE = "Update Source Code:";
+	private static final String ITEM_GIT_REMOTE_URL = "> Git Remote URL:";
+	private static final String ITEM_ROOT_DIRECTORY = "> Root Directory:";
+	private static final String ITEM_BRANCH = "> Branch:";
+	private static final String ITEM_SELF_HEALING = "Self-healing:";
+	private static final String ITEM_AUTO_COMMIT = "> Auto-Commit:";
+	private static final String ITEM_RETRY_COUNT = "> Retry Count:";
+	private static final String ITEM_RTV_TEST = "RTV Test:";
+	private static final String ITEM_HTML_REPORT = "HTML Report:";
+	private static final String ITEM_PDF_REPORT = "PDF Report:";
+	
+	private static final String LOG_UPDATE_SOURCE_CODE = "=============== UPDATE SOURCE CODE ===============";
+	private static final String LOG_EXECUTE_TEST = "=============== EXECUTE TEST ===============";
+	private static final String LOG_SYNCHRONIZE_SOURCE_CODE = "=============== SYNCHRONIZE SOURCE CODE ===============";
+	private static final String LOG_PUBLISHING_RESULTS = "=============== PUBLISH RESULTS ===============";
+	
 	private static final String GENERAL_PROJECT = "generalProject";
+	
+	// for Publishers
 	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, self-healing/**";
 	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	
@@ -131,6 +158,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
+		
+		listener.getLogger().println(this.toString());
+		
 		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
 		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
 		
@@ -144,7 +174,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
 				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
-
+		
 		CommandHandler commandHandler = new CommandHandler(workspace, ctProject.getProjectName());
 		
 		// set ini
@@ -155,7 +185,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		if (sourceCodeOption) {
 			// clone sources from Git
-			listener.getLogger().println("Update Source Code from SCM");
+			listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_UPDATE_SOURCE_CODE, Const.BLANK));
 			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 			GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
 			
@@ -173,11 +203,13 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
 			
 			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
+				listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
 				commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
 			}
 		}
 		
 		// execute
+		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
 		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
 		
 		// self-healing
@@ -188,6 +220,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true));
 			}
 		}
+		
+		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
 	}
 
 	private boolean isGeneralProject(String projectOption) {
@@ -331,5 +365,60 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		public boolean isApplicable(Class<? extends AbstractProject> jobType) {
 			return true;
 		}
+	}
+	
+	@Override
+	public String toString() {
+		
+		/*
+		 * e.g.)
+		 * 
+		 * =============== READY FOR TEST ===============
+
+			Project Type: Team
+			Project Name: Test
+			Update Source Code: true
+			 > Git Remote URL: git@~
+			 > Root Directory: root/src
+			 > Branch: master
+			Self-healing : true
+			 > Auto-Commit: false
+			 > Self-Healing Retry Count: 5
+			RTV Test: true
+			HTML Report: true
+			PDF Report: false
+			
+			=============== BUILD START ===============
+
+		 */
+		String projectType = String.join(Const.BLANK, ITEM_PROJECT_TYPE, isGeneralProject(projectOption) ? ITEM_GENERAL : ITEM_TEAM);
+		String projectInfo = String.join(Const.BLANK,
+				isGeneralProject(projectOption) ? String.join(Const.BLANK, ITEM_PROJECT_PATH, localProjectPath)
+						: String.join(Const.BLANK, ITEM_PROJECT_NAME, projectName));
+		
+		String gitInfo;
+		if (sourceCodeOption) {
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption), NEXT_LINE,
+					ITEM_GIT_REMOTE_URL, gitSourcePath, NEXT_LINE, ITEM_ROOT_DIRECTORY, gitSourceRootPath, NEXT_LINE, ITEM_BRANCH,
+					gitSourceBranch);
+		} else {
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption));
+		}
+		
+		String projectSelfHealing;
+		if (selfHealing) {
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing), NEXT_LINE,
+					ITEM_AUTO_COMMIT, String.valueOf(autoCommit), NEXT_LINE, ITEM_RETRY_COUNT, retryCount);
+		} else {
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing));
+		}
+		
+		String projectRtvTest = String.join(Const.BLANK, ITEM_RTV_TEST, String.valueOf(isRtvTest));
+		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(htmlReport));
+		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(pdfReport));
+		
+		return String.join(NEXT_LINE, Const.BLANK, LOG_READY_FOR_TEST, Const.BLANK, projectType, projectInfo, gitInfo,
+				projectSelfHealing, projectRtvTest, projectHtmlReport, projectPdfReport, Const.BLANK, LOG_BUILD_START,
+				Const.BLANK);
 	}
 }

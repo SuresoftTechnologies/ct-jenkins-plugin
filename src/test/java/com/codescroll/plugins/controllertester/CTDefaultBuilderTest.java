@@ -38,7 +38,7 @@ public class CTDefaultBuilderTest {
 		project.getBuildWrappersList().add(newWrapper);
 		
 		// Setting builder
-		CTDefaultBuilder newBuilder = new CTDefaultBuilder("generalProject", "C:/data", "my_team_project",
+		CTDefaultBuilder newBuilder = new CTDefaultBuilder("generalProject", "C:/data", "my_team_project", true,
 				"https://github.com/", "root", "my_branch", "id", false, false, false, "10", false, true);
 		project.getBuildersList().add(newBuilder);
 		jenkins.submit(jenkins.createWebClient().getPage(project,"configure").getFormByName("config"));
