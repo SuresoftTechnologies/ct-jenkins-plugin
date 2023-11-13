@@ -138,7 +138,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		@Override
 		public String getDisplayName() {
-			return "Controller Tester";
+			return "CT (Controller Tester)";
 		}
 	}
 }

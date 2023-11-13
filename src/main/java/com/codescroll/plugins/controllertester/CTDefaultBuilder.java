@@ -371,7 +371,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public String toString() {
 		
 		/*
-		 * e.g.)
+		 * e.g.,)
 		 * 
 		 * =============== READY FOR TEST ===============
 

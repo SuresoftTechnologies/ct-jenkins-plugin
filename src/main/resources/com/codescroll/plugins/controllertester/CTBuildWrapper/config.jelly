@@ -5,21 +5,24 @@
 		<f:textbox default="${descriptor.globalCtPath}"/>
 	</f:entry>
 	
-	<f:entry title="${%team_address_title}" field="teamAddress" description="${%team_address_description}">
+	<f:entry title="${%team_address_title}" field="teamAddress">
 		<f:textbox default="${descriptor.globalTeamAddress}"/>
 	</f:entry>
 	
-	<f:entry title="${%team_port_title}" field="teamPort" description="${%team_port_description}">
+	<f:entry title="${%team_port_title}" field="teamPort">
 		<f:textbox default="${descriptor.globalTeamPort}"/>
 	</f:entry>
 	
-	<f:entry title="${%license_properties_title}" field="licenseOption" description="${%license_properties_description}">
+	<f:entry title="${%license_properties_title}" field="licenseOption">
 		<f:radio name="licenseOption" title="Node-locked" value="NODELOCKED" checked="${descriptor.globalLicenseOption == 'NODELOCKED'}">
+			<f:nested>
+				${%node_locked_description}
+			</f:nested>
 	    </f:radio>
 		<f:radio name="licenseOption" title="Floating" value="FLOATING" checked="${descriptor.globalLicenseOption == 'FLOATING'}">
 		    <f:nested>
 		    	<f:entry title="${%server_os_title}" field="serverOs">
-					<f:radio name="serverOs" title="Window"
+					<f:radio name="serverOs" title="Windows"
 						value="2" checked="${descriptor.globalServerOs == '2'}" />
 					<f:radio name="serverOs" title="Linux"
 						value="1" checked="${descriptor.globalServerOs == '1'}" />

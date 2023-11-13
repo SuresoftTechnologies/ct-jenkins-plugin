@@ -11,7 +11,7 @@
 	    </f:radio>
 		<f:radio name="projectOption" title="${%team_project_option_title}" value="teamProject" checked="${instance.projectOption == 'teamProject'}">
 		    <f:nested>
-		    	<f:entry title="${%project_name_title}" field="projectName" description="${%project_name_description}">
+		    	<f:entry title="${%project_name_title}" field="projectName">
 					<f:textbox></f:textbox>
 				</f:entry>
 		    </f:nested>
@@ -26,7 +26,7 @@
 				<f:entry title="${%git_source_root_title}" field="gitSourceRootPath" description="${%git_source_root_description}">
 					<f:textbox></f:textbox>
 				</f:entry>
-				<f:entry title="${%git_source_branch_title}" field="gitSourceBranch" description="${%git_source_branch_description}">
+				<f:entry title="${%git_source_branch_title}" field="gitSourceBranch">
 					<f:textbox></f:textbox>
 				</f:entry>
 				<f:entry field="credentialsId" title="${%Credentials}">
@@ -38,11 +38,11 @@
 	<f:entry title="${%test_settings_title}">
 		<f:optionalBlock title="${%self_healing_title}" field="selfHealing" inline="true">
 			<f:nested>
-				<f:entry title="${%auto_commit_title}" field="autoCommit">
-					<f:checkbox></f:checkbox>
-				</f:entry>
 				<f:entry title="${%retry_count_title}" field="retryCount">
 					<f:number min="1" max="100" default="5" style="width: 100px;"></f:number>
+				</f:entry>
+				<f:entry title="${%auto_commit_title}" field="autoCommit">
+					<f:checkbox></f:checkbox>
 				</f:entry>
 			</f:nested>
 		</f:optionalBlock>
