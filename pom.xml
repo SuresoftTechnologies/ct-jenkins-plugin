@@ -34,7 +34,7 @@ THE SOFTWARE.
     <relativePath />
   </parent>
   <groupId>com.codescroll.plugins</groupId>
-  <artifactId>ct</artifactId>
+  <artifactId>controller-tester</artifactId>
   <version>${revision}${changelist}</version>
   <packaging>hpi</packaging>
   <name>Controller Tester</name>
