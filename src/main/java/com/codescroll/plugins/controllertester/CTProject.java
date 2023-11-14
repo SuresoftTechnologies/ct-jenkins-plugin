@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.codescroll.plugins.controllertester.model.GeneralProject;
 import com.codescroll.plugins.controllertester.model.TeamProject;
-import com.codescroll.plugins.controllertester.util.Const;
 
 import hudson.FilePath;
 

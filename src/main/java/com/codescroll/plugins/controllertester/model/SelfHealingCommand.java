@@ -34,7 +34,8 @@ class SelfHealingCommand implements Command {
 				Const.CMD_RESULT_PATH, wrapSingleQuote(workspace.getRemote()),
 				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY, 
 				Const.CMD_TEST_ENV_KIND, wrapSingleQuote(testEnvKind))
-				.trim();
+				.trim()
+				.replace(String.join(Const.EMPTY, Const.BLANK, Const.BLANK), Const.BLANK);
 		
 		cmd.addQuoted(optionParam);
 		
