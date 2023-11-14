@@ -31,11 +31,10 @@ class SelfHealingCommand implements Command {
 		
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_RETRY_COUNT, wrapSingleQuote(retryCount), 
-				Const.CMD_RESULT_PATH, wrapSingleQuote(workspace.getRemote()),
-				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY, 
-				Const.CMD_TEST_ENV_KIND, wrapSingleQuote(testEnvKind))
-				.trim()
-				.replace(String.join(Const.EMPTY, Const.BLANK, Const.BLANK), Const.BLANK);
+				Const.CMD_RESULT_PATH, wrapSingleQuote(workspace.getRemote()), 
+				Const.CMD_TEST_ENV_KIND, wrapSingleQuote(testEnvKind),
+				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY)
+				.trim();
 		
 		cmd.addQuoted(optionParam);
 		
