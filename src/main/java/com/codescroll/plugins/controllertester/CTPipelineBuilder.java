@@ -1,0 +1,383 @@
+package com.codescroll.plugins.controllertester;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+import org.jenkinsci.Symbol;
+import org.jenkinsci.plugins.gitclient.GitClient;
+import org.jenkinsci.plugins.gitclient.GitURIRequirementsBuilder;
+import org.kohsuke.stapler.AncestorInPath;
+import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.QueryParameter;
+import org.kohsuke.stapler.interceptor.RequirePOST;
+
+import com.cloudbees.plugins.credentials.CredentialsProvider;
+import com.cloudbees.plugins.credentials.common.StandardListBoxModel;
+import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
+import com.codescroll.plugins.controllertester.model.CommandHandler;
+import com.codescroll.plugins.controllertester.model.GitInfo;
+import com.codescroll.plugins.controllertester.util.Const;
+import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
+import com.codescroll.plugins.controllertester.util.PathFinder;
+import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
+
+import hudson.EnvVars;
+import hudson.Extension;
+import hudson.FilePath;
+import hudson.Launcher;
+import hudson.Util;
+import hudson.model.AbstractProject;
+import hudson.model.FreeStyleProject;
+import hudson.model.Item;
+import hudson.model.Queue;
+import hudson.model.Run;
+import hudson.model.TaskListener;
+import hudson.model.queue.Tasks;
+import hudson.security.ACL;
+import hudson.tasks.BuildStepDescriptor;
+import hudson.tasks.Builder;
+import hudson.util.FormValidation;
+import hudson.util.ListBoxModel;
+import jenkins.model.Jenkins;
+import jenkins.tasks.SimpleBuildStep;
+
+public class CTPipelineBuilder extends Builder implements SimpleBuildStep {
+	
+	// for toString()
+	private static final String NEXT_LINE = System.lineSeparator();
+	private static final String LOG_READY_FOR_TEST = "=============== READY FOR TEST ===============";
+	private static final String LOG_BUILD_START = "=============== BUILD START ===============";
+	private static final String ITEM_PROJECT_TYPE = "Project Type:";
+	private static final String ITEM_GENERAL = "General";
+	private static final String ITEM_TEAM = "Team";
+	private static final String ITEM_PROJECT_PATH = "Project Path:";
+	private static final String ITEM_PROJECT_NAME = "Project Name:";
+	private static final String ITEM_UPDATE_SOURCE_CODE = "Update Source Code:";
+	private static final String ITEM_GIT_REMOTE_URL = "> Git Remote URL:";
+	private static final String ITEM_ROOT_DIRECTORY = "> Root Directory:";
+	private static final String ITEM_BRANCH = "> Branch:";
+	private static final String ITEM_SELF_HEALING = "Self-healing:";
+	private static final String ITEM_AUTO_COMMIT = "> Auto-Commit:";
+	private static final String ITEM_RETRY_COUNT = "> Retry Count:";
+	private static final String ITEM_RTV_TEST = "RTV Test:";
+	private static final String ITEM_HTML_REPORT = "HTML Report:";
+	private static final String ITEM_PDF_REPORT = "PDF Report:";
+	
+	private static final String LOG_UPDATE_SOURCE_CODE = "=============== UPDATE SOURCE CODE ===============";
+	private static final String LOG_EXECUTE_TEST = "=============== EXECUTE TEST ===============";
+	private static final String LOG_SYNCHRONIZE_SOURCE_CODE = "=============== SYNCHRONIZE SOURCE CODE ===============";
+	private static final String LOG_PUBLISHING_RESULTS = "=============== PUBLISH RESULTS ===============";
+	
+	private static final String GENERAL_PROJECT = "generalProject";
+	
+	/**
+	 * Repository Option
+	 */
+	private String projectOption;
+	
+	/**
+	 * Project from Local
+	 */
+	private String localProjectPath;
+	
+	/**
+	 * Project from team
+	 */
+	private String projectName;
+	
+	/**
+	 * Source Code from Git
+	 */
+	private boolean sourceCodeOption;
+	private String gitSourcePath;
+	private String gitSourceRootPath;
+	private String gitSourceBranch;
+	private String credentialsId;
+	
+	// Test Execution
+	private boolean rtvTest;
+	private boolean selfHealing;
+	private boolean autoCommit;
+	private String retryCount;
+	
+	// Report Format
+	private boolean htmlReport;
+	private boolean pdfReport;
+	
+	@DataBoundConstructor
+	public CTPipelineBuilder(String projectOption, String localProjectPath, String projectName, boolean sourceCodeOption,
+			String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
+			boolean rtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
+			boolean pdfReport) {
+		this.projectOption = projectOption;
+		this.localProjectPath = localProjectPath;
+		this.projectName = projectName;
+		this.sourceCodeOption = sourceCodeOption;
+		this.gitSourcePath = gitSourcePath;
+		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
+		this.gitSourceBranch = gitSourceBranch;
+		this.credentialsId = credentialsId;
+		this.rtvTest = rtvTest;
+		this.selfHealing = selfHealing;
+		this.autoCommit = autoCommit;
+		this.retryCount = retryCount;
+		this.htmlReport = htmlReport;
+		this.pdfReport = pdfReport;
+	}
+
+	public String getProjectOption() { return projectOption; }
+	public String getLocalProjectPath() { return localProjectPath; }
+	public String getProjectName() { return projectName; }
+	public boolean isSourceCodeOption() { return sourceCodeOption; }
+	public String getGitSourcePath() { return gitSourcePath; }
+	public String getGitSourceBranch() { return gitSourceBranch; }
+	public String getGitSourceRootPath() { return gitSourceRootPath; }
+	public String getCredentialsId() { return credentialsId; }
+	public boolean isRtvTest() { return rtvTest; }
+	public boolean isSelfHealing() { return selfHealing; }
+	public boolean isAutoCommit() { return autoCommit; }
+	public String getRetryCount() { return retryCount; }
+	public boolean isHtmlReport() { return htmlReport; }
+	public boolean isPdfReport() { return pdfReport; }
+	
+	@Override
+	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
+			throws InterruptedException, IOException {
+		
+		listener.getLogger().println(this.toString());
+		
+		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
+		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
+		
+		baseWorkpath.initWorkspace();
+		
+		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
+		
+		CTProject ctProject = isGeneralProject(projectOption) ?
+				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+		
+		CommandHandler commandHandler = new CommandHandler(workspace, ctProject.getProjectName());
+		
+		// set ini
+		configureIni(env, ctProject.getProjectName(), baseWorkpath.getReportPath());
+		
+		// import project
+		commandExecutor.execute(commandHandler.getImportCommand(ctProject));
+		
+		if (sourceCodeOption) {
+			// clone sources from Git
+			listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_UPDATE_SOURCE_CODE, Const.BLANK));
+			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
+			GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
+			
+			// compare project sources with new sources to get deleted files
+			List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
+			List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(baseWorkpath.getTempSourcesPath());
+			List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
+			
+			// update project sources to new sources
+			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
+			GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
+			
+			// compare project sources with new sources to get added files
+			List<FilePath> sourceFilesAfterReplace = ctProject.getImportedSourceFiles();
+			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
+			
+			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
+				listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
+				commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
+			}
+		}
+		
+		// execute
+		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
+		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
+		
+		// self-healing
+		if (selfHealing) {
+			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
+
+			if (commandHandler.getSelfHealedProjectPath().exists()) {
+				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true));
+			}
+		}
+		
+		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
+	}
+
+	private boolean isGeneralProject(String projectOption) {
+		return projectOption.equals(GENERAL_PROJECT);
+	}
+
+	private void configureIni(EnvVars env, String projectName, FilePath reportPath) {
+		env.put(Const.NAME, projectName);
+		env.put(Const.REMOTE_TARGET, String.valueOf(rtvTest));
+
+		String replacedReportPath = reportPath.getRemote().replace(Const.REV_SEPARATOR, Const.SEPARATOR);
+		env.put(Const.OUTPUT_DIR, replacedReportPath);
+		env.put(Const.TEST_ENV_KIND, rtvTest ? Const.TEST_ENV_KIND_RTV_OR_TARGET : Const.TEST_ENV_KIND_HOST);
+		env.put(Const.HTML, String.valueOf(htmlReport));
+		env.put(Const.PDF, String.valueOf(pdfReport));
+	}
+	
+	@Symbol("ctBuild")
+	@Extension
+	public static final class DescriptorImpl extends BuildStepDescriptor<Builder> {
+		
+		public DescriptorImpl() {
+			load();
+		}
+		
+		// UserRemoteConfig from Git Plugin
+		public ListBoxModel doFillCredentialsIdItems(@AncestorInPath Item project,
+				@QueryParameter String gitSourcePath,
+				@QueryParameter String credentialsId) {
+			if (project == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER) ||
+	                project != null && !project.hasPermission(Item.EXTENDED_READ)) {
+	                return new StandardListBoxModel().includeCurrentValue(credentialsId);
+	            }
+	            if (project == null) {
+	                /* Construct a fake project, suppress the deprecation warning because the
+	                 * replacement for the deprecated API isn't accessible in this context. */
+	                @SuppressWarnings("deprecation")
+	                Item fakeProject = new FreeStyleProject(Jenkins.get(), "fake-" + UUID.randomUUID());
+	                project = fakeProject;
+	            }
+	            return new StandardListBoxModel()
+	                    .includeEmptyValue()
+	                    .includeMatchingAs(
+	                            project instanceof Queue.Task
+	                                    ? Tasks.getAuthenticationOf((Queue.Task) project)
+	                                    : ACL.SYSTEM,
+	                            project,
+	                            StandardUsernameCredentials.class,
+	                            GitURIRequirementsBuilder.fromUri(gitSourcePath).build(),
+	                            GitClient.CREDENTIALS_MATCHER)
+	                    .includeCurrentValue(credentialsId);
+		}
+
+		@RequirePOST
+		public FormValidation doCheckLocalProjectPath(@QueryParameter String localProjectPath) {
+			if (localProjectPath.isEmpty()) {
+            	return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_missingLocalProjectPath());
+            }
+            return FormValidation.ok();
+        }
+		
+		@RequirePOST
+		public FormValidation doCheckGitSourceBranch(@QueryParameter String gitSourceBranch) {
+			if (gitSourceBranch.isEmpty()) {
+            	return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_missingGitProjectBranch());
+            }
+            return FormValidation.ok();
+        }
+		
+		// UserRemoteConfig from Git Plugin
+		@RequirePOST
+		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
+										@QueryParameter String gitSourcePath,
+									    @QueryParameter String credentialsId) {
+			if (item == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER) ||
+					item != null && !item.hasPermission(Item.EXTENDED_READ)) {
+	                return FormValidation.ok();
+	            }
+
+				credentialsId = Util.fixEmptyAndTrim(credentialsId);
+	            if (credentialsId == null) {
+	                return FormValidation.ok();
+	            }
+
+	            gitSourcePath = Util.fixEmptyAndTrim(gitSourcePath);
+	            if (gitSourcePath == null)
+	            // not set, can't check
+	            {
+	                return FormValidation.ok();
+	            }
+
+	            if (gitSourcePath.indexOf('$') >= 0)
+	            // set by variable, can't check
+	            {
+	                return FormValidation.ok();
+	            }
+	            for (ListBoxModel.Option o : CredentialsProvider
+	                    .listCredentials(StandardUsernameCredentials.class, item, item instanceof Queue.Task
+	                                    ? Tasks.getAuthenticationOf((Queue.Task) item)
+	                                    : ACL.SYSTEM,
+	                            GitURIRequirementsBuilder.fromUri(gitSourcePath).build(),
+	                            GitClient.CREDENTIALS_MATCHER)) {
+	                if (Objects.equals(credentialsId, o.value)) {
+	                    return FormValidation.ok();
+	                }
+	            }
+	            // no credentials available, can't check
+	            return FormValidation.warning("Cannot find any credentials with id " + credentialsId);
+		}
+		
+		@Override
+		public String getDisplayName() {
+			return Messages.CTDefaultBuilder_DisplayName();
+		}
+
+		@Override
+		public boolean isApplicable(@SuppressWarnings("rawtypes") Class<? extends AbstractProject> jobType) {
+			return !jobType.equals(FreeStyleProject.class);
+		}
+	}
+	
+	@Override
+	public String toString() {
+		
+		/*
+		 * e.g.,)
+		 * 
+		 * =============== READY FOR TEST ===============
+
+			Project Type: Team
+			Project Name: Test
+			Update Source Code: true
+			 > Git Remote URL: git@~
+			 > Root Directory: root/src
+			 > Branch: master
+			Self-healing : true
+			 > Auto-Commit: false
+			 > Self-Healing Retry Count: 5
+			RTV Test: true
+			HTML Report: true
+			PDF Report: false
+			
+			=============== BUILD START ===============
+
+		 */
+		String projectType = String.join(Const.BLANK, ITEM_PROJECT_TYPE, isGeneralProject(projectOption) ? ITEM_GENERAL : ITEM_TEAM);
+		String projectInfo = String.join(Const.BLANK,
+				isGeneralProject(projectOption) ? String.join(Const.BLANK, ITEM_PROJECT_PATH, localProjectPath)
+						: String.join(Const.BLANK, ITEM_PROJECT_NAME, projectName));
+		
+		String gitInfo;
+		if (sourceCodeOption) {
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption), NEXT_LINE,
+					ITEM_GIT_REMOTE_URL, gitSourcePath, NEXT_LINE, ITEM_ROOT_DIRECTORY, gitSourceRootPath, NEXT_LINE, ITEM_BRANCH,
+					gitSourceBranch);
+		} else {
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption));
+		}
+		
+		String projectSelfHealing;
+		if (selfHealing) {
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing), NEXT_LINE,
+					ITEM_AUTO_COMMIT, String.valueOf(autoCommit), NEXT_LINE, ITEM_RETRY_COUNT, retryCount);
+		} else {
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing));
+		}
+		
+		String projectRtvTest = String.join(Const.BLANK, ITEM_RTV_TEST, String.valueOf(rtvTest));
+		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(htmlReport));
+		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(pdfReport));
+		
+		return String.join(NEXT_LINE, Const.BLANK, LOG_READY_FOR_TEST, Const.BLANK, projectType, projectInfo, gitInfo,
+				projectSelfHealing, projectRtvTest, projectHtmlReport, projectPdfReport, Const.BLANK, LOG_BUILD_START,
+				Const.BLANK);
+	}
+}

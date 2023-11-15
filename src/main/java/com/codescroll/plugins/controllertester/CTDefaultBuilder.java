@@ -110,7 +110,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private String credentialsId;
 	
 	// Test Execution
-	private boolean isRtvTest;
+	private boolean rtvTest;
 	private boolean selfHealing;
 	private boolean autoCommit;
 	private String retryCount;
@@ -122,7 +122,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@DataBoundConstructor
 	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, boolean sourceCodeOption,
 			String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
-			boolean isRtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
+			boolean rtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
 			boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
@@ -132,28 +132,28 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
 		this.gitSourceBranch = gitSourceBranch;
 		this.credentialsId = credentialsId;
-		this.isRtvTest = isRtvTest;
+		this.rtvTest = rtvTest;
 		this.selfHealing = selfHealing;
 		this.autoCommit = autoCommit;
 		this.retryCount = retryCount;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
 	}
-	
+
 	public String getProjectOption() { return projectOption; }
 	public String getLocalProjectPath() { return localProjectPath; }
 	public String getProjectName() { return projectName; }
-	public boolean getSourceCodeOption() { return sourceCodeOption; }
+	public boolean isSourceCodeOption() { return sourceCodeOption; }
 	public String getGitSourcePath() { return gitSourcePath; }
 	public String getGitSourceBranch() { return gitSourceBranch; }
 	public String getGitSourceRootPath() { return gitSourceRootPath; }
 	public String getCredentialsId() { return credentialsId; }
-	public boolean getRtvTest() { return isRtvTest; }
-	public boolean getSelfHealing() { return selfHealing; }
-	public boolean getAutoCommit() { return autoCommit; }
+	public boolean isRtvTest() { return rtvTest; }
+	public boolean isSelfHealing() { return selfHealing; }
+	public boolean isAutoCommit() { return autoCommit; }
 	public String getRetryCount() { return retryCount; }
-	public boolean getHtmlReport() { return htmlReport; }
-	public boolean getPdfReport() { return pdfReport; }
+	public boolean isHtmlReport() { return htmlReport; }
+	public boolean isPdfReport() { return pdfReport; }
 	
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
@@ -167,7 +167,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		baseWorkpath.initWorkspace();
 		
 		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
-		
+
 		// typecast Run to AbstractBuild -> make possible to add publishers to a project
 		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
 		addArtifact(build.getProject());		
@@ -230,11 +230,11 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 
 	private void configureIni(EnvVars env, String projectName, FilePath reportPath) {
 		env.put(Const.NAME, projectName);
-		env.put(Const.REMOTE_TARGET, String.valueOf(isRtvTest));
+		env.put(Const.REMOTE_TARGET, String.valueOf(rtvTest));
 
 		String replacedReportPath = reportPath.getRemote().replace(Const.REV_SEPARATOR, Const.SEPARATOR);
 		env.put(Const.OUTPUT_DIR, replacedReportPath);
-		env.put(Const.TEST_ENV_KIND, isRtvTest ? Const.TEST_ENV_KIND_RTV_OR_TARGET : Const.TEST_ENV_KIND_HOST);
+		env.put(Const.TEST_ENV_KIND, rtvTest ? Const.TEST_ENV_KIND_RTV_OR_TARGET : Const.TEST_ENV_KIND_HOST);
 		env.put(Const.HTML, String.valueOf(htmlReport));
 		env.put(Const.PDF, String.valueOf(pdfReport));
 	}
@@ -362,8 +362,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 
 		@Override
-		public boolean isApplicable(Class<? extends AbstractProject> jobType) {
-			return true;
+		public boolean isApplicable(@SuppressWarnings("rawtypes") Class<? extends AbstractProject> jobType) {
+			return jobType.equals(FreeStyleProject.class);
 		}
 	}
 	
@@ -413,7 +413,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing));
 		}
 		
-		String projectRtvTest = String.join(Const.BLANK, ITEM_RTV_TEST, String.valueOf(isRtvTest));
+		String projectRtvTest = String.join(Const.BLANK, ITEM_RTV_TEST, String.valueOf(rtvTest));
 		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(htmlReport));
 		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(pdfReport));
 		
