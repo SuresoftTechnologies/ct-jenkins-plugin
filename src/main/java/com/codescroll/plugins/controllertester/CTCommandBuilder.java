@@ -49,7 +49,7 @@ public class CTCommandBuilder extends Builder implements SimpleBuildStep {
 		
 		@Override
 		public String getDisplayName() {
-			return "Controller Tester Command";
+			return "CT (Controller Tester) custom command";
 		}
 
 		@Override

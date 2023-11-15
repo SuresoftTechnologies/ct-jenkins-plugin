@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.jenkinsci.Symbol;
 import org.jenkinsci.lib.dtkit.type.TestType;
 import org.jenkinsci.plugins.gitclient.GitClient;
 import org.jenkinsci.plugins.gitclient.GitURIRequirementsBuilder;
@@ -168,9 +169,11 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
 
-		// typecast Run to AbstractBuild -> make possible to add publishers to a project
-		AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
-		addArtifact(build.getProject());		
+		if (run.getParent() instanceof FreeStyleProject) {			
+			// typecast Run to AbstractBuild -> make possible to add publishers to a project
+			AbstractBuild<?, ?> build = (AbstractBuild<?, ?>) run;
+			addArtifact(build.getProject());
+		}
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
 				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
@@ -264,6 +267,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 	}
 	
+	@Symbol("ctTestExecution")
 	@Extension
 	public static final class DescriptorImpl extends BuildStepDescriptor<Builder> {
 		
@@ -363,7 +367,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 
 		@Override
 		public boolean isApplicable(@SuppressWarnings("rawtypes") Class<? extends AbstractProject> jobType) {
-			return jobType.equals(FreeStyleProject.class);
+			return true;
 		}
 	}
 	

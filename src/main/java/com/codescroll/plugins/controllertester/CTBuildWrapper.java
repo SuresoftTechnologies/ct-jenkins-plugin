@@ -79,7 +79,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 	}
 	
-	@Symbol("ctSetting")
+	@Symbol("ctEnvironment")
 	@Extension
 	public static final class DescriptorImpl extends BuildWrapperDescriptor {
 
@@ -140,7 +140,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		@Override
 		public String getDisplayName() {
-			return "CT (Controller Tester)";
+			return "CT (Controller Tester) environment";
 		}
 	}
 }
