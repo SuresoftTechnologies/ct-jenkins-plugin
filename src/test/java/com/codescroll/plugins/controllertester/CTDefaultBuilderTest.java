@@ -56,15 +56,16 @@ public class CTDefaultBuilderTest {
 		Assert.assertEquals("generalProject", newBuilder.getProjectOption());
 		Assert.assertEquals("C:/data", newBuilder.getLocalProjectPath());
 		Assert.assertEquals("my_team_project", newBuilder.getProjectName());
+		Assert.assertEquals(true, newBuilder.isSourceCodeOption());
 		Assert.assertEquals("https://github.com/", newBuilder.getGitSourcePath());
 		Assert.assertEquals("root", newBuilder.getGitSourceRootPath());
 		Assert.assertEquals("my_branch", newBuilder.getGitSourceBranch());
 		Assert.assertEquals("id", newBuilder.getCredentialsId());
-		Assert.assertEquals(false, newBuilder.getRtvTest());
-		Assert.assertEquals(false, newBuilder.getSelfHealing());
-		Assert.assertEquals(false, newBuilder.getAutoCommit());
+		Assert.assertEquals(false, newBuilder.isRtvTest());
+		Assert.assertEquals(false, newBuilder.isSelfHealing());
+		Assert.assertEquals(false, newBuilder.isAutoCommit());
 		Assert.assertEquals("10", newBuilder.getRetryCount());
-		Assert.assertEquals(false, newBuilder.getHtmlReport());
-		Assert.assertEquals(true, newBuilder.getPdfReport());
+		Assert.assertEquals(false, newBuilder.isHtmlReport());
+		Assert.assertEquals(true, newBuilder.isPdfReport());
 	}
 }
