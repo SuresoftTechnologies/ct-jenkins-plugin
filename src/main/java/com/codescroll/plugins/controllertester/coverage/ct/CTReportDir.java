@@ -5,7 +5,6 @@ import hudson.FilePath;
 import io.jenkins.cli.shaded.org.apache.commons.lang.StringUtils;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,8 +15,12 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.apache.tools.ant.types.CharSet;
+
 import edu.umd.cs.findbugs.annotations.NonNull;
-import hudson.FilePath;
+import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 
 /**
  * Encapsulates the directory structure in $JENKINS_HOME where we store jacoco related files.
@@ -78,19 +81,14 @@ public class CTReportDir {
 	private String getHash(String str) {
 		try {
 	        MessageDigest md = MessageDigest.getInstance("MD5");
-	        FileInputStream fis = new FileInputStream(str);
-	        DigestInputStream dis = new DigestInputStream(fis, md);
+	        InputStream inputStream = new ByteArrayInputStream(str.getBytes(CharSet.getUtf8().toString()));
+	        DigestInputStream dis = new DigestInputStream(inputStream, md);
 	
-	        // 파일을 읽어들여서 해시 계산
 	        byte[] buffer = new byte[8192];
 	        while (dis.read(buffer) != -1) {
-	            // 아무 작업도 수행하지 않음
 	        }
-	
-	        // 해시값을 얻기
 	        byte[] hash = md.digest();
 	
-	        // 해시값을 16진수 문자열로 변환
 	        StringBuilder hexString = new StringBuilder();
 	        for (byte b : hash) {
 	            hexString.append(String.format("%02x", b));
