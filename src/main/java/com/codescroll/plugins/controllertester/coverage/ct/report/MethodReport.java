@@ -77,6 +77,7 @@ public class MethodReport extends AggregatedReport<CoverageReport,MethodReport, 
 	}
 
     public void printHighlightedSrcFile(Writer output) {
-    	new SourceAnnotator(new File(this.source)).printHighlightedSrcFile(methodCov,output);
+    	String srcPath = this.getParent().getCTReport().getSavedSourcePath(this.source);
+    	new SourceAnnotator(new File(srcPath)).printHighlightedSrcFile(methodCov,output);
    	}
 }

@@ -31,6 +31,7 @@ import com.codescroll.plugins.controllertester.coverage.ct.CTHealthReportThresho
 import com.codescroll.plugins.controllertester.coverage.ct.ExecutionFileLoader;
 import com.codescroll.plugins.controllertester.coverage.ct.model.Coverage;
 import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageElement;
+import com.codescroll.plugins.controllertester.coverage.ct.CTReportDir;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.model.Run;
@@ -44,9 +45,11 @@ import hudson.util.HttpResponses;
  */
 public final class CoverageReport extends AggregatedReport<CoverageReport/*dummy*/,CoverageReport, MethodReport> {
 	private final CTBuildAction action;
+	private CTReportDir reportDir;
 
 	private CoverageReport(CTBuildAction action) {
 		this.action = action;
+		reportDir = action.getCTReport();
 		setName("CT Coverage");
 	}
 	
@@ -308,5 +311,8 @@ public final class CoverageReport extends AggregatedReport<CoverageReport/*dummy
         this.getChildren().put(child.getName(), child);
         //logger.log(Level.INFO, "PackageReport");
     }
-
+	
+	public CTReportDir getCTReport() {
+		return reportDir;
+	}
 }

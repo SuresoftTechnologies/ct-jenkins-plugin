@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -211,7 +212,11 @@ public final class CTBuildAction extends CoverageObject<CTBuildAction> implement
 	}
 
     public CTReportDir getCTReport() {
-        return new CTReportDir(owner.getRootDir());
+    	if ( this.layout != null ) {
+    		return this.layout;
+    	} else {
+    		return new CTReportDir(owner.getRootDir());	
+    	}
     }
     
     protected static List<FilePath> getReports(List<File> files) throws IOException, InterruptedException {
@@ -322,10 +327,17 @@ public final class CTBuildAction extends CoverageObject<CTBuildAction> implement
 	 * @return new {@code JacocoBuildAction} from JaCoCo exec files
 	 * @throws IOException
 	 *      if failed to parse the file.
+	 * @throws InterruptedException 
 	 */
-	public static CTBuildAction load(CTHealthReportThresholds thresholds, TaskListener listener, CTReportDir layout, String[] includes, String[] excludes) throws IOException {
+	public static CTBuildAction load(CTHealthReportThresholds thresholds, TaskListener listener, CTReportDir layout, String[] includes, String[] excludes) throws IOException, InterruptedException {
 		Map<CoverageElement.Type,Coverage> ratios = loadRatios(layout, includes, excludes);
-		return new CTBuildAction(ratios, layout, thresholds, listener, includes, excludes);
+		
+		CTBuildAction buildAction = new CTBuildAction(ratios, layout, thresholds, listener, includes, excludes);
+		CoverageReport result = buildAction.getResult();
+		var sources = result.getChildren().values().stream().map(m -> m.getSource()).collect(Collectors.toList());
+		layout.saveSources(sources);
+		
+		return buildAction;
 	}
 
 

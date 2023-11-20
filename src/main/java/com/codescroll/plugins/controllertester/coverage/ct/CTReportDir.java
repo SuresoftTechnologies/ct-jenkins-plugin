@@ -1,10 +1,21 @@
 package com.codescroll.plugins.controllertester.coverage.ct;
 
+
+import hudson.FilePath;
+import io.jenkins.cli.shaded.org.apache.commons.lang.StringUtils;
+
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
-
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.FilePath;
 
@@ -48,6 +59,60 @@ public class CTReportDir {
         return dir.copyRecursiveTo(inclusionMask, exclusionMask, d);
     }
 
+	public void saveSources(List<String> sources) throws IOException, InterruptedException {
+		if ( !getSourcesDir().exists() ) {
+			FilePath d = new FilePath(getSourcesDir());
+	        d.mkdirs();
+		}
+		
+		String sourceDirPath = getSourcesDir().getAbsolutePath();
+		for ( String sourcePath : sources) {
+			String fileName = getHash(sourcePath);
+			if ( !fileName.isEmpty()) {
+				Path destination = Paths.get(sourceDirPath).resolve(fileName);
+				Files.copy(Paths.get(sourcePath), destination, StandardCopyOption.REPLACE_EXISTING);
+			}
+		}
+	}
+	
+	private String getHash(String str) {
+		try {
+	        MessageDigest md = MessageDigest.getInstance("MD5");
+	        FileInputStream fis = new FileInputStream(str);
+	        DigestInputStream dis = new DigestInputStream(fis, md);
+	
+	        // 파일을 읽어들여서 해시 계산
+	        byte[] buffer = new byte[8192];
+	        while (dis.read(buffer) != -1) {
+	            // 아무 작업도 수행하지 않음
+	        }
+	
+	        // 해시값을 얻기
+	        byte[] hash = md.digest();
+	
+	        // 해시값을 16진수 문자열로 변환
+	        StringBuilder hexString = new StringBuilder();
+	        for (byte b : hash) {
+	            hexString.append(String.format("%02x", b));
+	        }
+	
+	        System.out.println("파일 경로의 MD5 해시값: " + hexString.toString());
+	
+	        dis.close();
+	        return hexString.toString();
+		} catch (IOException e) {
+			e.printStackTrace();
+			return StringUtils.EMPTY;
+		} catch (NoSuchAlgorithmException e) {
+			e.printStackTrace();
+			return StringUtils.EMPTY;
+		}
+	}
+	
+	public String getSavedSourcePath(String sourcePath) {
+		return Paths.get(getSourcesDir().getAbsolutePath()).resolve(getHash(sourcePath)).toString();
+	}
+	
     /**
      * Root directory that stores jacoco.exec files.
      * Each exec file is stored in its own directory.

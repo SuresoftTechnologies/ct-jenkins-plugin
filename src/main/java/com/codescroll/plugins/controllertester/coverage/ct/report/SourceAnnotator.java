@@ -52,7 +52,7 @@ public class SourceAnnotator {
                 sourceLines = readLines();
             } catch (IOException e) {
                 e.printStackTrace();
-                output.write("ERROR: Error while reading the sourcefile!");
+                output.write("ERROR: Error while reading the sourcefile! : " + src.getAbsolutePath());
                 return;
             }
             output.write("<code style=\"white-space:pre;\">");
