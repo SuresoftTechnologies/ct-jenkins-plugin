@@ -1,25 +1,51 @@
 package com.codescroll.plugins.controllertester.util;
 
+import static java.util.stream.Collectors.counting;
+import static java.util.stream.Collectors.groupingBy;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 
 import org.apache.commons.compress.utils.Sets;
+import org.apache.commons.text.similarity.LevenshteinDistance;
 
 import hudson.FilePath;
 import io.jenkins.cli.shaded.org.apache.commons.io.FilenameUtils;
 
 public class PathFinder {
 	
+	private static LevenshteinDistance levenshteinDistance = new LevenshteinDistance();
 	private static final Set<String> SOURCE_FILE_EXTENSIONS = Sets.newHashSet("c", "cpp", "cxx", "cc", "cp", "h", "hpp", "hxx", "inl");
 	
 	private PathFinder() {	}
+	
+	public static FilePath findMostCommonPath(Map<String, FilePath> originSourceMap, List<FilePath> gitSourcePaths) {
+		Map<FilePath, Long> collect = gitSourcePaths.stream()
+									.filter(path -> originSourceMap.containsKey(path.getName()))
+									.map(FilePath::getParent)
+									.collect(groupingBy(path -> path, counting()));
+									
+		return collect.entrySet()
+				.stream()
+				.max(Entry.comparingByValue())
+				.map(Entry::getKey)
+				.orElse(gitSourcePaths.get(0).getParent()); // originSourcePaths가 empty인 경우
+	}
+	
+	public static FilePath getClosestSourcePath(FilePath commonPath, List<FilePath> duplicateNamedSourcePath) {
+		return duplicateNamedSourcePath.stream()
+				.min(Comparator.comparingInt(sourcePath -> levenshteinDistance.apply(commonPath.getRemote(), sourcePath.getRemote())))
+				.orElseThrow(IllegalArgumentException::new);
+	}
 	
 	public static List<FilePath> findSourceFilesIn(FilePath topDir) throws IOException {
 		Path topDirPath = Paths.get(topDir.getRemote());

@@ -1,16 +1,17 @@
 package com.codescroll.plugins.controllertester.util;
 
-import static java.util.stream.Collectors.*;
+import static java.util.stream.Collectors.collectingAndThen;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toMap;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 
-import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.jenkinsci.plugins.gitclient.Git;
 import org.jenkinsci.plugins.gitclient.GitClient;
 
@@ -28,7 +29,6 @@ import hudson.model.TaskListener;
 
 public class GitRepositoryUtil {
 	
-	private static LevenshteinDistance levenshteinDistance = new LevenshteinDistance();
 	private static final String GIT_EXE = "git.exe";
 	private static final String ORIGIN = "origin";
 	private static final int GIT_TIMEOUT = 90;
@@ -93,11 +93,11 @@ public class GitRepositoryUtil {
 		Map<String, FilePath> originSourceMap = originList.stream()
 												.collect(toMap(FilePath::getName, f -> f, (k1, k2) -> k1));
 		
-		FilePath mostCommonPath = findMostCommonPath(originSourceMap, gitSourceFiles);
+		FilePath mostCommonPath = PathFinder.findMostCommonPath(originSourceMap, gitSourceFiles);
 		
 		Map<String, FilePath> gitSourceMap = gitSourceFiles.stream()
 											.collect(groupingBy(FilePath::getName, 
-													collectingAndThen(toList(), list -> getClosestSourcePath(mostCommonPath, list))));
+													collectingAndThen(toList(), list -> PathFinder.getClosestSourcePath(mostCommonPath, list))));
 		   	
 		// key: src, value: dst
     	Map<FilePath, FilePath> copyMap = gitSourceMap.entrySet().stream()
@@ -108,25 +108,6 @@ public class GitRepositoryUtil {
     		entry.getKey().copyToWithPermission(entry.getValue());
     	}
     }
-	
-	private static FilePath findMostCommonPath(Map<String, FilePath> originSourceMap, List<FilePath> gitSourcePaths) {
-		Map<FilePath, Long> collect = gitSourcePaths.stream()
-									.filter(path -> originSourceMap.containsKey(path.getName()))
-									.map(FilePath::getParent)
-									.collect(groupingBy(path -> path, counting()));
-									
-		return collect.entrySet()
-				.stream()
-				.max(Entry.comparingByValue())
-				.map(Entry::getKey)
-				.orElse(gitSourcePaths.get(0).getParent()); // originSourcePaths가 empty인 경우
-	}
-	
-	private static FilePath getClosestSourcePath(FilePath commonPath, List<FilePath> duplicateNamedSourcePath) {
-		return duplicateNamedSourcePath.stream()
-				.min(Comparator.comparingInt(sourcePath -> levenshteinDistance.apply(commonPath.getRemote(), sourcePath.getRemote())))
-				.orElseThrow(IllegalArgumentException::new);
-	}
 	
 	private GitRepositoryUtil() {}
 }

@@ -276,6 +276,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		// UserRemoteConfig from Git Plugin
+		@SuppressWarnings("deprecation")
 		public ListBoxModel doFillCredentialsIdItems(@AncestorInPath Item project,
 				@QueryParameter String gitSourcePath,
 				@QueryParameter String credentialsId) {
@@ -286,7 +287,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	            if (project == null) {
 	                /* Construct a fake project, suppress the deprecation warning because the
 	                 * replacement for the deprecated API isn't accessible in this context. */
-	                @SuppressWarnings("deprecation")
 	                Item fakeProject = new FreeStyleProject(Jenkins.get(), "fake-" + UUID.randomUUID());
 	                project = fakeProject;
 	            }
@@ -320,6 +320,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
         }
 		
 		// UserRemoteConfig from Git Plugin
+		@SuppressWarnings("deprecation")
 		@RequirePOST
 		public FormValidation doCheckCredentialsId(@AncestorInPath Item item,
 										@QueryParameter String gitSourcePath,
