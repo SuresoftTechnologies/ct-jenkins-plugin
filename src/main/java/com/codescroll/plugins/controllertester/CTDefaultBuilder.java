@@ -202,8 +202,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
 			
 			// compare project sources with new sources to get added files
-			List<FilePath> sourceFilesAfterReplace = ctProject.getImportedSourceFiles();
-			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(sourceFilesAfterReplace, importedSourceFiles);
+			List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
+			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
 			
 			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
 				listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
