@@ -740,7 +740,7 @@ public class CTPublisher extends Recorder implements SimpleBuildStep {
         DESCRIPTOR = descriptor;
     }
 
-    @Extension @Symbol("ct")
+    @Extension @Symbol("ctCoverageReport")
     public static class DescriptorImpl extends BuildStepDescriptor<Publisher> {
         public DescriptorImpl() {
             super(CTPublisher.class);

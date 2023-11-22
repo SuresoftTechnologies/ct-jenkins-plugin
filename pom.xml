@@ -34,11 +34,11 @@ THE SOFTWARE.
     <relativePath />
   </parent>
   <groupId>com.codescroll.plugins</groupId>
-  <artifactId>controller-tester</artifactId>
-  <version>${revision}${changelist}</version>
+  <artifactId>ct-jenkins-plugin</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
   <packaging>hpi</packaging>
-  <name>Controller Tester</name>
-  <url>https://github.com/jenkinsci/${project.artifactId}-plugin</url>
+  <name>CT</name>
+  <url>https://github.com/jenkinsci/${project.artifactId}</url>
   <licenses>
     <license>
       <name>MIT License</name>
@@ -102,6 +102,12 @@ THE SOFTWARE.
       <artifactId>workflow-job</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+	  <groupId>org.assertj</groupId>
+	  <artifactId>assertj-core</artifactId>
+	  <version>3.24.2</version>
+	  <scope>test</scope>
+	</dependency>
     <dependency>
       <groupId>io.jenkins.plugins</groupId>
       <artifactId>commons-text-api</artifactId>
