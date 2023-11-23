@@ -199,10 +199,10 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			
 			// update project sources to new sources
 			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
-			GitRepositoryUtil.updateSourceCode(importedSourceFiles, cloneGitSourcePath);
+			List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
+			GitRepositoryUtil.copyFilesKeyToValue(GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
 			
 			// compare project sources with new sources to get added files
-			List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
 			
 			if (!addedList.isEmpty() || !deletedList.isEmpty()) {

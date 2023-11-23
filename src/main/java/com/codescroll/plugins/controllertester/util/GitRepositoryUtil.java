@@ -84,30 +84,32 @@ public class GitRepositoryUtil {
 	}
 	
 	// import 이후에 사용할 소스코드 덮어쓰는 함수
-	public static void updateSourceCode(List<FilePath> originList, FilePath cloneGitSourcePath) throws IOException, InterruptedException {
-		List<FilePath> gitSourceFiles = PathFinder.findSourceFilesIn(cloneGitSourcePath);
-		if (gitSourceFiles.isEmpty()) {
-			return;
+	public static Map<FilePath, FilePath> getMappingFilePathPairs(List<FilePath> originList, List<FilePath> cloneGitSourceList) {
+		if (cloneGitSourceList.isEmpty()) {
+			return Map.of();
 		}
 
 		Map<String, FilePath> originSourceMap = originList.stream()
 												.collect(toMap(FilePath::getName, f -> f, (k1, k2) -> k1));
 		
-		FilePath mostCommonPath = PathFinder.findMostCommonPath(originSourceMap, gitSourceFiles);
+		FilePath mostCommonPath = PathFinder.findMostCommonPath(originSourceMap, cloneGitSourceList);
 		
-		Map<String, FilePath> gitSourceMap = gitSourceFiles.stream()
+		Map<String, FilePath> gitSourceMap = cloneGitSourceList.stream()
 											.collect(groupingBy(FilePath::getName, 
 													collectingAndThen(toList(), list -> PathFinder.getClosestSourcePath(mostCommonPath, list))));
-		   	
-		// key: src, value: dst
-    	Map<FilePath, FilePath> copyMap = gitSourceMap.entrySet().stream()
-						    	        .filter(entry -> originSourceMap.containsKey(entry.getKey()))
-						    	        .collect(toMap(Entry::getValue, entry -> originSourceMap.get(entry.getKey())));
     	
-    	for (Entry<FilePath, FilePath> entry : copyMap.entrySet()) {
+    	return gitSourceMap.entrySet().stream()
+    	        .filter(entry -> originSourceMap.containsKey(entry.getKey()))
+    	        .collect(toMap(Entry::getValue, entry -> originSourceMap.get(entry.getKey())));
+    }
+	
+	public static void copyFilesKeyToValue(Map<FilePath, FilePath> copyMap) throws IOException, InterruptedException {
+		
+		for (Entry<FilePath, FilePath> entry : copyMap.entrySet()) {
     		entry.getKey().copyToWithPermission(entry.getValue());
     	}
-    }
+		
+	}
 	
 	private GitRepositoryUtil() {}
 }

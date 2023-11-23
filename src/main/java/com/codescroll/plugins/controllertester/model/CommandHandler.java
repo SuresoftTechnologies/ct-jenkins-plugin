@@ -5,6 +5,7 @@ import java.util.List;
 import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
+import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 
 import hudson.EnvVars;
 import hudson.FilePath;
@@ -30,10 +31,12 @@ public class CommandHandler {
 	}
 	
 	public Command getIniExecutionCommand(EnvVars env, boolean selfHealing) {
-		if (selfHealing) {			
-			return new IniExecutionCommand(workspace, getIniTemplateFile(), env, getSelfHealedProjectName(), false, false);
+		if (selfHealing) {
+			ResourceFileUtil.writeIniInfo(getIniTemplateFile(), env, projectName, false, false);
+			return new IniExecutionCommand(workspace, getIniTemplateFile());
 		}
-		return new IniExecutionCommand(workspace, getIniTemplateFile(), env, projectName, true, true);
+		ResourceFileUtil.writeIniInfo(getIniTemplateFile(), env, projectName, true, true);
+		return new IniExecutionCommand(workspace, getIniTemplateFile());
 	}
 	
 	public Command getSelfHealingCommand(String retryCount, boolean autoCommit, String testEnvKind) {

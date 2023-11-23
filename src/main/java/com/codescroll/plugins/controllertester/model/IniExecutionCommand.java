@@ -2,9 +2,7 @@ package com.codescroll.plugins.controllertester.model;
 
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
-import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 
-import hudson.EnvVars;
 import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
@@ -13,10 +11,9 @@ class IniExecutionCommand implements Command {
 	private FilePath workspace;
 	private FilePath iniTemplateFile;
 	
-	public IniExecutionCommand(FilePath workspace, FilePath iniTemplateFile, EnvVars env, String projectName, boolean analysis, boolean runTest) {
+	public IniExecutionCommand(FilePath workspace, FilePath iniTemplateFile) {
 		this.workspace = workspace;
 		this.iniTemplateFile = iniTemplateFile;
-		ResourceFileUtil.writeIniInfo(iniTemplateFile, env, projectName, analysis, runTest);
 	}
 	
 	@Override
