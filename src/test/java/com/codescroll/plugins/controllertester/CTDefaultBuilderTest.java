@@ -1,71 +1,62 @@
 package com.codescroll.plugins.controllertester;
 
-import org.junit.Assert;
-import org.junit.ClassRule;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.jvnet.hudson.test.LoggerRule;
+
+import com.codescroll.plugins.util.TestUtils;
 
 import hudson.model.FreeStyleProject;
-import hudson.model.labels.LabelAtom;
-import hudson.slaves.DumbSlave;
 
 public class CTDefaultBuilderTest {
 
-	@ClassRule
-	public static JenkinsRule jenkins = new JenkinsRule();
-
 	@Rule
-	public LoggerRule logger = new LoggerRule();
-
+	public JenkinsRule jenkins = new JenkinsRule();
+	private static final String CONFIGURE = "configure";
+	private static final String CONFIG = "config";
+	
+	private static final String GENERAL_PROJECT = "generalProject";
+	private static final String C_DATA = "C:/data";
+	private static final String PROJECT_TEST = "project_test";
+	private static final String GIT_URL = "https://github.com/";
+	private static final String ROOT = "root";
+	private static final String BRANCH = "branch";
+	private static final String ID = "id";
+	private static final String COUNT_10 = "10";
+	
+	/**
+	 * 빌드 스텝 상에서 jelly를 통한 form 제출이 정상적으로 이루어지는지 확인하는 테스트
+	 * @throws Exception
+	 */
 	@Test
-	public void testCt() throws Exception {
+	public void test_if_build_step_is_configured() throws Exception {
 		
-		// Creating the agent with a specific label
-		LabelAtom testingLabel = new LabelAtom("ctAgent");
-		DumbSlave agent = jenkins.createSlave(testingLabel);
-		
-		// Connecting the agent
-		jenkins.waitOnline(agent);
-		
-		// Creating FreeStyleProject
-		FreeStyleProject project = jenkins.createFreeStyleProject();
-		project.setAssignedLabel(testingLabel);
-		
-		// Setting wrapper
-		CTBuildWrapper newWrapper = new CTBuildWrapper("D:/CodeScroll", "127.0.0.1", "13000", "FLOATING", "2", "1.1.1.1", "8080");
-		project.getBuildWrappersList().add(newWrapper);
+		FreeStyleProject project = TestUtils.createProject(jenkins);
 		
 		// Setting builder
-		CTDefaultBuilder newBuilder = new CTDefaultBuilder("generalProject", "C:/data", "my_team_project", true,
-				"https://github.com/", "root", "my_branch", "id", false, false, false, "10", false, true);
+		CTDefaultBuilder newBuilder = new CTDefaultBuilder(GENERAL_PROJECT, C_DATA, PROJECT_TEST,
+				/* sourceCodeOption */true, GIT_URL, ROOT, BRANCH, ID, /* rtvTest */false, /* selfHealing */false,
+				/* autoCommit */false, COUNT_10, /* html */false, /* pdf */true);
 		project.getBuildersList().add(newBuilder);
-		jenkins.submit(jenkins.createWebClient().getPage(project,"configure").getFormByName("config"));
-		
-		// checking the submitted form for wrapper
-		Assert.assertEquals("D:/CodeScroll", newWrapper.getCtPath());
-		Assert.assertEquals("127.0.0.1", newWrapper.getTeamAddress());
-		Assert.assertEquals("13000", newWrapper.getTeamPort());
-		Assert.assertEquals("FLOATING", newWrapper.getLicenseOption());
-		Assert.assertEquals("2", newWrapper.getServerOs());
-		Assert.assertEquals("1.1.1.1", newWrapper.getServerIp());
-		Assert.assertEquals("8080", newWrapper.getPort());
+		jenkins.submit(jenkins.createWebClient().getPage(project, CONFIGURE).getFormByName(CONFIG));
 		
 		// checking the submitted form for builder
-		Assert.assertEquals("generalProject", newBuilder.getProjectOption());
-		Assert.assertEquals("C:/data", newBuilder.getLocalProjectPath());
-		Assert.assertEquals("my_team_project", newBuilder.getProjectName());
-		Assert.assertEquals(true, newBuilder.isSourceCodeOption());
-		Assert.assertEquals("https://github.com/", newBuilder.getGitSourcePath());
-		Assert.assertEquals("root", newBuilder.getGitSourceRootPath());
-		Assert.assertEquals("my_branch", newBuilder.getGitSourceBranch());
-		Assert.assertEquals("id", newBuilder.getCredentialsId());
-		Assert.assertEquals(false, newBuilder.isRtvTest());
-		Assert.assertEquals(false, newBuilder.isSelfHealing());
-		Assert.assertEquals(false, newBuilder.isAutoCommit());
-		Assert.assertEquals("10", newBuilder.getRetryCount());
-		Assert.assertEquals(false, newBuilder.isHtmlReport());
-		Assert.assertEquals(true, newBuilder.isPdfReport());
+		
+		assertThat(newBuilder.getProjectOption()).isEqualTo(GENERAL_PROJECT);
+		assertThat(newBuilder.getLocalProjectPath()).isEqualTo(C_DATA);
+		assertThat(newBuilder.getProjectName()).isEqualTo(PROJECT_TEST);
+		assertThat(newBuilder.isSourceCodeOption()).isTrue();
+		assertThat(newBuilder.getGitSourcePath()).isEqualTo(GIT_URL);
+		assertThat(newBuilder.getGitSourceRootPath()).isEqualTo(ROOT);
+		assertThat(newBuilder.getGitSourceBranch()).isEqualTo(BRANCH);
+		assertThat(newBuilder.getCredentialsId()).isEqualTo(ID);
+		assertThat(newBuilder.isRtvTest()).isFalse();
+		assertThat(newBuilder.isSelfHealing()).isFalse();
+		assertThat(newBuilder.isAutoCommit()).isFalse();
+		assertThat(newBuilder.getRetryCount()).isEqualTo(COUNT_10);
+		assertThat(newBuilder.isHtmlReport()).isFalse();
+		assertThat(newBuilder.isPdfReport()).isTrue();
 	}
 }
