@@ -4,6 +4,7 @@ import com.codescroll.plugins.controllertester.util.Const;
 
 import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
+import jenkins.util.SystemProperties;
 
 public interface Command {
 	
@@ -18,7 +19,14 @@ public interface Command {
 		
 		ArgumentListBuilder cmd = new ArgumentListBuilder(Const.CMD_CMD_EXE, Const.CMD_C);
 		
-		cmd.add(Const.CMD_CSC_EXE, Const.CMD_G);
+		cmd.add(Const.CMD_CSC_EXE);
+		
+		String systemLang = SystemProperties.getString(Const.USER_LANGUAGE, Const.EN);
+		if (!systemLang.equals(Const.KO)) {
+			cmd.add(Const.CMD_NL, Const.CMD_EN_US);
+		}
+		
+		cmd.add(Const.CMD_G);
 		cmd.addQuoted(globalPath.getRemote());
 		cmd.add(Const.CMD_E, Const.CMD_W);
 		cmd.addQuoted(ctWorkspacePath.getRemote());

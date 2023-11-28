@@ -10,6 +10,11 @@ public class Const {
 	public static final String DOUBLE_QUOTE = "\"";
 	public static final String SEPARATOR = "/";
 	public static final String REV_SEPARATOR = "\\";
+
+	// language
+	public static final String USER_LANGUAGE = "user.language";
+	public static final String KO = "ko";
+	public static final String EN = "en";
 	
 	// path
 	public static final String CT = "ct";
@@ -39,6 +44,8 @@ public class Const {
 	public static final String CMD_CMD_EXE = "cmd.exe";
 	public static final String CMD_CSC_EXE= "csc.exe";
 	public static final String CMD_C = "/C";
+	public static final String CMD_NL = "-nl";
+	public static final String CMD_EN_US = "en_us";
 	public static final String CMD_G = "-g";
 	public static final String CMD_E = "-e";
 	public static final String CMD_W = "-w";
