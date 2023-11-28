@@ -19,10 +19,10 @@ public class ResourceFileUtil {
 
 	private record ResourceInfo(String resourcePath, FilePath targetPath, Map<String, String> keyValue) { }
 	
-	public static void writeIniInfo(FilePath iniTemplateFile, EnvVars env, String projectName, boolean analysis, boolean runTest) {
+	public static void writeIniInfo(FilePath iniTemplateFile, EnvVars env, String projectName, boolean testExecution) {
 		env.put(Const.NAME, projectName);
-		env.put(Const.ANALYSIS, String.valueOf(analysis));
-		env.put(Const.RUN_TEST, String.valueOf(runTest));
+		env.put(Const.ANALYSIS, String.valueOf(testExecution));
+		env.put(Const.RUN_TEST, String.valueOf(testExecution));
 		
 		writeIniInfo(iniTemplateFile, env);
 	}

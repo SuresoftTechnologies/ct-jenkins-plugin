@@ -213,14 +213,14 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		// execute
 		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
-		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
+		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, isGeneralProject(projectOption)));
 		
 		// self-healing
 		if (selfHealing) {
 			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
 
 			if (commandHandler.getSelfHealedProjectPath().exists()) {
-				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true));
+				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false));
 			}
 		}
 		
