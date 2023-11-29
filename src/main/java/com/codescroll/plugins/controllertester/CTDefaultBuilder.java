@@ -79,7 +79,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private static final String GENERAL_PROJECT = "generalProject";
 	
 	// for Publishers
-	private static final String ARTIFACT_PATTERN = "ct/report/TestReport_*.*, self-healing/**";
+	private static final String ARTIFACT_PATTERN = "ct/report/TestReport*.*, self-healing/**";
 	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	
 	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";
@@ -213,7 +213,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		// execute
 		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
-		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, isGeneralProject(projectOption)));
+		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true));
 		
 		// self-healing
 		if (selfHealing) {
