@@ -118,7 +118,7 @@ public final class CTBuildAction extends CoverageObject<CTBuildAction> implement
 	}
 
 	public String getIconFileName() {
-		return "graph.gif";
+		return "/plugin/ct-jenkins-plugin/icons/jenkins_coverage_report.png";
 	}
 
 	public String getUrlName() {

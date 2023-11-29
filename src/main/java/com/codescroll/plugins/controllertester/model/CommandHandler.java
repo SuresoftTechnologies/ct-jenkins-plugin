@@ -30,8 +30,8 @@ public class CommandHandler {
 		return new SyncSourceCommand(workspace, projectName, addedList, deletedList);
 	}
 	
-	public Command getIniExecutionCommand(EnvVars env, boolean testExecution) {
-		ResourceFileUtil.writeIniInfo(getIniTemplateFile(), env, projectName, testExecution);
+	public Command getIniExecutionCommand(EnvVars env, boolean selfHealing, boolean testExecution) {
+		ResourceFileUtil.writeIniInfo(getIniTemplateFile(), env, selfHealing ? getSelfHealedProjectName() : projectName, testExecution);
 		return new IniExecutionCommand(workspace, getIniTemplateFile());
 	}
 	

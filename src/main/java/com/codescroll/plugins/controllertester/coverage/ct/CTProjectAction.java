@@ -23,7 +23,7 @@ public final class CTProjectAction implements Action {
     }
 
     public String getIconFileName() {
-        return "graph.gif";
+        return "/plugin/ct-jenkins-plugin/icons/jenkins_coverage_trend.png";
     }
 
     public String getDisplayName() {

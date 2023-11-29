@@ -3,7 +3,7 @@
 	xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson"
 	xmlns:f="/lib/form" xmlns:i="jelly:fmt">
 	<link rel="stylesheet" href="${rootURL}/plugin/ct-jenkins-plugin/css/style.css"/>
-	<t:summary icon="/plugin/ct-jenkins-plugin/icons/jacoco-48x48.png">
+	<t:summary icon="/plugin/ct-jenkins-plugin/icons/jenkins_coverage_summary.png">
 	 	<b>CT - ${%Overall Coverage Summary}</b>
 	 	<table class="pane" border="1" style="width: 95%;margin-left: 5%;">
 	 		<j:forEach var="coverageRatio" items="${it.coverageRatios}">
