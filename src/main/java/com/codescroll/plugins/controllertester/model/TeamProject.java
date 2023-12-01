@@ -3,7 +3,6 @@ package com.codescroll.plugins.controllertester.model;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Stream;
 
 import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
@@ -16,12 +15,14 @@ import hudson.util.ArgumentListBuilder;
 public class TeamProject extends CTProject {
 	private String address;
 	private String port;
+	private boolean rtvTest;
 	
-	public TeamProject(FilePath workspace, String projectName, String address, String port) {
+	public TeamProject(FilePath workspace, String projectName, String address, String port, boolean rtvTest) {
 		this.workspace = workspace;
 		this.projectName = projectName;
 		this.address = address;
 		this.port = port;
+		this.rtvTest = rtvTest;
 	}
 	
 	@Override
@@ -42,6 +43,7 @@ public class TeamProject extends CTProject {
 						Const.CMD_PROJECT_NAME, wrapSingleQuote(projectName), 
 						Const.CMD_ADDRESS, wrapSingleQuote(address), 
 						Const.CMD_PORT, wrapSingleQuote(port),
+						Const.CMD_TEST_ENV_KIND, rtvTest ? wrapSingleQuote(Const.TEST_ENV_KIND_RTV_OR_TARGET) : wrapSingleQuote(Const.TEST_ENV_KIND_HOST),
 						Const.CMD_RUN_WITH_COMMIT);
 				
 				cmd.addQuoted(optionParam);
@@ -58,14 +60,7 @@ public class TeamProject extends CTProject {
 		try {
 			return importedSourcePath.listDirectories()
 					.stream()
-					.flatMap(d -> {
-						try {
-							return PathFinder.findSourceFilesIn(d).stream();
-						} catch (IOException e) {
-							e.printStackTrace();
-							return Stream.empty();
-						}
-					})
+					.flatMap(d -> { return PathFinder.findSourceFilesIn(d).stream(); })
 					.toList();
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();

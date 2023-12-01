@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.Objects;
 
 import org.jenkinsci.plugins.gitclient.Git;
 import org.jenkinsci.plugins.gitclient.GitClient;
+import org.jenkinsci.remoting.RoleChecker;
 
 import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
@@ -23,9 +25,11 @@ import com.codescroll.plugins.controllertester.model.GitInfo;
 import hudson.AbortException;
 import hudson.EnvVars;
 import hudson.FilePath;
+import hudson.FilePath.FileCallable;
 import hudson.model.Result;
 import hudson.model.Run;
 import hudson.model.TaskListener;
+import hudson.remoting.VirtualChannel;
 
 public class GitRepositoryUtil {
 	
@@ -103,13 +107,33 @@ public class GitRepositoryUtil {
     	        .collect(toMap(Entry::getValue, entry -> originSourceMap.get(entry.getKey())));
     }
 	
-	public static void copyFilesKeyToValue(Map<FilePath, FilePath> copyMap) throws IOException, InterruptedException {
-		
-		for (Entry<FilePath, FilePath> entry : copyMap.entrySet()) {
-    		entry.getKey().copyToWithPermission(entry.getValue());
-    	}
-		
+	public static void copyFilesKeyToValue(FilePath workspace, Map<FilePath, FilePath> copyMap) throws IOException, InterruptedException {
+		workspace.act(new RemoteFileCallable(copyMap));
 	}
 	
 	private GitRepositoryUtil() {}
+	
+	private static final class RemoteFileCallable implements FileCallable<Void> {
+
+		private static final long serialVersionUID = 1L;
+		private final Map<FilePath, FilePath> pathMap;
+		
+		public RemoteFileCallable(Map<FilePath, FilePath> pathMap) {
+			this.pathMap = pathMap;
+		}
+
+		@Override
+		public Void invoke(File f, VirtualChannel channel) throws IOException, InterruptedException {
+			
+			for (Entry<FilePath, FilePath> entry : pathMap.entrySet()) {
+	    		entry.getKey().copyToWithPermission(entry.getValue());
+	    	}
+			
+			return null;
+		}
+		
+		@Override
+		public void checkRoles(RoleChecker checker) throws SecurityException { /* Do not need */ }
+		
+	}
 }

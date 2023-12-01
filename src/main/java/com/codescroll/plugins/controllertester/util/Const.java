@@ -97,5 +97,24 @@ public class Const {
 	public static final String ANALYSIS = "$ANALYSIS";
 	public static final String RUN_TEST = "$RUN_TEST";
 	
+	// Json Key
+	public static final String RESULT_JSON_PATH = "self-healing/result.json";
+	public static final String KEY_SELF_HEALING_TRIAL_LIST = "selfHealingTrialList";
+	public static final String KEY_TEST_RESULT = "testResult";
+	public static final String KEY_INTEGRATION = "Integration";
+	public static final String KEY_UNIT = "Unit";
+	public static final String KEY_LOWER_SUCCESS = "success";
+	public static final String KEY_UPPER_SUCCESS = "SUCCESS";
+	public static final String KEY_NOT_EXECUTED = "NOT_EXECUTED";
+	public static final String KEY_ERROR = "ERROR";
+	public static final String KEY_FAILURE = "FAILURE";
+	public static final String KEY_RESOURCEMAP = "resourceMap";
+	public static final String KEY_OLD_FUNCTION_NAME = "oldFunctionName";
+	public static final String KEY_NEW_FUNCTION_NAME = "newFunctionName";
+	public static final String KEY_FUNCTION = "FUNCTION";
+	public static final String KEY_CLASS = "CLASS";
+	public static final String KEY_OLD_CLASS_NAME = "oldClassName";
+	public static final String KEY_NEW_CLASS_NAME = "newClassName";
+	
 	private Const() {}
 }

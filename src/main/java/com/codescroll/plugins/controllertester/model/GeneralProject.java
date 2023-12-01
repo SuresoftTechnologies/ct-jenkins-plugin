@@ -2,22 +2,21 @@ package com.codescroll.plugins.controllertester.model;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.util.Collections;
 import java.util.List;
 
+import org.jenkinsci.remoting.RoleChecker;
 import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
 
 import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
+import com.codescroll.plugins.controllertester.util.JsonUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 
 import hudson.FilePath;
+import hudson.FilePath.FileCallable;
+import hudson.remoting.VirtualChannel;
 import hudson.util.ArgumentListBuilder;
 
 public class GeneralProject extends CTProject {
@@ -78,8 +77,9 @@ public class GeneralProject extends CTProject {
 	}
 	
 	private void copyProject(FilePath tempProjectPath, String localProjectPath) throws IOException, InterruptedException {
-		FilePath resolvedLocalProjectPath = new FilePath(new File(localProjectPath));
-		resolvedLocalProjectPath.copyRecursiveTo(tempProjectPath);
+		
+		tempProjectPath.act(new RemoteFileCallable(localProjectPath));
+		
 	}
 	
 	private FilePath getTempProjectPath() {
@@ -87,24 +87,35 @@ public class GeneralProject extends CTProject {
 	}
 	
 	private String getProjectNameFromCtMacro() {
-		String parsedName = Const.EMPTY;
 		
-		// json parser
-		JSONParser parser = new JSONParser();
 		FilePath macroFilePath = new FilePath(getTempProjectPath(), Const.CTMACRO_JSON);
+		JSONObject json = JsonUtil.readJsonObject(macroFilePath);
 		
-		try (InputStream reader = macroFilePath.read()){
-			Reader fileReader = new InputStreamReader(reader);
-			JSONObject json = (JSONObject) parser.parse(fileReader);
-			parsedName = (String) json.get(PROJECT_NAME);
+		return (String) json.get(PROJECT_NAME);
+		
+	}
+	
+	private static final class RemoteFileCallable implements FileCallable<Void> {
+
+		private static final long serialVersionUID = 1L;
+		private final String source;
+		
+		public RemoteFileCallable(String source) {
+			this.source = source;
+		}
+
+		@Override
+		public Void invoke(File f, VirtualChannel channel) throws IOException, InterruptedException {
 			
-		} catch (IOException | ParseException e) {
-			e.printStackTrace();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-			Thread.currentThread().interrupt();
-		} 
+			FilePath tempProjectPath = new FilePath(f);
+			FilePath sourcePath = new FilePath(new File(source));
+			sourcePath.copyRecursiveTo(tempProjectPath);
+			
+			return null;
+		}
 		
-		return parsedName;
+		@Override
+		public void checkRoles(RoleChecker checker) throws SecurityException { /* Do not need */ }
+		
 	}
 }

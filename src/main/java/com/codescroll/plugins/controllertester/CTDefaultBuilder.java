@@ -176,7 +176,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT), rtvTest);
 		
 		CommandHandler commandHandler = new CommandHandler(workspace, ctProject.getProjectName());
 		
@@ -200,7 +200,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			// update project sources to new sources
 			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
 			List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
-			GitRepositoryUtil.copyFilesKeyToValue(GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
+			GitRepositoryUtil.copyFilesKeyToValue(workspace, GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
 			
 			// compare project sources with new sources to get added files
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
