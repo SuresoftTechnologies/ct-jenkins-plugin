@@ -6,10 +6,12 @@ public class Const {
 	public static final String EMPTY = "";
 	public static final String BLANK = " ";
 	public static final String COMMA = ",";
+	public static final String COMMA_SPACE = ", ";
 	public static final String SINGLE_QUOTE = "\'";
 	public static final String DOUBLE_QUOTE = "\"";
 	public static final String SEPARATOR = "/";
 	public static final String REV_SEPARATOR = "\\";
+	public static final String RECONFIG_DELIMETER = " → ";
 
 	// language
 	public static final String USER_LANGUAGE = "user.language";
@@ -36,7 +38,6 @@ public class Const {
 	
 	public static final String CTWORKSPACE = "workspace";
 	public static final String TEMP = "temp";
-	public static final String PROJECT = "project";
 	
 	public static final String CTMACRO_JSON = "ctmacro.json";
 	
@@ -97,5 +98,10 @@ public class Const {
 	public static final String ANALYSIS = "$ANALYSIS";
 	public static final String RUN_TEST = "$RUN_TEST";
 	
+	// Json Key
+	public static final String SELF_HEALING_RESULT_JSON = "self-healing/self-healing_result.json";
+	public static final String TEST_RESULT_JSON = "self-healing/test_result.json";
+	public static final String KEY_SELF_HEALING_TRIAL_LIST = "selfHealingTrialList";
+		
 	private Const() {}
 }

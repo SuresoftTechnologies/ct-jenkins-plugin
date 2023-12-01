@@ -19,8 +19,9 @@ import org.kohsuke.stapler.interceptor.RequirePOST;
 import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardListBoxModel;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
+import com.codescroll.plugins.controllertester.command.CommandHandler;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
-import com.codescroll.plugins.controllertester.model.CommandHandler;
+import com.codescroll.plugins.controllertester.model.CTProject;
 import com.codescroll.plugins.controllertester.model.GitInfo;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
@@ -176,15 +177,16 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				 CTProject.create(workspace, localProjectPath) : CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+								CTProject.create(workspace, localProjectPath) 
+								: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT), rtvTest);
 		
-		CommandHandler commandHandler = new CommandHandler(workspace, ctProject.getProjectName());
+		CommandHandler commandHandler = ctProject.getCommandHandler();
 		
 		// set ini
 		configureIni(env, ctProject.getProjectName(), baseWorkpath.getReportPath());
 		
 		// import project
-		commandExecutor.execute(commandHandler.getImportCommand(ctProject));
+		commandExecutor.execute(ctProject.getImportProjectCommand());
 		
 		if (sourceCodeOption) {
 			// clone sources from Git
@@ -200,7 +202,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			// update project sources to new sources
 			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
 			List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
-			GitRepositoryUtil.copyFilesKeyToValue(GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
+			GitRepositoryUtil.copyFilesKeyToValue(workspace, GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
 			
 			// compare project sources with new sources to get added files
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
@@ -213,7 +215,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		// execute
 		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
-		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false, true));
+		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false, true)); 
 		
 		// self-healing
 		if (selfHealing) {
@@ -221,6 +223,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 
 			if (commandHandler.getSelfHealedProjectPath().exists()) {
 				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true, false));
+				run.addAction(new CTSelfHealingAction(workspace));
 			}
 		}
 		
@@ -249,6 +252,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		if (project.getPublishersList().get(ArtifactArchiver.class) == null) {
 			ArtifactArchiver artifactArchiver = new ArtifactArchiver(ARTIFACT_PATTERN);
 			artifactArchiver.setOnlyIfSuccessful(true);
+			artifactArchiver.setAllowEmptyArchive(true);
 			project.getPublishersList().add(artifactArchiver);
 		}
 		

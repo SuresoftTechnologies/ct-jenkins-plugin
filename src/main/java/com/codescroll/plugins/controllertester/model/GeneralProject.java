@@ -1,61 +1,38 @@
 package com.codescroll.plugins.controllertester.model;
 
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Collections;
 import java.util.List;
 
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
+import org.jenkinsci.remoting.RoleChecker;
 
-import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.PathFinder;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import hudson.FilePath;
-import hudson.util.ArgumentListBuilder;
+import hudson.FilePath.FileCallable;
+import hudson.remoting.VirtualChannel;
 
-public class GeneralProject extends CTProject {
+class GeneralProject extends CTProject {
 
 	private static final String PROJECT_NAME = "PROJECT_NAME";
+	private String localProjectPath;
 	
 	public GeneralProject(FilePath workspace, String localProjectPath) throws IOException, InterruptedException {
-		this.workspace = workspace;
-		FilePath tempProjectPath = getTempProjectPath();
-		copyProject(tempProjectPath, localProjectPath);
-		this.projectName = getProjectNameFromCtMacro();
+		super(workspace, workspace.act(new GetProjectNameFromCtMacro(localProjectPath)));
+		this.localProjectPath = localProjectPath;
 	}
 	
 	@Override
 	public Command getImportProjectCommand() {
-		return new Command() {
-			
-			@Override
-			public String getErrorMessage() {
-				return "Failed to import project";
-			}
-			
-			@Override
-			public ArgumentListBuilder getCommand() {
-				ArgumentListBuilder cmd = getCommandBuilder(workspace);
-				cmd.add(Const.CMD_IMPORT, Const.CMD_O);
-
-				String pathOption = getTempProjectPath().getRemote();
-				String finalOption = String.join(Const.BLANK, 
-						Const.CMD_PATH, wrapSingleQuote(pathOption), 
-						Const.CMD_INCLUDE_SRC, 
-						Const.CMD_INCLUDE_TCH);
-
-				cmd.addQuoted(finalOption);
-
-				return cmd;
-			}
-		};
+		return getCommandHandler().getImportGeneralProjectCommand(localProjectPath);
 	}
 	
 	@Override
@@ -77,34 +54,32 @@ public class GeneralProject extends CTProject {
 		return new FilePath(importPath.listDirectories().get(0), Const.SOURCES);
 	}
 	
-	private void copyProject(FilePath tempProjectPath, String localProjectPath) throws IOException, InterruptedException {
-		FilePath resolvedLocalProjectPath = new FilePath(new File(localProjectPath));
-		resolvedLocalProjectPath.copyRecursiveTo(tempProjectPath);
-	}
-	
-	private FilePath getTempProjectPath() {
-		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.TEMP, Const.PROJECT));
-	}
-	
-	private String getProjectNameFromCtMacro() {
-		String parsedName = Const.EMPTY;
+	/**
+	 * 마스터 노드에 설정된 프로젝트 경로의 ctMacro.json에서 프로젝트 이름을 반환한다. 
+	 */
+	private static class GetProjectNameFromCtMacro implements FileCallable<String> {
+
+		private static final long serialVersionUID = 7734550998047863978L;
+		private String localProjectPath;
 		
-		// json parser
-		JSONParser parser = new JSONParser();
-		FilePath macroFilePath = new FilePath(getTempProjectPath(), Const.CTMACRO_JSON);
+		public GetProjectNameFromCtMacro(String localProjectPath) {
+			this.localProjectPath = localProjectPath;
+		}
 		
-		try (InputStream reader = macroFilePath.read()){
-			Reader fileReader = new InputStreamReader(reader);
-			JSONObject json = (JSONObject) parser.parse(fileReader);
-			parsedName = (String) json.get(PROJECT_NAME);
+		@Override
+		public void checkRoles(RoleChecker checker) throws SecurityException {
+			// do nothing
+		}
+
+		@Override
+		public String invoke(File f, VirtualChannel channel) throws IOException, InterruptedException {
+			Gson gson = new Gson();
+			File ctMacro = new File(localProjectPath, Const.CTMACRO_JSON);
 			
-		} catch (IOException | ParseException e) {
-			e.printStackTrace();
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-			Thread.currentThread().interrupt();
-		} 
-		
-		return parsedName;
+			try (Reader reader = new FileReader(ctMacro)) {
+				JsonObject jsonObject = JsonParser.parseReader(reader).getAsJsonObject();
+				return gson.fromJson(jsonObject.get(PROJECT_NAME), String.class);
+			}
+		}
 	}
 }

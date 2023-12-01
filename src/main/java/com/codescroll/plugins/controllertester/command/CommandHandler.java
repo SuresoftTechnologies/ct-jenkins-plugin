@@ -1,8 +1,7 @@
-package com.codescroll.plugins.controllertester.model;
+package com.codescroll.plugins.controllertester.command;
 
 import java.util.List;
 
-import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
@@ -22,8 +21,12 @@ public class CommandHandler {
 		this.projectName = projectName;
 	}
 	
-	public Command getImportCommand(CTProject ctProject) {
-		return ctProject.getImportProjectCommand();
+	public Command getImportGeneralProjectCommand(String projectPath) {
+		return new ImportGeneralProjectCommand(workspace, projectPath);
+	}
+	
+	public Command getImportTeamProjectCommand(String address, String port, boolean rtvTest) {
+		return new ImportTeamProjectCommand(workspace, projectName, address, port, rtvTest);
 	}
 	
 	public Command getSyncSourceCommand(List<String> addedList, List<String> deletedList) {

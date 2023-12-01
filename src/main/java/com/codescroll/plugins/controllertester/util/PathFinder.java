@@ -12,13 +12,16 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import org.apache.commons.compress.utils.Sets;
 import org.apache.commons.text.similarity.LevenshteinDistance;
+import org.jenkinsci.remoting.RoleChecker;
 
 import hudson.FilePath;
+import hudson.FilePath.FileCallable;
+import hudson.remoting.VirtualChannel;
 import io.jenkins.cli.shaded.org.apache.commons.io.FilenameUtils;
 
 public class PathFinder {
@@ -47,21 +50,16 @@ public class PathFinder {
 				.orElseThrow(IllegalArgumentException::new);
 	}
 	
-	public static List<FilePath> findSourceFilesIn(FilePath topDir) throws IOException {
-		Path topDirPath = Paths.get(topDir.getRemote());
-		
-		if (!Files.isDirectory(topDirPath)) {
-			throw new IOException("Git Source path is incorrect.");
+	public static List<FilePath> findSourceFilesIn(FilePath topDir) {
+		try {
+			return topDir.act(new RemoteFileCallable());
+		} catch (IOException e) {
+			e.printStackTrace();
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+			Thread.currentThread().interrupt();
 		}
-		
-		return Files.walk(topDirPath)
-				.filter(Files::isRegularFile)
-				.filter(filePath -> {
-					String extension = FilenameUtils.getExtension(filePath.toString());
-					return SOURCE_FILE_EXTENSIONS.contains(extension);
-				})
-				.map(path -> new FilePath(path.toFile()))
-				.toList();
+		return List.of(topDir);
 	}
 	
 	public static String cutNPartsFromEnd(String path, int n) {
@@ -100,4 +98,33 @@ public class PathFinder {
         return new FilePath(new File(maxFrequencyPath));
 	}
 	
+	private static final class RemoteFileCallable implements FileCallable<List<FilePath>> {
+
+		private static final long serialVersionUID = 1L;
+
+		@Override
+		public List<FilePath> invoke(File f, VirtualChannel channel) throws IOException, InterruptedException {
+			
+			FilePath topDir = new FilePath(f);
+			Path topDirPath = Paths.get(topDir.getRemote());
+			
+			if (!Files.isDirectory(topDirPath)) {
+				throw new IOException("Git Source path is incorrect.");
+			}
+			
+			return Files.walk(topDirPath)
+					.filter(Files::isRegularFile)
+					.filter(filePath -> {
+						String extension = FilenameUtils.getExtension(filePath.toString());
+						return SOURCE_FILE_EXTENSIONS.contains(extension);
+					})
+					.map(path -> new FilePath(path.toFile()))
+					.toList();
+			
+		}
+		
+		@Override
+		public void checkRoles(RoleChecker checker) throws SecurityException { /* Do not need */ }
+		
+	}
 }

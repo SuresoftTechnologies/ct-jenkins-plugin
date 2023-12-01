@@ -23,7 +23,6 @@ public class BaseWorkPath {
 			// create ini, report, project, source, workspace path
 			getIniPath().mkdirs();
 			getReportPath().mkdirs();
-			getTempProjectPath().mkdirs();
 			getTempSourcesPath().mkdirs();
 			getCtWorkspacePath().mkdirs();
 		} catch (IOException e) {
@@ -44,10 +43,6 @@ public class BaseWorkPath {
 	
 	public FilePath getReportPath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.REPORT));
-	}
-	
-	public FilePath getTempProjectPath() {
-		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.TEMP, Const.PROJECT));
 	}
 	
 	public FilePath getTempSourcesPath() {
