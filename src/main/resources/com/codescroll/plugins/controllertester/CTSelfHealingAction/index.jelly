@@ -1,0 +1,53 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+	
+	 <l:layout title="Self Healing Summary">
+        <l:side-panel> 
+            <st:include page="sidepanel.jelly" it="${it.run}" optional="true" /> 
+        </l:side-panel>
+        <l:main-panel>
+          <h2>${%pageTitle}</h2>
+          <p>${%pageDescription}</p>
+          <p/>
+          <table border="1" style="width: 60%; text-align: center; border-collapse: collapse; border-color: #F0F0F0;">
+          	<tr style="background-color: #bbb;">
+          		<td style="width: 40%;">${%trialResult}</td>
+          		<th style="width: 15%;">${%success}</th>
+          		<th style="width: 15%;">${%error}</th>
+          		<th style="width: 15%;">${%notExecuted}</th>
+          		<th style="width: 15%;">${%fail}</th>
+          	</tr>
+          	<tr>
+          		<th>${%unitTest}</th>
+          		<td>${it.selfHealingResult.unitSuccess}</td>
+          		<td>${it.selfHealingResult.unitError}</td>
+          		<td>${it.selfHealingResult.unitNotExecuted}</td>
+          		<td>${it.selfHealingResult.unitFailure}</td>
+          	</tr>
+          	<tr>
+          		<th>${%integrationTest}</th>
+          		<td>${it.selfHealingResult.integrationSuccess}</td>
+          		<td>${it.selfHealingResult.integrationNotExecuted}</td>
+          		<td>${it.selfHealingResult.integrationError}</td>
+          		<td>${it.selfHealingResult.integrationFailure}</td>
+          	</tr>
+          </table>
+          
+          <div>${%reconfigClass}</div>
+          <ul>
+          	<j:forEach var="item" items="${it.selfHealingResult.classMap}">
+          	<li>${item.key} → ${item.value}</li>
+          	</j:forEach>
+          </ul>
+          
+          <div>${%reconfigFunc}</div>
+          <ul>
+          	<j:forEach var="item" items="${it.selfHealingResult.functionMap}">
+          	<li>${item.key} → ${item.value}</li>
+          	</j:forEach>
+          </ul>
+          
+        </l:main-panel>
+    </l:layout>
+	
+</j:jelly>
