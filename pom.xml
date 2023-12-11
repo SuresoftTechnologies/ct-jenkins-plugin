@@ -59,7 +59,7 @@ THE SOFTWARE.
   </scm>
   
   <properties>
-      <jacoco.version>0.8.10</jacoco.version>
+      <jacoco.version>0.7.4.201502262128</jacoco.version>
       <!-- see https://www.jenkins.io/changelog-stable/ for changelog of the LTS releases -->
       <jenkins.version>2.401.3</jenkins.version>
       <argLine />
