@@ -249,6 +249,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		if (project.getPublishersList().get(ArtifactArchiver.class) == null) {
 			ArtifactArchiver artifactArchiver = new ArtifactArchiver(ARTIFACT_PATTERN);
 			artifactArchiver.setOnlyIfSuccessful(true);
+			artifactArchiver.setAllowEmptyArchive(true);
 			project.getPublishersList().add(artifactArchiver);
 		}
 		
