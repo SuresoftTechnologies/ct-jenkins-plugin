@@ -35,7 +35,14 @@ class TeamProject extends CTProject {
 		try {
 			return importedSourcePath.listDirectories()
 					.stream()
-					.flatMap(dir -> PathFinder.findSourceFilesIn(dir).stream())
+					.flatMap(d -> {
+						try {
+							return PathFinder.findSourceFilesIn(d).stream();
+						} catch (IOException e) {
+							e.printStackTrace();
+							return Stream.empty();
+						}
+					})
 					.toList();
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();
