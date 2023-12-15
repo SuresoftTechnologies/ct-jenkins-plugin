@@ -1,0 +1,140 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+	<style>
+		.hidden {
+			display: none;
+		}
+
+		table {
+			border-collapse: collapse;
+			margin-top: 20px;
+		}
+
+		th, td {
+			border: 1px solid #ddd;
+			padding: 8px;
+			text-align: center;
+		}
+
+		th {
+			background-color: #f2f2f2;
+		}
+
+		.indent {
+			margin: -15 0 25 20;
+			
+		}
+	</style>
+
+	<l:layout title="Self Healing Summary">
+        <l:side-panel> 
+        	<st:include page="sidepanel.jelly" it="${it.run}" optional="true" /> 
+        </l:side-panel>
+        <l:main-panel>
+        	<h2>${%pageTitle}</h2>
+        	<p>${%pageDescription}</p>
+			<br/><br/>
+
+			<h3>${%testExecutionResult}</h3>
+
+          	<table width="700">
+				<tr>
+					<th style="width: 20%;"></th>
+					<th style="width: 20%;">${%success}</th>
+					<th style="width: 20%;">${%fail}</th>
+					<th style="width: 20%;">${%error}</th>
+					<th style="width: 20%;">${%notExecuted}</th>
+				</tr>
+				<tr>
+					<th>${%unitTest}</th>
+					<td>${it.getUnitTestResultOf("SUCCESS")}</td>
+					<td>${it.getUnitTestResultOf("FAILURE")}</td>
+					<td>${it.getUnitTestResultOf("ERROR")}</td>
+					<td>${it.getUnitTestResultOf("NOT_EXECUTED")}</td>
+				</tr>
+				<tr>
+					<th>${%integrationTest}</th>
+					<td>${it.getIntegrationTestResultOf("SUCCESS")}</td>
+					<td>${it.getIntegrationTestResultOf("FAILURE")}</td>
+					<td>${it.getIntegrationTestResultOf("ERROR")}</td>
+					<td>${it.getIntegrationTestResultOf("NOT_EXECUTED")}</td>
+				</tr>
+			</table>
+
+			<br/><br/>
+			<h3>${%trialResult}</h3>
+
+			<div class="${it.selfHealingResult.resourceMap.clazz.isEmpty() ? 'hidden' : ''}">
+				<h4>${%class}</h4>
+				<table width="400">
+					<tr>
+						<th>${%prevClass}</th>
+						<th></th>
+						<th>${%reconfigClass}</th>
+					</tr>
+					<j:forEach var="item" items="${it.selfHealingResult.resourceMap.clazz}">
+						<tr>
+							<td>${item.oldClassName}</td>
+							<td>→</td>
+							<td>${item.newClassName}</td>
+						</tr>
+					</j:forEach>
+				</table>
+			</div>
+
+			<div class="${it.selfHealingResult.resourceMap.function.isEmpty() ? 'hidden' : ''}">
+				<h4>${%function}</h4>
+				<table width="800">
+					<tr>
+						<th>${%prevFunction}</th>
+						<th></th>
+						<th>${%reconfigFunction}</th>
+					</tr>
+					<j:forEach var="item" items="${it.selfHealingResult.resourceMap.function}">
+						<tr>	
+							<td>${item.oldFunctionName}</td>
+							<td>→</td>
+							<td>${item.newFunctionName}</td>
+						</tr>
+					</j:forEach>
+				</table>
+			</div>
+
+			<div class="${it.selfHealingResult.resourceMap.classCode.isEmpty() ? 'hidden' : ''}">
+				<h4>${%classCode}</h4>
+				<table width="400">
+					<tr>
+						<th>${%class}</th>
+						<th>${%classCode}</th>
+					</tr>
+					<j:forEach var="item" items="${it.selfHealingResult.resourceMap.classCode}">
+						<tr>
+							<td rowspan="${item.function.size()}">${item.rawTypeName}</td>
+							<td rowspan="${item.function.size()}">${item.classCodeDisplayName}</td>
+						</tr>
+					</j:forEach>
+				</table>
+			</div>
+
+			<br/><br/>
+
+			<h3 class="${it.hasReconfigRquiredResource() ? '' : 'hidden'}">${%reconfigRequired}</h3>
+
+	        <div class="${it.selfHealingResult.resourceMap.global.isEmpty() ? 'hidden' : ''}">
+				<h4>${%globalVariable}</h4>
+				<p class="indent">• ${it.getGlobalVariables()}</p>
+			</div>
+
+	        <div class="${it.selfHealingResult.resourceMap.faultInjection.isEmpty() ? 'hidden' : ''}">
+				<h4>${%faultInjection}</h4>
+				<p class="indent">• ${it.getFaultInjections()}</p>
+			</div>
+
+	        <div class="${it.selfHealingResult.resourceMap.test.isEmpty() ? 'hidden' : ''}">
+				<h4>${%test}</h4>
+				<p class="indent">• ${it.getTests()}</p>
+			</div>
+        </l:main-panel>
+    </l:layout>
+	
+</j:jelly>

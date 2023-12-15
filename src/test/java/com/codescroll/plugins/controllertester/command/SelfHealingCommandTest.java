@@ -1,4 +1,4 @@
-package com.codescroll.plugins.controllertester.model;
+package com.codescroll.plugins.controllertester.command;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

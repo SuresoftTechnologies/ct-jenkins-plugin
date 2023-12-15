@@ -107,33 +107,11 @@ public class GitRepositoryUtil {
     	        .collect(toMap(Entry::getValue, entry -> originSourceMap.get(entry.getKey())));
     }
 	
-	public static void copyFilesKeyToValue(FilePath workspace, Map<FilePath, FilePath> copyMap) throws IOException, InterruptedException {
-		workspace.act(new RemoteFileCallable(copyMap));
+	public static void copyFilesKeyToValue(Map<FilePath, FilePath> copyMap) throws IOException, InterruptedException {
+		for (Entry<FilePath, FilePath> entry : copyMap.entrySet()) {
+			entry.getKey().copyToWithPermission(entry.getValue());
+		}
 	}
 	
 	private GitRepositoryUtil() {}
-	
-	private static final class RemoteFileCallable implements FileCallable<Void> {
-
-		private static final long serialVersionUID = 1L;
-		private final Map<FilePath, FilePath> pathMap;
-		
-		public RemoteFileCallable(Map<FilePath, FilePath> pathMap) {
-			this.pathMap = pathMap;
-		}
-
-		@Override
-		public Void invoke(File f, VirtualChannel channel) throws IOException, InterruptedException {
-			
-			for (Entry<FilePath, FilePath> entry : pathMap.entrySet()) {
-	    		entry.getKey().copyToWithPermission(entry.getValue());
-	    	}
-			
-			return null;
-		}
-		
-		@Override
-		public void checkRoles(RoleChecker checker) throws SecurityException { /* Do not need */ }
-		
-	}
 }

@@ -1,4 +1,4 @@
-package com.codescroll.plugins.controllertester.model;
+package com.codescroll.plugins.controllertester.command;
 
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;

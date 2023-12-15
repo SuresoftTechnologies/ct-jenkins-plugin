@@ -3,23 +3,21 @@ package com.codescroll.plugins.controllertester.model;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
-import com.codescroll.plugins.controllertester.CTProject;
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 
 import hudson.FilePath;
-import hudson.util.ArgumentListBuilder;
 
-public class TeamProject extends CTProject {
+class TeamProject extends CTProject {
 	private String address;
 	private String port;
 	private boolean rtvTest;
 	
 	public TeamProject(FilePath workspace, String projectName, String address, String port, boolean rtvTest) {
-		this.workspace = workspace;
-		this.projectName = projectName;
+		super(workspace, projectName);
 		this.address = address;
 		this.port = port;
 		this.rtvTest = rtvTest;
@@ -27,30 +25,7 @@ public class TeamProject extends CTProject {
 	
 	@Override
 	public Command getImportProjectCommand() {
-		return new Command() {
-			@Override
-			public String getErrorMessage() {
-				return "Failed to import team project";
-			}
-			
-			@Override
-			public ArgumentListBuilder getCommand() {
-				ArgumentListBuilder cmd = getCommandBuilder(workspace);
-				cmd.add(Const.CMD_IMPORT_TEAM_PROJECT);
-				cmd.add(Const.CMD_O);
-				
-				String optionParam = String.join(Const.BLANK, 
-						Const.CMD_PROJECT_NAME, wrapSingleQuote(projectName), 
-						Const.CMD_ADDRESS, wrapSingleQuote(address), 
-						Const.CMD_PORT, wrapSingleQuote(port),
-						Const.CMD_TEST_ENV_KIND, rtvTest ? wrapSingleQuote(Const.TEST_ENV_KIND_RTV_OR_TARGET) : wrapSingleQuote(Const.TEST_ENV_KIND_HOST),
-						Const.CMD_RUN_WITH_COMMIT);
-				
-				cmd.addQuoted(optionParam);
-				
-				return cmd;
-			}
-		};
+		return getCommandHandler().getImportTeamProjectCommand(address, port, rtvTest);
 	}
 	
 	@Override
@@ -60,7 +35,14 @@ public class TeamProject extends CTProject {
 		try {
 			return importedSourcePath.listDirectories()
 					.stream()
-					.flatMap(d -> { return PathFinder.findSourceFilesIn(d).stream(); })
+					.flatMap(d -> {
+						try {
+							return PathFinder.findSourceFilesIn(d).stream();
+						} catch (IOException e) {
+							e.printStackTrace();
+							return Stream.empty();
+						}
+					})
 					.toList();
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();

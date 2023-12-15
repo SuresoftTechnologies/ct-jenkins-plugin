@@ -19,8 +19,6 @@ public class GeneralProjectTest {
 	@Rule
 	public JenkinsRule jenkins = new JenkinsRule();
 	
-	private static final String OPTION_PROJECT_PATH = "\\ct\\temp\\project";
-	
 	/**<한글>
 	 * getImportProjectCommand() 에서 일반 프로젝트 가져오기 커맨드를 적절하게 생성해주는지 확인하는 테스트
 	 * import에 필요한 옵션 토큰들, 적절한 공백, 적절한 quotation mark 개수를 체크
@@ -36,14 +34,10 @@ public class GeneralProjectTest {
 		// 젠킨스 프로젝트 및 워크스페이스 생성
 		FreeStyleProject project = TestUtils.createProject(jenkins);
 		FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
-		
-		// project 이름 파싱을 위해 워크스페이스 내부에 ctmacro.json 복사 
-		FilePath tempProjectPath = new FilePath(workspace, OPTION_PROJECT_PATH);
-		tempProjectPath.copyFrom(GeneralProjectTest.class.getResourceAsStream(String.join(Const.EMPTY, Const.SEPARATOR, Const.CTMACRO_JSON)));
-		FilePath tempPath = workspace.child(Const.TEMP);
+		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, tempPath.getRemote());
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand().toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// 옵션 토큰, 공백, 따옴표 체크
@@ -70,14 +64,10 @@ public class GeneralProjectTest {
 		// 젠킨스 프로젝트 및 워크스페이스 생성
 		FreeStyleProject project = TestUtils.createProject(jenkins);
 		FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
-		
-		// project 이름 파싱을 위해 워크스페이스 내부에 ctmacro.json 복사 
-		FilePath tempProjectPath = new FilePath(workspace, OPTION_PROJECT_PATH);
-		tempProjectPath.copyFrom(GeneralProjectTest.class.getResourceAsStream(String.join(Const.EMPTY, Const.SEPARATOR, Const.CTMACRO_JSON)));
-		FilePath tempPath = workspace.child(Const.TEMP);
+		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, tempPath.getRemote());
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand().toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// 옵션 토큰, 공백, 따옴표 체크

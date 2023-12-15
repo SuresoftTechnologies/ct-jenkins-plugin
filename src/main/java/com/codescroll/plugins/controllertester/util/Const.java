@@ -6,10 +6,12 @@ public class Const {
 	public static final String EMPTY = "";
 	public static final String BLANK = " ";
 	public static final String COMMA = ",";
+	public static final String COMMA_SPACE = ", ";
 	public static final String SINGLE_QUOTE = "\'";
 	public static final String DOUBLE_QUOTE = "\"";
 	public static final String SEPARATOR = "/";
 	public static final String REV_SEPARATOR = "\\";
+	public static final String RECONFIG_DELIMETER = " → ";
 
 	// language
 	public static final String USER_LANGUAGE = "user.language";
@@ -36,7 +38,6 @@ public class Const {
 	
 	public static final String CTWORKSPACE = "workspace";
 	public static final String TEMP = "temp";
-	public static final String PROJECT = "project";
 	
 	public static final String CTMACRO_JSON = "ctmacro.json";
 	
@@ -98,23 +99,9 @@ public class Const {
 	public static final String RUN_TEST = "$RUN_TEST";
 	
 	// Json Key
-	public static final String RESULT_JSON_PATH = "self-healing/result.json";
+	public static final String SELF_HEALING_RESULT_JSON = "self-healing/self-healing_result.json";
+	public static final String TEST_RESULT_JSON = "self-healing/test_result.json";
 	public static final String KEY_SELF_HEALING_TRIAL_LIST = "selfHealingTrialList";
-	public static final String KEY_TEST_RESULT = "testResult";
-	public static final String KEY_INTEGRATION = "Integration";
-	public static final String KEY_UNIT = "Unit";
-	public static final String KEY_LOWER_SUCCESS = "success";
-	public static final String KEY_UPPER_SUCCESS = "SUCCESS";
-	public static final String KEY_NOT_EXECUTED = "NOT_EXECUTED";
-	public static final String KEY_ERROR = "ERROR";
-	public static final String KEY_FAILURE = "FAILURE";
-	public static final String KEY_RESOURCEMAP = "resourceMap";
-	public static final String KEY_OLD_FUNCTION_NAME = "oldFunctionName";
-	public static final String KEY_NEW_FUNCTION_NAME = "newFunctionName";
-	public static final String KEY_FUNCTION = "FUNCTION";
-	public static final String KEY_CLASS = "CLASS";
-	public static final String KEY_OLD_CLASS_NAME = "oldClassName";
-	public static final String KEY_NEW_CLASS_NAME = "newClassName";
-	
+		
 	private Const() {}
 }

@@ -1,4 +1,4 @@
-package com.codescroll.plugins.controllertester.model;
+package com.codescroll.plugins.controllertester.command;
 
 import java.util.List;
 import java.util.stream.Collectors;
