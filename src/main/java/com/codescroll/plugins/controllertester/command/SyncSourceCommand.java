@@ -1,7 +1,9 @@
 package com.codescroll.plugins.controllertester.command;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
@@ -10,6 +12,9 @@ import hudson.FilePath;
 import hudson.util.ArgumentListBuilder;
 
 class SyncSourceCommand implements Command {
+	private static final String ADD_FILE = "added-files.txt";
+	private static final String DELETE_FILE = "deleted-files.txt";
+	
 	private FilePath workspace;
 	private String projectName;
 	private List<String> addedFiles;
@@ -30,23 +35,24 @@ class SyncSourceCommand implements Command {
 		cmd.add(Const.CMD_SYNC_SOURCE);
 		cmd.add(Const.CMD_O);
 		
-		String addedFileString = addedFiles.stream().collect(Collectors.joining(Const.COMMA));
-		String deletedFileString = deletedFiles.stream().collect(Collectors.joining(Const.COMMA));
-		
 		String optionParam;
 		
 		if (addedFiles.isEmpty()) {
+			String deleteFile = createFile(DELETE_FILE, deletedFiles);
 			optionParam = String.join(Const.BLANK, 
-					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deletedFileString));
+					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deleteFile));
 		}
 		else if (deletedFiles.isEmpty()) {
+			String addFile = createFile(ADD_FILE, addedFiles);
 			optionParam = String.join(Const.BLANK, 
-					Const.CMD_ADD_SOURCE, wrapSingleQuote(addedFileString));
+					Const.CMD_ADD_SOURCE, wrapSingleQuote(addFile));
 		}
 		else {
+			String addFile = createFile(ADD_FILE, addedFiles);
+			String deleteFile = createFile(DELETE_FILE, deletedFiles);
 			optionParam = String.join(Const.BLANK, 
-					Const.CMD_ADD_SOURCE, wrapSingleQuote(addedFileString), 
-					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deletedFileString));
+					Const.CMD_ADD_SOURCE, wrapSingleQuote(addFile), 
+					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deleteFile));
 		}
 		
 		cmd.addQuoted(optionParam);
@@ -57,5 +63,23 @@ class SyncSourceCommand implements Command {
 	@Override
 	public String getErrorMessage() {
 		return "Failed to synchronize source files";
+	}
+	
+	private String createFile(String fileName, List<String> files) {
+		FilePath filePath = new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.TEMP, fileName));
+		
+		try (OutputStream os = filePath.write()) {
+			for (String file : files) {
+				os.write(file.getBytes(StandardCharsets.UTF_8));
+				os.write('\n'); //$NON-NLS-1$
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+			Thread.currentThread().interrupt();
+		}
+		
+		return filePath.getRemote();
 	}
 }
