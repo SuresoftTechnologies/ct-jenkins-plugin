@@ -77,7 +77,7 @@ final public class Coverage implements Serializable {
         // b) covered and missing are zero because there is no code to cover in this class, e.g. interfaces
 
         // we use b) here for now, see JENKINS-56123 for more discussion on this
-        return denominator <= 0 ? 100 : 100 * (numerator / denominator);
+        return denominator <= 0 ? 0 : 100 * (numerator / denominator);
     }
 
     public CoverageElement.Type getType() {

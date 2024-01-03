@@ -38,6 +38,7 @@ import hudson.model.AbstractProject;
 import hudson.model.FreeStyleProject;
 import hudson.model.Item;
 import hudson.model.Queue;
+import hudson.model.Result;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.model.queue.Tasks;
@@ -228,6 +229,11 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
+		
+		FilePath jenkinsResultPath = new FilePath(workspace, TESTRESULT_PATTERN);
+		if (!jenkinsResultPath.exists()) {
+			run.setResult(Result.FAILURE);
+		}
 	}
 
 	private boolean isGeneralProject(String projectOption) {
