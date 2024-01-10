@@ -5,17 +5,17 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toMap;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.jenkinsci.plugins.gitclient.Git;
 import org.jenkinsci.plugins.gitclient.GitClient;
-import org.jenkinsci.remoting.RoleChecker;
 
 import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
@@ -25,11 +25,9 @@ import com.codescroll.plugins.controllertester.model.GitInfo;
 import hudson.AbortException;
 import hudson.EnvVars;
 import hudson.FilePath;
-import hudson.FilePath.FileCallable;
 import hudson.model.Result;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import hudson.remoting.VirtualChannel;
 
 public class GitRepositoryUtil {
 	
@@ -41,32 +39,32 @@ public class GitRepositoryUtil {
 	public static void cloneSources(GitInfo gitInfo, FilePath tempSourcesPath,  Run<?, ?> run, EnvVars env, TaskListener listener) throws IOException, InterruptedException {
 
 		StandardUsernameCredentials credential = CredentialsProvider.findCredentialById(
-				gitInfo.credentialsId(),
+				gitInfo.getCredentialsId(),
 				StandardUsernameCredentials.class,
 				run,
-				URIRequirementBuilder.fromUri(gitInfo.gitrepo()).build());
+				URIRequirementBuilder.fromUri(gitInfo.getGitrepo()).build());
 
 		if (credential == null || !GitClient.CREDENTIALS_MATCHER.matches(credential)) {
 			run.setResult(Result.FAILURE);
 			throw new AbortException("No Credential Specified");
 		}
 
-		String revName = String.join(Const.SEPARATOR, ORIGIN, gitInfo.branch());
+		String revName = String.join(Const.SEPARATOR, ORIGIN, gitInfo.getBranch());
 
 		Git git = Git.with(listener, env).in(tempSourcesPath).using(GIT_EXE);
 		GitClient client = git.getClient();
-		client.addCredentials(gitInfo.gitrepo(), credential);
+		client.addCredentials(gitInfo.getGitrepo(), credential);
 		
 		// init, fetch, set credentials
 		client.clone_()
-			.url(gitInfo.gitrepo())
+			.url(gitInfo.getGitrepo())
 			.repositoryName(ORIGIN)
 			.timeout(GIT_TIMEOUT)
 			.execute();
 		
 		// actual clone
 		client.checkout()
-			.branch(gitInfo.branch())
+			.branch(gitInfo.getBranch())
 			.ref(revName)
 			.timeout(GIT_TIMEOUT)
 			.execute();
@@ -84,13 +82,13 @@ public class GitRepositoryUtil {
 	        }
 	    }
 
-	    return originalCopy.stream().map(FilePath::getRemote).toList();
+	    return originalCopy.stream().map(FilePath::getRemote).collect(Collectors.toList());
 	}
 	
 	// import 이후에 사용할 소스코드 덮어쓰는 함수
 	public static Map<FilePath, FilePath> getMappingFilePathPairs(List<FilePath> originList, List<FilePath> cloneGitSourceList) {
 		if (cloneGitSourceList.isEmpty()) {
-			return Map.of();
+			return new HashMap<>();
 		}
 
 		Map<String, FilePath> originSourceMap = originList.stream()

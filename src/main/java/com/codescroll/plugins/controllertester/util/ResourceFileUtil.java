@@ -17,7 +17,30 @@ public class ResourceFileUtil {
 	private static final String INI_RESOURCE_PATH = "/ini/sample_cli.ini";
 	private static final String FLOATING_LICENSE_RESOURCE_PATH = "/lic/csut_lic.properties";
 
-	private record ResourceInfo(String resourcePath, FilePath targetPath, Map<String, String> keyValue) { }
+	private static class ResourceInfo {
+		
+		private String resourcePath;
+		private FilePath targetPath;
+		private Map<String, String> keyValue;
+		
+		public ResourceInfo(String resourcePath, FilePath targetPath, Map<String, String> keyValue) {
+			this.resourcePath = resourcePath;
+			this.targetPath = targetPath;
+			this.keyValue = keyValue;
+		}
+		
+		public String getResourcePath() {
+			return resourcePath;
+		}
+		
+		public FilePath getTargetPath() {
+			return targetPath;
+		}
+		
+		public Map<String, String> getKeyValue() {
+			return keyValue;
+		}
+	}
 	
 	public static void writeIniInfo(FilePath iniTemplateFile, EnvVars env, String projectName, boolean testExecution) {
 		env.put(Const.NAME, projectName);
@@ -59,29 +82,26 @@ public class ResourceFileUtil {
 
 	// 리소스 파일 작성 후 복사
 	private static void writeResource(ResourceInfo resourceInfo) {
-
 		// 리소스 읽어오기
-		String resourcePath = resourceInfo.resourcePath();
+		String resourcePath = resourceInfo.getResourcePath();
 
 		String line = Const.EMPTY;
-		try (InputStream is = ResourceFileUtil.class.getResourceAsStream(resourcePath)) {
-			
-			line = new Scanner(is, StandardCharsets.UTF_8).useDelimiter("\\A").next();
-			
+		try (InputStream is = ResourceFileUtil.class.getResourceAsStream(resourcePath);
+				Scanner scanner = new Scanner(is).useDelimiter("\\A")) {
+			line = scanner.next();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 
 		// replace 해서 저장
-		Map<String, String> resourceInfoMap = resourceInfo.keyValue();
-		try (OutputStream os = resourceInfo.targetPath().write()) {
+		Map<String, String> resourceInfoMap = resourceInfo.getKeyValue();
+		try (OutputStream os = resourceInfo.getTargetPath().write()) {
 
-			String replacedLine = line;
 			for (Map.Entry<String, String> arg : resourceInfoMap.entrySet()) {
-				replacedLine = replacedLine.replace(arg.getKey(), arg.getValue());
+				line = line.replace(arg.getKey(), arg.getValue());
 			}
 
-			os.write(replacedLine.getBytes(StandardCharsets.UTF_8));
+			os.write(line.getBytes(StandardCharsets.UTF_8));
 
 		} catch (IOException e) {
 			e.printStackTrace();

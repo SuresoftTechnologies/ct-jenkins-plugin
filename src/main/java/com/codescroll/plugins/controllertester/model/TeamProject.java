@@ -3,6 +3,7 @@ package com.codescroll.plugins.controllertester.model;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.codescroll.plugins.controllertester.Command;
@@ -43,7 +44,7 @@ class TeamProject extends CTProject {
 							return Stream.empty();
 						}
 					})
-					.toList();
+					.collect(Collectors.toList());
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();
 			Thread.currentThread().interrupt();

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.commons.compress.utils.Sets;
 import org.apache.commons.text.similarity.LevenshteinDistance;
@@ -61,7 +62,7 @@ public class PathFinder {
 					return SOURCE_FILE_EXTENSIONS.contains(extension);
 				})
 				.map(path -> new FilePath(path.toFile()))
-				.toList();
+				.collect(Collectors.toList());
 	}
 	
 	public static String cutNPartsFromEnd(String path, int n) {

@@ -11,6 +11,7 @@ import org.junit.Test;
 
 import com.codescroll.plugins.util.TestTarget;
 import com.codescroll.plugins.util.TestUtils;
+import com.google.common.collect.Lists;
 
 import hudson.FilePath;
 
@@ -27,7 +28,7 @@ public class GitRepositoryUtilTest {
 	public void check_only_in_original_if_files_are_not_changed() throws IOException {
 		List<FilePath> originalFiles = TestTarget.getOriginFilesThatDoNotHaveSameFileName();
 		List<FilePath> newFiles = TestTarget.getNewFilesThatDoNotHaveSameFileNameAndFilesAreNotChanged();
-		List<FilePath> oracleFiles = List.of();
+		List<FilePath> oracleFiles = Lists.newArrayList();
 		
 		// [테스트 대상] getFilesOnlyInOriginals
 		List<FilePath> resultFiles = TestUtils.stringsToFilePaths(GitRepositoryUtil.getFilesOnlyInOriginals(originalFiles, newFiles));
@@ -45,7 +46,7 @@ public class GitRepositoryUtilTest {
 	public void check_only_in_original_if_a_file_is_added_to_project() throws IOException {
 		List<FilePath> originalFiles = TestTarget.getOriginFilesThatSomeFileNamesAreSame();
 		List<FilePath> newFiles = TestTarget.getNewFilesThatSomeFileNamesAreSameAndFilesAreAdded();
-		List<FilePath> oracleFiles = List.of(new FilePath(new File(FILE_ADDED_ORACLE)));
+		List<FilePath> oracleFiles = Lists.newArrayList(new FilePath(new File(FILE_ADDED_ORACLE)));
 		
 		// [테스트 대상] getFilesOnlyInOriginals
 		List<FilePath> resultFiles = TestUtils.stringsToFilePaths(GitRepositoryUtil.getFilesOnlyInOriginals(newFiles, originalFiles));

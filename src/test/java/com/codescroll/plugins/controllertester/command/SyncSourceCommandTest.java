@@ -11,13 +11,14 @@ import org.junit.Test;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.util.TestConst;
 import com.codescroll.plugins.util.TestUtils;
+import com.google.common.collect.Lists;
 
 import hudson.FilePath;
 
 public class SyncSourceCommandTest {
 	
-	public static final List<String> DELETED_FILES = List.of("D:\\file1.c", "D:\\file2.c");
-	public static final List<String> ADDED_FILES = List.of("D:\\file3.c", "D:\\file4.c");
+	public static final List<String> DELETED_FILES = Lists.newArrayList("D:\\file1.c", "D:\\file2.c");
+	public static final List<String> ADDED_FILES = Lists.newArrayList("D:\\file3.c", "D:\\file4.c");
 	
 	/**<한글>
 	 * getCommand() 에서 syncsource 커맨드를 적절하게 생성해주는지 확인하는 테스트
