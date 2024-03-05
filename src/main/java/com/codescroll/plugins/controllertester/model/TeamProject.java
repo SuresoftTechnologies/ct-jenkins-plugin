@@ -39,7 +39,7 @@ class TeamProject extends CTProject {
 					.flatMap(d -> {
 						try {
 							return PathFinder.findSourceFilesIn(d).stream();
-						} catch (IOException e) {
+						} catch (IOException | InterruptedException e) {
 							e.printStackTrace();
 							return Stream.empty();
 						}

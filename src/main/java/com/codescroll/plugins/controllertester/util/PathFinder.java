@@ -5,17 +5,14 @@ import static java.util.stream.Collectors.groupingBy;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-import java.util.stream.Collectors;
 
+import org.apache.commons.compress.utils.Lists;
 import org.apache.commons.compress.utils.Sets;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 
@@ -48,21 +45,23 @@ public class PathFinder {
 				.orElseThrow(IllegalArgumentException::new);
 	}
 	
-	public static List<FilePath> findSourceFilesIn(FilePath topDir) throws IOException {
-		Path topDirPath = Paths.get(topDir.getRemote());
-		
-		if (!Files.isDirectory(topDirPath)) {
+	public static List<FilePath> findSourceFilesIn(FilePath topDir) throws IOException, InterruptedException {
+		if (!topDir.isDirectory()) {
 			throw new IOException("Git Source path is incorrect.");
 		}
+
+		List<FilePath> result = Lists.newArrayList();
 		
-		return Files.walk(topDirPath)
-				.filter(Files::isRegularFile)
-				.filter(filePath -> {
-					String extension = FilenameUtils.getExtension(filePath.toString());
-					return SOURCE_FILE_EXTENSIONS.contains(extension);
-				})
-				.map(path -> new FilePath(path.toFile()))
-				.collect(Collectors.toList());
+		for (FilePath filePath : topDir.list("**/*")) {
+			if (!filePath.isDirectory()) {
+				String extension = FilenameUtils.getExtension(filePath.getName());
+				if (SOURCE_FILE_EXTENSIONS.contains(extension)) {
+					result.add(filePath);
+				}
+			}
+		}
+		
+		return result;
 	}
 	
 	public static String cutNPartsFromEnd(String path, int n) {
