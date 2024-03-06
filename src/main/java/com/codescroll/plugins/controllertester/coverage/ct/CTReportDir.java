@@ -62,18 +62,17 @@ public class CTReportDir {
         return dir.copyRecursiveTo(inclusionMask, exclusionMask, d);
     }
 
-	public void saveSources(List<String> sources) throws IOException, InterruptedException {
+	public void saveSources(List<FilePath> sources) throws IOException, InterruptedException {
 		if ( !getSourcesDir().exists() ) {
 			FilePath d = new FilePath(getSourcesDir());
 	        d.mkdirs();
 		}
 		
-		String sourceDirPath = getSourcesDir().getAbsolutePath();
-		for ( String sourcePath : sources) {
-			String fileName = getHash(sourcePath);
-			if ( !fileName.isEmpty()) {
-				Path destination = Paths.get(sourceDirPath).resolve(fileName);
-				Files.copy(Paths.get(sourcePath), destination, StandardCopyOption.REPLACE_EXISTING);
+		FilePath sourceDirPath = new FilePath(getSourcesDir());
+		for (FilePath sourcePath : sources) {
+			String fileName = getHash(sourcePath.getRemote());
+			if (!fileName.isEmpty()) {
+				sourcePath.copyToWithPermission(new FilePath(sourceDirPath, fileName));
 			}
 		}
 	}

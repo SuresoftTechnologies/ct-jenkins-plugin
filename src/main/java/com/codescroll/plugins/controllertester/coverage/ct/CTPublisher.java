@@ -599,7 +599,7 @@ public class CTPublisher extends Recorder implements SimpleBuildStep {
         String[] includes = {};
         String[] excludes = {};
         
-        final CTBuildAction action = CTBuildAction.load(healthReports, taskListener, reportDir, includes, excludes);
+        final CTBuildAction action = CTBuildAction.load(healthReports, taskListener, reportDir, filePath, includes, excludes);
         action.getThresholds().ensureValid();
         logger.println("[CT plugin] Thresholds: " + action.getThresholds());
         run.addAction(action);

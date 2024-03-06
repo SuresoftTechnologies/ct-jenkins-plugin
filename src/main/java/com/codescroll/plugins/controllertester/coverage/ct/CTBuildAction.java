@@ -31,6 +31,7 @@ import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageElement
 import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageElement.Type;
 import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageObject;
 import com.codescroll.plugins.controllertester.coverage.ct.report.CoverageReport;
+import com.codescroll.plugins.controllertester.util.Const;
 
 import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.FilePath;
@@ -329,12 +330,20 @@ public final class CTBuildAction extends CoverageObject<CTBuildAction> implement
 	 *      if failed to parse the file.
 	 * @throws InterruptedException 
 	 */
-	public static CTBuildAction load(CTHealthReportThresholds thresholds, TaskListener listener, CTReportDir layout, String[] includes, String[] excludes) throws IOException, InterruptedException {
+	public static CTBuildAction load(CTHealthReportThresholds thresholds, TaskListener listener, CTReportDir layout,
+			FilePath workspace, String[] includes, String[] excludes) throws IOException, InterruptedException {
 		Map<CoverageElement.Type,Coverage> ratios = loadRatios(layout, includes, excludes);
 		
 		CTBuildAction buildAction = new CTBuildAction(ratios, layout, thresholds, listener, includes, excludes);
 		CoverageReport result = buildAction.getResult();
-		var sources = result.getChildren().values().stream().map(m -> m.getSource()).collect(Collectors.toList());
+		String workPath = workspace.getRemote();
+		
+		var sources = result.getChildren().values().stream().map(m -> {
+				String pathToken = m.getSource().replace(workPath, Const.EMPTY);
+				return new FilePath(workspace, pathToken);
+			}
+		).collect(Collectors.toList());
+		
 		layout.saveSources(sources);
 		
 		return buildAction;
