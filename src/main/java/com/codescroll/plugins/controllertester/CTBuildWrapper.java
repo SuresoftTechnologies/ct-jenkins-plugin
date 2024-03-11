@@ -123,11 +123,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		@Override
 		public boolean configure(StaplerRequest req, JSONObject json) throws FormException {
 			globalCtPath = json.getString("globalCtPath");
-			globalTeamAddress = json.getString("globalTeamAddress");
-			globalTeamPort = json.getString("globalTeamPort");
-			globalServerIp = json.getString("globalServerIp");
-			globalServerOs = json.getString("globalServerOs");
-			globalPort = json.getString("globalPort");
+			globalTeamAddress = json.has("globalTeamAddress") ? json.getString("globalTeamAddress") : null;
+			globalTeamPort = json.has("globalTeamPort") ? json.getString("globalTeamPort") : null;
+			globalServerIp = json.has("globalServerIp") ? json.getString("globalServerIp") : null;
+			globalServerOs = json.has("globalServerOs") ? json.getString("globalServerOs") : null;
+			globalPort = json.has("globalPort") ? json.getString("globalPort") : null;
 			globalLicenseOption= json.getString("globalLicenseOption");
 			save();
 			return super.configure(req, json);

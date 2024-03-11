@@ -10,6 +10,7 @@ import java.util.Scanner;
 
 import hudson.EnvVars;
 import hudson.FilePath;
+import hudson.Util;
 
 public class ResourceFileUtil {
 	
@@ -98,7 +99,7 @@ public class ResourceFileUtil {
 		try (OutputStream os = resourceInfo.getTargetPath().write()) {
 
 			for (Map.Entry<String, String> arg : resourceInfoMap.entrySet()) {
-				line = line.replace(arg.getKey(), arg.getValue());
+				line = line.replace(arg.getKey(), Util.fixNull(arg.getValue()));
 			}
 
 			os.write(line.getBytes(StandardCharsets.UTF_8));
