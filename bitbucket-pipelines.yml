@@ -9,12 +9,18 @@ image: maven:3.9.4
 
 pipelines:
   default:
-    - parallel:
+    - step:
+        name: Build and Test
+        caches:
+          - maven
+        script:
+          - mvn -T 1C clean package
+        artifacts:
+        - target/*.hpi
+  custom:
+    measure-loc:
       - step:
-          name: Build and Test
-          caches:
-            - maven
+          name: 'Measure Lines of Code'
           script:
-            - mvn clean package
-          artifacts:
-          - target/*.hpi
+            - apt-get update && apt-get install -y cloc
+            - cloc . --exclude-dir=resources,webapp,test
