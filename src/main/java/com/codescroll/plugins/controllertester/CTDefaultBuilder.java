@@ -23,6 +23,7 @@ import com.codescroll.plugins.controllertester.command.CommandHandler;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
 import com.codescroll.plugins.controllertester.model.CTProject;
 import com.codescroll.plugins.controllertester.model.GitInfo;
+import com.codescroll.plugins.controllertester.testresult.CTTestResultArchiver;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
@@ -269,11 +270,10 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			project.getPublishersList().add(ctPublisher);
 		}
 		
-		// Xunit Result
-		if (project.getPublishersList().get(XUnitPublisher.class) == null) {
-			TestType[] testType = { new XUnitDotNetTestType(TESTRESULT_PATTERN) };
-			XUnitPublisher xunitPublisher = new XUnitPublisher(testType, /* thresholds */null, THRESHOLD_MODE, TEST_TIME_MARGIN);
-			project.getPublishersList().add(xunitPublisher);
+		// TestResult
+		if (project.getPublishersList().get(CTTestResultArchiver.class) == null) {
+			CTTestResultArchiver cTTestResultArchiver = new CTTestResultArchiver(TESTRESULT_PATTERN);
+			project.getPublishersList().add(cTTestResultArchiver);
 		}
 	}
 	

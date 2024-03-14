@@ -1,0 +1,77 @@
+<!--
+The MIT License
+
+Copyright (c) 2004-2010, Sun Microsystems, Inc., Kohsuke Kawaguchi, Tom Huybrechts, Yahoo!, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:test="/lib/test">
+  <l:layout title="${it.run} ${it.displayName}">
+    <st:include page="sidepanel.jelly" />
+    <l:main-panel>
+      <h1><st:out value="${it.title}" /></h1>
+
+      <j:set var="prev" value="${it.previousResult}" />
+
+      <div>
+	    <j:choose>
+	      <j:when test="${it.totalCount==0}">
+	        ${%noTests}
+	      </j:when>
+	      <j:otherwise>
+	        <div>
+	          <j:if test="${it.failCount > 0}">
+	            ${%failures(it.failCount)}
+	          </j:if>
+	          <j:if test="${it.errorCount > 0}">
+	            , ${%errors(it.errorCount)}
+	          </j:if>
+	          <j:if test="${it.skipCount > 0}">
+	            , ${%skipped(it.skipCount)}
+	          </j:if>
+	        </div>
+	        <div style="width:100%; height:1em; background-color: #1FA641; border-radius: 6px; overflow: hidden;">
+	          <!-- Failed tests part of the bar. -->
+	          <div style="width:${it.failCount*100/it.totalCount}%; height: 1em; background-color: #0583F2; float: left; border-top-left-radius: 6px; border-bottom-left-radius: 6px;"></div>
+	          <!-- error tests part of the bar. -->
+	          <div style="width:${it.errorCount*100/it.totalCount}%; height: 1em; background-color: #E70F2C; float: left;"></div>
+	          <!-- Skipped tests part of the bar. -->
+	          <div style="width:${it.skipCount*100/it.totalCount}%; height: 1em; background-color: #FE820A; float: left;"></div>
+	        </div>
+	        <div align="right">
+	          ${%tests(it.totalCount)}
+	        </div>
+	      </j:otherwise>
+	    </j:choose>
+	  </div>
+
+      <t:editableDescription permission="${it.run.UPDATE}"/>
+
+      <table style="margin-top: 1em; margin-left:0em;">
+	  <j:forEach var="action" items="${it.testActions}">
+          <st:include page="summary.jelly" from="${action}" optional="true" it="${action}" />
+	  </j:forEach>
+      </table>
+
+      <st:include page="body.jelly" />
+    </l:main-panel>
+  </l:layout>
+</j:jelly>
