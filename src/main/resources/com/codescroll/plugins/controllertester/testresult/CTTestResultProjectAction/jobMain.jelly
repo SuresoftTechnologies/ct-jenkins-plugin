@@ -29,7 +29,7 @@ THE SOFTWARE.
         <j:set var="tr" value="${it.job.lastCompletedBuild.getAction(it.class.classLoader.loadClass('com.codescroll.plugins.controllertester.testresult.AbstractTestResultAction'))}"/>
         <j:if test="${tr != null}">
             <t:summary icon="clipboard.png">
-                <a href="lastCompletedBuild/${tr.urlName}/">${%Latest Test Result}</a>
+                <a href="lastCompletedBuild/${tr.urlName}/">${%Latest CT Test Result}</a>
                 <st:nbsp/>
                 <test:test-result it="${tr}"/>
             </t:summary>

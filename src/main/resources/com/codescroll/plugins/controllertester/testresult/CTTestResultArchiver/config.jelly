@@ -26,8 +26,7 @@ THE SOFTWARE.
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define"
     xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form">
-    <f:entry field="testResults"
-        description="Path to ct test result xml files (The default value is needed when you use CT Test Execution BuildStep)">
-        <f:textbox />
+    <f:entry field="testResults" description="${%description}">
+        <f:textbox default="ct/report/Jenkins/TestResult.xml"/>
     </f:entry>
 </j:jelly>

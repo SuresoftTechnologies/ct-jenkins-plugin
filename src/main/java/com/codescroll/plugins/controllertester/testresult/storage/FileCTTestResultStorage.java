@@ -1,12 +1,13 @@
 package com.codescroll.plugins.controllertester.testresult.storage;
 
-import hudson.Extension;
-import hudson.model.Run;
 import java.io.IOException;
-import org.jenkinsci.Symbol;
+
 import org.kohsuke.accmod.Restricted;
 import org.kohsuke.accmod.restrictions.Beta;
 import org.kohsuke.stapler.DataBoundConstructor;
+
+import hudson.Extension;
+import hudson.model.Run;
 
 @Extension
 @Restricted(Beta.class)
@@ -26,14 +27,4 @@ public class FileCTTestResultStorage extends CTTestResultStorage {
         return null;
     }
 
-    @Extension
-    @Symbol("file")
-    public static class DescriptorImpl extends CTTestResultStorageDescriptor {
-
-        @Override
-        public String getDisplayName() {
-            return Messages.FileJunitTestResultStorage_displayName();
-        }
-
-    }
 }

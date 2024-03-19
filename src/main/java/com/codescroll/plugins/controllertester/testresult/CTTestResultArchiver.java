@@ -35,7 +35,6 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 
 import com.codescroll.plugins.controllertester.testresult.CTTestResultAction.Data;
-import com.codescroll.plugins.controllertester.testresult.model.CTTestResult;
 import com.codescroll.plugins.controllertester.testresult.model.CTTask;
 import com.codescroll.plugins.controllertester.testresult.model.PipelineTestDetails;
 import com.codescroll.plugins.controllertester.testresult.model.TestResult;
@@ -59,8 +58,6 @@ import hudson.tasks.BuildStepMonitor;
 import hudson.tasks.Publisher;
 import hudson.tasks.Recorder;
 import hudson.util.DescribableList;
-import io.jenkins.plugins.junit.storage.FileJunitTestResultStorage;
-import io.jenkins.plugins.junit.storage.JunitTestResultStorage;
 import jenkins.tasks.SimpleBuildStep;
 
 /**

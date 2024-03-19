@@ -6,11 +6,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import org.jenkinsci.Symbol;
-import org.jenkinsci.lib.dtkit.type.TestType;
 import org.jenkinsci.plugins.gitclient.GitClient;
 import org.jenkinsci.plugins.gitclient.GitURIRequirementsBuilder;
-import org.jenkinsci.plugins.xunit.XUnitPublisher;
-import org.jenkinsci.plugins.xunit.types.XUnitDotNetTestType;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;

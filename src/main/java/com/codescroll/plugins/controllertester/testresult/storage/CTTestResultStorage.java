@@ -36,7 +36,6 @@ import hudson.ExtensionPoint;
 import hudson.model.AbstractDescribableImpl;
 import hudson.model.Run;
 import hudson.model.TaskListener;
-import hudson.tasks.junit.JUnitParser;
 
 /**
  * Allows test results to be saved and loaded from an external storage service.

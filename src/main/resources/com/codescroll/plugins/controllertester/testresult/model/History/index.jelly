@@ -71,8 +71,8 @@ THE SOFTWARE.
             <j:if test="${historySummary.descriptionAvailable}">
               <th class="pane-header">${%Description}</th>
             </j:if>
-            <th class="pane-header" style="width:11em; text-align:center">${%Pass}</th>
-            <th class="pane-header" style="width:11em; text-align:center">${%Fail}</th>
+            <th class="pane-header" style="width:11em; text-align:center">${%Success}</th>
+            <th class="pane-header" style="width:11em; text-align:center">${%Failure}</th>
             <th class="pane-header" style="width:11em; text-align:center">${%Error}</th>
             <th class="pane-header" style="width:11em; text-align:center">${%Not Executed}</th>
             <th class="pane-header" style="width:11em; text-align:center">${%Total}</th>

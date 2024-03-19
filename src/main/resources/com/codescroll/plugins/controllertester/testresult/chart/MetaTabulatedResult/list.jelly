@@ -29,7 +29,7 @@ THE SOFTWARE.
           <tr>
             <th class="pane-header">${%Build}</th>
             <th class="pane-header">${%Description}</th>
-            <th class="pane-header" style="width:5em; text-align:right">${%Fail}</th>
+            <th class="pane-header" style="width:5em; text-align:right">${%Failure}</th>
             <th class="pane-header" style="width:5em; text-align:right">${%Error}</th>
             <th class="pane-header" style="width:5em; text-align:right">${%Not Executed}</th>
             <th class="pane-header" style="width:5em; text-align:right">${%Total}</th>
