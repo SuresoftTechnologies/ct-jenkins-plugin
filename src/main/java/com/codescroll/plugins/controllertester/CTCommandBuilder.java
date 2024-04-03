@@ -4,6 +4,8 @@ import java.io.IOException;
 
 import org.kohsuke.stapler.DataBoundConstructor;
 
+import com.codescroll.plugins.controllertester.util.Const;
+
 import hudson.EnvVars;
 import hudson.Extension;
 import hudson.FilePath;
@@ -16,6 +18,8 @@ import hudson.model.TaskListener;
 import hudson.tasks.BatchFile;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
+import hudson.tasks.CommandInterpreter;
+import hudson.tasks.Shell;
 import jenkins.tasks.SimpleBuildStep;
 
 public class CTCommandBuilder extends Builder implements SimpleBuildStep {
@@ -34,8 +38,20 @@ public class CTCommandBuilder extends Builder implements SimpleBuildStep {
 	@Override
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
-		BatchFile batchFile = new BatchFile(command);
-		if (launcher.isUnix() || !batchFile.perform((AbstractBuild<?, ?>)run, launcher, listener)) {
+		
+		CommandInterpreter commandInterpreter;
+		if (launcher.isUnix()) {
+			String binShCommand = String.join(Const.EMPTY, Const.SHELL_PREFIX, Const.CMD_BIN_SH);
+			String cdCtPathCommand = String.join(Const.BLANK, Const.CMD_CD, env.get(Const.CTPATH));
+			String finalCommand = String.join(Const.NEXT_LINE, binShCommand, cdCtPathCommand, command);
+			commandInterpreter = new Shell(finalCommand);
+		} else {			
+			String cdCtPathCommand = String.join(Const.BLANK, Const.CMD_CD, Const.CMD_WIN_D, env.get(Const.CTPATH));
+			String finalCommand = String.join(Const.NEXT_LINE, cdCtPathCommand, command);
+			commandInterpreter = new BatchFile(finalCommand);
+		}
+		
+		if (!commandInterpreter.perform((AbstractBuild<?, ?>)run, launcher, listener)) {
 			run.setResult(Result.FAILURE);
 		}
 	}

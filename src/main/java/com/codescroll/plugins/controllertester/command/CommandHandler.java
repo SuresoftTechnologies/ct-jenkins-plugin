@@ -25,8 +25,8 @@ public class CommandHandler {
 		return new ImportGeneralProjectCommand(workspace, projectPath);
 	}
 	
-	public Command getImportTeamProjectCommand(String address, String port, boolean rtvTest) {
-		return new ImportTeamProjectCommand(workspace, projectName, address, port, rtvTest);
+	public Command getImportTeamProjectCommand(String address, String port) {
+		return new ImportTeamProjectCommand(workspace, projectName, address, port);
 	}
 	
 	public Command getSyncSourceCommand(List<String> addedList, List<String> deletedList) {
@@ -38,8 +38,8 @@ public class CommandHandler {
 		return new IniExecutionCommand(workspace, getIniTemplateFile());
 	}
 	
-	public Command getSelfHealingCommand(String retryCount, boolean autoCommit, String testEnvKind) {
-		return new SelfHealingCommand(workspace, projectName, retryCount, autoCommit, testEnvKind);
+	public Command getSelfHealingCommand(String retryCount, boolean autoCommit) {
+		return new SelfHealingCommand(workspace, projectName, retryCount, autoCommit);
 	}
 	
 	public FilePath getSelfHealedProjectPath() {

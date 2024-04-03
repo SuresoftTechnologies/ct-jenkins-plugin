@@ -28,8 +28,8 @@ class SyncSourceCommand implements Command {
 	}
 	
 	@Override
-	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = getCommandBuilder(workspace);
+	public ArgumentListBuilder getCommand(boolean isLinux) {
+		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
 		cmd.add(Const.CMD_PROJECT);
 		cmd.addQuoted(projectName);
 		cmd.add(Const.CMD_SYNC_SOURCE);

@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import org.apache.tools.ant.DirectoryScanner;
 import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
-import org.kohsuke.stapler.DataBoundSetter;
 
 import com.codescroll.plugins.controllertester.coverage.ct.portlet.bean.CTDeltaCoverageResultSummary;
 import com.codescroll.plugins.controllertester.coverage.ct.portlet.utils.Utils;
@@ -110,8 +109,8 @@ public class CTPublisher extends Recorder implements SimpleBuildStep {
     private static final Integer THRESHOLD_DEFAULT = 0;
 
     @DataBoundConstructor
-    public CTPublisher() {
-        this.execPattern = "**/**.xml";
+    public CTPublisher(String execPattern) {
+        this.execPattern = execPattern;
         this.sourcePattern = "**/src/main/java";
         this.sourceInclusionPattern = "**/*.java,**/*.groovy,**/*.kt,**/*.kts";
         this.sourceExclusionPattern = "";
@@ -350,137 +349,6 @@ public class CTPublisher extends Recorder implements SimpleBuildStep {
 
     public boolean isBuildOverBuild() {
         return buildOverBuild;
-    }
-
-    @DataBoundSetter
-    public void setExecPattern(String execPattern) {
-        this.execPattern = execPattern;
-    }
-
-    @DataBoundSetter
-    public void setSourcePattern(String sourcePattern) {
-        this.sourcePattern = sourcePattern;
-    }
-
-    @DataBoundSetter
-    public void setSourceInclusionPattern(String sourceInclusionPattern) {
-        this.sourceInclusionPattern = sourceInclusionPattern;
-    }
-
-    @DataBoundSetter
-    public void setSourceExclusionPattern(String sourceExclusionPattern) {
-        this.sourceExclusionPattern = sourceExclusionPattern;
-    }
-
-    @DataBoundSetter
-    public void setSkipCopyOfSrcFiles(boolean skipCopyOfSrcFiles) {
-        this.skipCopyOfSrcFiles = skipCopyOfSrcFiles;
-    }
-
-    @DataBoundSetter
-    public void setMinimumInstructionCoverage(String minimumInstructionCoverage) {
-        this.minimumInstructionCoverage = minimumInstructionCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMinimumBranchCoverage(String minimumBranchCoverage) {
-        this.minimumBranchCoverage = minimumBranchCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMinimumComplexityCoverage(String minimumComplexityCoverage) {
-        this.minimumComplexityCoverage = minimumComplexityCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMinimumLineCoverage(String minimumLineCoverage) {
-        this.minimumLineCoverage = minimumLineCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMinimumMethodCoverage(String minimumMethodCoverage) {
-        this.minimumMethodCoverage = minimumMethodCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMinimumClassCoverage(String minimumClassCoverage) {
-        this.minimumClassCoverage = minimumClassCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMaximumInstructionCoverage(String maximumInstructionCoverage) {
-        this.maximumInstructionCoverage = maximumInstructionCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMaximumBranchCoverage(String maximumBranchCoverage) {
-        this.maximumBranchCoverage = maximumBranchCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMaximumComplexityCoverage(String maximumComplexityCoverage) {
-        this.maximumComplexityCoverage = maximumComplexityCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMaximumLineCoverage(String maximumLineCoverage) {
-        this.maximumLineCoverage = maximumLineCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMaximumMethodCoverage(String maximumMethodCoverage) {
-        this.maximumMethodCoverage = maximumMethodCoverage;
-    }
-
-    @DataBoundSetter
-    public void setMaximumClassCoverage(String maximumClassCoverage) {
-        this.maximumClassCoverage = maximumClassCoverage;
-    }
-
-    @DataBoundSetter
-    public void setChangeBuildStatus(boolean changeBuildStatus) {
-        this.changeBuildStatus = changeBuildStatus;
-    }
-
-    @DataBoundSetter
-    public void setRunAlways(boolean runAlways) {
-        this.runAlways = runAlways;
-    }
-
-    // Setter methods for delta coverage thresholds and build over build flag
-    @DataBoundSetter
-    public void setDeltaInstructionCoverage(String deltaInstructionCoverage) {
-        this.deltaInstructionCoverage = deltaInstructionCoverage;
-    }
-
-    @DataBoundSetter
-    public void setDeltaBranchCoverage(String deltaBranchCoverage) {
-        this.deltaBranchCoverage = deltaBranchCoverage;
-    }
-
-    @DataBoundSetter
-    public void setDeltaComplexityCoverage(String deltaComplexityCoverage) {
-        this.deltaComplexityCoverage = deltaComplexityCoverage;
-    }
-
-    @DataBoundSetter
-    public void setDeltaLineCoverage(String deltaLineCoverage) {
-        this.deltaLineCoverage = deltaLineCoverage;
-    }
-
-    @DataBoundSetter
-    public void setDeltaMethodCoverage(String deltaMethodCoverage) {
-        this.deltaMethodCoverage = deltaMethodCoverage;
-    }
-
-    @DataBoundSetter
-    public void setDeltaClassCoverage(String deltaClassCoverage) {
-        this.deltaClassCoverage = deltaClassCoverage;
-    }
-
-    @DataBoundSetter
-    public void setBuildOverBuild(boolean buildOverBuild) {
-        this.buildOverBuild = buildOverBuild;
     }
 
 	protected static void saveCoverageReports(FilePath destFolder, FilePath sourceFolder) throws IOException, InterruptedException {

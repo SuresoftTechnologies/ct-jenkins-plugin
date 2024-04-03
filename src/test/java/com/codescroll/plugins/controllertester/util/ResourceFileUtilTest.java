@@ -34,9 +34,7 @@ public class ResourceFileUtilTest {
 	 * project name : test
 	 * analysis : true
 	 * execute test : true
-	 * RTV : true
 	 * output dir : 
-	 * test env kind : 2
 	 * html : true
 	 * pdf : true
 	 */
@@ -48,9 +46,7 @@ public class ResourceFileUtilTest {
 		FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
 		// 환경변수 준비
 		EnvVars projectEnv = project.getCharacteristicEnvVars();
-		projectEnv.put(Const.REMOTE_TARGET, String.valueOf(true));
 		projectEnv.put(Const.OUTPUT_DIR, Const.EMPTY);
-		projectEnv.put(Const.TEST_ENV_KIND, Const.TEST_ENV_KIND_RTV_OR_TARGET);
 		projectEnv.put(Const.HTML, String.valueOf(true));
 		projectEnv.put(Const.PDF, String.valueOf(true));
 		

@@ -11,7 +11,6 @@ public class TestConst {
 	public static final String DUMMY_LICENSE_TYPE = "0";
 	public static final String DUMMY_OS_TYPE = "2";
 	public static final String DUMMY_AUTOCOMMIT_COUNT = "1";
-	public static final String DUMMY_TEST_ENV_KIND = "1";
 	public static final String DUMMY_CT_PATH = "D:/CodeScroll";
 	public static final String DUMMY_TEAM_IP = "127.0.0.1";
 	public static final String DUMMY_TEAM_PORT = "8080";

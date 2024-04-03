@@ -15,18 +15,16 @@ import hudson.FilePath;
 class TeamProject extends CTProject {
 	private String address;
 	private String port;
-	private boolean rtvTest;
 	
-	public TeamProject(FilePath workspace, String projectName, String address, String port, boolean rtvTest) {
+	public TeamProject(FilePath workspace, String projectName, String address, String port) {
 		super(workspace, projectName);
 		this.address = address;
 		this.port = port;
-		this.rtvTest = rtvTest;
 	}
 	
 	@Override
 	public Command getImportProjectCommand() {
-		return getCommandHandler().getImportTeamProjectCommand(address, port, rtvTest);
+		return getCommandHandler().getImportTeamProjectCommand(address, port);
 	}
 	
 	@Override

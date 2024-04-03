@@ -52,7 +52,6 @@ import jenkins.tasks.SimpleBuildStep;
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
 	// for toString()
-	private static final String NEXT_LINE = System.lineSeparator();
 	private static final String LOG_READY_FOR_TEST = "=============== READY FOR TEST ===============";
 	private static final String LOG_BUILD_START = "=============== BUILD START ===============";
 	private static final String ITEM_PROJECT_TYPE = "Project Type:";
@@ -67,7 +66,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private static final String ITEM_SELF_HEALING = "Self-healing:";
 	private static final String ITEM_AUTO_COMMIT = "> Auto-Commit:";
 	private static final String ITEM_RETRY_COUNT = "> Retry Count:";
-	private static final String ITEM_RTV_TEST = "RTV Test:";
 	private static final String ITEM_HTML_REPORT = "HTML Report:";
 	private static final String ITEM_PDF_REPORT = "PDF Report:";
 	
@@ -83,8 +81,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	
 	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";
-	private static final int THRESHOLD_MODE = 0;
-	private static final String TEST_TIME_MARGIN = "3000";
 	
 	/**
 	 * Repository Option
@@ -111,7 +107,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private String credentialsId;
 	
 	// Test Execution
-	private boolean rtvTest;
 	private boolean selfHealing;
 	private boolean autoCommit;
 	private String retryCount;
@@ -123,8 +118,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	@DataBoundConstructor
 	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, boolean sourceCodeOption,
 			String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
-			boolean rtvTest, boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport,
-			boolean pdfReport) {
+			boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.projectName = projectName;
@@ -133,7 +127,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.gitSourceRootPath = Util.fixNull(gitSourceRootPath);
 		this.gitSourceBranch = gitSourceBranch;
 		this.credentialsId = credentialsId;
-		this.rtvTest = rtvTest;
 		this.selfHealing = selfHealing;
 		this.autoCommit = autoCommit;
 		this.retryCount = retryCount;
@@ -149,7 +142,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public String getGitSourceBranch() { return gitSourceBranch; }
 	public String getGitSourceRootPath() { return gitSourceRootPath; }
 	public String getCredentialsId() { return credentialsId; }
-	public boolean isRtvTest() { return rtvTest; }
 	public boolean isSelfHealing() { return selfHealing; }
 	public boolean isAutoCommit() { return autoCommit; }
 	public String getRetryCount() { return retryCount; }
@@ -177,7 +169,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
 								CTProject.create(workspace, localProjectPath) 
-								: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT), rtvTest);
+								: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 		
 		CommandHandler commandHandler = ctProject.getCommandHandler();
 		
@@ -189,7 +181,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		if (sourceCodeOption) {
 			// clone sources from Git
-			listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_UPDATE_SOURCE_CODE, Const.BLANK));
+			listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_UPDATE_SOURCE_CODE, Const.BLANK));
 			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 			GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
 			
@@ -207,18 +199,18 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
 			
 			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-				listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
+				listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
 				commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
 			}
 		}
 		
 		// execute
-		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
+		listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
 		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false, true)); 
 		
 		// self-healing
 		if (selfHealing) {
-			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit, env.get(Const.TEST_ENV_KIND)));
+			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit));
 
 			if (commandHandler.getSelfHealedProjectPath().exists()) {
 				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true, false));
@@ -226,7 +218,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			}
 		}
 		
-		listener.getLogger().println(String.join(NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
+		listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
 		
 		FilePath jenkinsResultPath = new FilePath(workspace, TESTRESULT_PATTERN);
 		if (!jenkinsResultPath.exists()) {
@@ -240,11 +232,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 
 	private void configureIni(EnvVars env, String projectName, FilePath reportPath) {
 		env.put(Const.NAME, projectName);
-		env.put(Const.REMOTE_TARGET, String.valueOf(rtvTest));
 
 		String replacedReportPath = reportPath.getRemote().replace(Const.REV_SEPARATOR, Const.SEPARATOR);
 		env.put(Const.OUTPUT_DIR, replacedReportPath);
-		env.put(Const.TEST_ENV_KIND, rtvTest ? Const.TEST_ENV_KIND_RTV_OR_TARGET : Const.TEST_ENV_KIND_HOST);
 		env.put(Const.HTML, String.valueOf(htmlReport));
 		env.put(Const.PDF, String.valueOf(pdfReport));
 	}
@@ -262,8 +252,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		// ct coverage
 		if (project.getPublishersList().get(CTPublisher.class) == null) {
-			CTPublisher ctPublisher = new CTPublisher();
-			ctPublisher.setExecPattern(COVERAGE_PATTERN);
+			CTPublisher ctPublisher = new CTPublisher(COVERAGE_PATTERN);
 			project.getPublishersList().add(ctPublisher);
 		}
 		
@@ -396,7 +385,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			Self-healing : true
 			 > Auto-Commit: false
 			 > Self-Healing Retry Count: 5
-			RTV Test: true
 			HTML Report: true
 			PDF Report: false
 			
@@ -410,8 +398,8 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		String gitInfo;
 		if (sourceCodeOption) {
-			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption), NEXT_LINE,
-					ITEM_GIT_REMOTE_URL, gitSourcePath, NEXT_LINE, ITEM_ROOT_DIRECTORY, gitSourceRootPath, NEXT_LINE, ITEM_BRANCH,
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption), Const.NEXT_LINE,
+					ITEM_GIT_REMOTE_URL, gitSourcePath, Const.NEXT_LINE, ITEM_ROOT_DIRECTORY, gitSourceRootPath, Const.NEXT_LINE, ITEM_BRANCH,
 					gitSourceBranch);
 		} else {
 			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption));
@@ -419,18 +407,16 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		String projectSelfHealing;
 		if (selfHealing) {
-			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing), NEXT_LINE,
-					ITEM_AUTO_COMMIT, String.valueOf(autoCommit), NEXT_LINE, ITEM_RETRY_COUNT, retryCount);
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing), Const.NEXT_LINE,
+					ITEM_AUTO_COMMIT, String.valueOf(autoCommit), Const.NEXT_LINE, ITEM_RETRY_COUNT, retryCount);
 		} else {
 			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing));
 		}
 		
-		String projectRtvTest = String.join(Const.BLANK, ITEM_RTV_TEST, String.valueOf(rtvTest));
 		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(htmlReport));
 		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(pdfReport));
 		
-		return String.join(NEXT_LINE, Const.BLANK, LOG_READY_FOR_TEST, Const.BLANK, projectType, projectInfo, gitInfo,
-				projectSelfHealing, projectRtvTest, projectHtmlReport, projectPdfReport, Const.BLANK, LOG_BUILD_START,
-				Const.BLANK);
+		return String.join(Const.NEXT_LINE, Const.BLANK, LOG_READY_FOR_TEST, Const.BLANK, projectType, projectInfo, gitInfo,
+				projectSelfHealing, projectHtmlReport, projectPdfReport, Const.BLANK, LOG_BUILD_START, Const.BLANK);
 	}
 }

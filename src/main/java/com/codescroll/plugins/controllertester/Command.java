@@ -8,18 +8,21 @@ import jenkins.util.SystemProperties;
 
 public interface Command {
 	
-	abstract ArgumentListBuilder getCommand();
+	abstract ArgumentListBuilder getCommand(boolean isLinux);
 	
 	abstract String getErrorMessage();
 
-	default ArgumentListBuilder getCommandBuilder(FilePath workspace) {
+	default ArgumentListBuilder getCommandBuilder(boolean isLinux, FilePath workspace) {
 		
 		FilePath ctWorkspacePath = new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.CTWORKSPACE));
 		FilePath globalPath = new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL));
 		
-		ArgumentListBuilder cmd = new ArgumentListBuilder(Const.CMD_CMD_EXE, Const.CMD_C);
-		
-		cmd.add(Const.CMD_CSC_EXE);
+		ArgumentListBuilder cmd;
+		if (isLinux) {			
+			cmd = new ArgumentListBuilder(Const.CMD_DOT_CSC);
+		} else {			
+			cmd = new ArgumentListBuilder(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC);
+		}
 		
 		String systemLang = SystemProperties.getString(Const.USER_LANGUAGE, Const.EN);
 		if (!systemLang.equals(Const.KO)) {

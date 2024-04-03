@@ -57,9 +57,7 @@ public class ResourceFileUtil {
 		iniInfo.put(Const.NAME, env.get(Const.NAME));
 		iniInfo.put(Const.ANALYSIS, env.get(Const.ANALYSIS));
 		iniInfo.put(Const.RUN_TEST, env.get(Const.RUN_TEST));
-		iniInfo.put(Const.REMOTE_TARGET, env.get(Const.REMOTE_TARGET));
 		iniInfo.put(Const.OUTPUT_DIR, env.get(Const.OUTPUT_DIR));
-		iniInfo.put(Const.TEST_ENV_KIND, env.get(Const.TEST_ENV_KIND));
 		iniInfo.put(Const.HTML, env.get(Const.HTML));
 		iniInfo.put(Const.PDF, env.get(Const.PDF));
 

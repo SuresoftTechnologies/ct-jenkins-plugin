@@ -12,6 +12,8 @@ public class Const {
 	public static final String SEPARATOR = "/";
 	public static final String REV_SEPARATOR = "\\";
 	public static final String RECONFIG_DELIMETER = " → ";
+	public static final String SHELL_PREFIX = "#!";
+	public static final String NEXT_LINE = System.lineSeparator();
 
 	// language
 	public static final String USER_LANGUAGE = "user.language";
@@ -43,8 +45,12 @@ public class Const {
 	
 	// command
 	public static final String CMD_CMD_EXE = "cmd.exe";
-	public static final String CMD_CSC_EXE= "csc.exe";
-	public static final String CMD_C = "/C";
+	public static final String CMD_WIN_C = "/C";
+	public static final String CMD_WIN_D = "/D";
+	public static final String CMD_BIN_SH = "/bin/sh";
+	public static final String CMD_CSC = "csc";
+	public static final String CMD_DOT_CSC = "./csc";
+	public static final String CMD_CD = "cd";
 	public static final String CMD_NL = "-nl";
 	public static final String CMD_EN_US = "en_us";
 	public static final String CMD_G = "-g";
@@ -73,7 +79,6 @@ public class Const {
 	public static final String CMD_RETRY_COUNT = "--retry";
 	public static final String CMD_AUTO_COMMIT = "--auto-commit";
 	public static final String CMD_RESULT_PATH = "--result-path";
-	public static final String CMD_TEST_ENV_KIND = "--test-env-kind";
 	
 	// replace constant
 	public static final String CTPATH = "$CTPATH";
@@ -87,11 +92,7 @@ public class Const {
 	public static final String LICENSE_TYPE = "$LICENSE_TYPE";
 	
 	public static final String NAME = "$NAME";
-	public static final String REMOTE_TARGET = "$REMOTE_TARGET";
 	public static final String OUTPUT_DIR = "$OUTPUT_DIR";
-	public static final String TEST_ENV_KIND = "$TEST_ENV_KIND";
-	public static final String TEST_ENV_KIND_HOST = "1";
-	public static final String TEST_ENV_KIND_RTV_OR_TARGET = "2";
 	public static final String HTML = "$HTML";
 	public static final String PDF = "$PDF";
 	

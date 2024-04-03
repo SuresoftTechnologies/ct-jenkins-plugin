@@ -46,9 +46,6 @@
 				</f:entry>
 			</f:nested>
 		</f:optionalBlock>
-		<f:entry title="${%rtv_test_title}" field="rtvTest">
-			<f:checkbox></f:checkbox>
-		</f:entry>
 	</f:entry>
     
     <f:entry title="${%report_format_title}">

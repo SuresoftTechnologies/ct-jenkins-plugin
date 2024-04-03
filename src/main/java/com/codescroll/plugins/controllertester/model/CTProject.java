@@ -42,7 +42,7 @@ public abstract class CTProject {
 		return new GeneralProject(workspace, localProjectPath);
 	}
 	
-	public static CTProject create(FilePath workspace, String projectName, String address, String port, boolean rtvTest) {
-		return new TeamProject(workspace, projectName, address, port, rtvTest);
+	public static CTProject create(FilePath workspace, String projectName, String address, String port) {
+		return new TeamProject(workspace, projectName, address, port);
 	}
 }

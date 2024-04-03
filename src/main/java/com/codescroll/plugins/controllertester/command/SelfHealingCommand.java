@@ -11,19 +11,17 @@ class SelfHealingCommand implements Command {
 	private String projectName;
 	private String retryCount;
 	private boolean autoCommit;
-	private String testEnvKind;
 
-	public SelfHealingCommand(FilePath workspace, String projectName, String retryCount, boolean autoCommit, String testEnvKind) {
+	public SelfHealingCommand(FilePath workspace, String projectName, String retryCount, boolean autoCommit) {
 		this.workspace = workspace;
 		this.projectName = projectName;
 		this.retryCount = retryCount;
 		this.autoCommit = autoCommit;
-		this.testEnvKind = testEnvKind;
 	}
 	
 	@Override
-	public ArgumentListBuilder getCommand() {
-		ArgumentListBuilder cmd = getCommandBuilder(workspace);
+	public ArgumentListBuilder getCommand(boolean isLinux) {
+		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
 		cmd.add(Const.CMD_PROJECT);
 		cmd.addQuoted(projectName);
 		cmd.add(Const.CMD_SELF_HEALING);
@@ -31,8 +29,7 @@ class SelfHealingCommand implements Command {
 		
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_RETRY_COUNT, wrapSingleQuote(retryCount), 
-				Const.CMD_RESULT_PATH, wrapSingleQuote(workspace.getRemote()), 
-				Const.CMD_TEST_ENV_KIND, wrapSingleQuote(testEnvKind),
+				Const.CMD_RESULT_PATH, wrapSingleQuote(workspace.getRemote()),
 				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY)
 				.trim();
 		
