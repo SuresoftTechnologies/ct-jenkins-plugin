@@ -29,10 +29,7 @@ public interface Command {
 			cmd.add(Const.CMD_NL, Const.CMD_EN_US);
 		}
 		
-		cmd.add(Const.CMD_G);
-		cmd.addQuoted(globalPath.getRemote());
-		cmd.add(Const.CMD_E, Const.CMD_W);
-		cmd.addQuoted(ctWorkspacePath.getRemote());
+		cmd.add(Const.CMD_G, globalPath.getRemote(), Const.CMD_E, Const.CMD_W, ctWorkspacePath.getRemote());
 		
 		return cmd;
 	}

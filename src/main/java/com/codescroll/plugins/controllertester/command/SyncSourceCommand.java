@@ -30,10 +30,7 @@ class SyncSourceCommand implements Command {
 	@Override
 	public ArgumentListBuilder getCommand(boolean isLinux) {
 		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
-		cmd.add(Const.CMD_PROJECT);
-		cmd.addQuoted(projectName);
-		cmd.add(Const.CMD_SYNC_SOURCE);
-		cmd.add(Const.CMD_O);
+		cmd.add(Const.CMD_PROJECT, projectName, Const.CMD_SYNC_SOURCE, Const.CMD_O);
 		
 		String optionParam;
 		
@@ -55,7 +52,7 @@ class SyncSourceCommand implements Command {
 					Const.CMD_DELETE_SOURCE, wrapSingleQuote(deleteFile));
 		}
 		
-		cmd.addQuoted(optionParam);
+		cmd.add(optionParam);
 		
 		return cmd;
 	}

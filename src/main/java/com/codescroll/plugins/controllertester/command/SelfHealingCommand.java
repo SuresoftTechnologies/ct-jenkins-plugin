@@ -22,10 +22,7 @@ class SelfHealingCommand implements Command {
 	@Override
 	public ArgumentListBuilder getCommand(boolean isLinux) {
 		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
-		cmd.add(Const.CMD_PROJECT);
-		cmd.addQuoted(projectName);
-		cmd.add(Const.CMD_SELF_HEALING);
-		cmd.add(Const.CMD_O);
+		cmd.add(Const.CMD_PROJECT, projectName, Const.CMD_SELF_HEALING, Const.CMD_O);
 		
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_RETRY_COUNT, wrapSingleQuote(retryCount), 
@@ -33,7 +30,7 @@ class SelfHealingCommand implements Command {
 				autoCommit ? Const.CMD_AUTO_COMMIT : Const.EMPTY)
 				.trim();
 		
-		cmd.addQuoted(optionParam);
+		cmd.add(optionParam);
 		
 		return cmd;
 	}

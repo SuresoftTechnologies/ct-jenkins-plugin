@@ -20,8 +20,7 @@ class IniExecutionCommand implements Command {
 	public ArgumentListBuilder getCommand(boolean isLinux) {
 		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
 		
-		cmd.add(Const.CMD_INI, Const.CMD_O);
-		cmd.addQuoted(iniTemplateFile.getRemote());
+		cmd.add(Const.CMD_INI, Const.CMD_O, iniTemplateFile.getRemote());
 		
 		return cmd;
 	}

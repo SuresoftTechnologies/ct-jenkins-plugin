@@ -31,7 +31,7 @@ import hudson.model.TaskListener;
 
 public class GitRepositoryUtil {
 	
-	private static final String GIT_EXE = "git.exe";
+	private static final String GIT = "git";
 	private static final String ORIGIN = "origin";
 	private static final int GIT_TIMEOUT = 90;
 			
@@ -51,7 +51,7 @@ public class GitRepositoryUtil {
 
 		String revName = String.join(Const.SEPARATOR, ORIGIN, gitInfo.getBranch());
 
-		Git git = Git.with(listener, env).in(tempSourcesPath).using(GIT_EXE);
+		Git git = Git.with(listener, env).in(tempSourcesPath).using(GIT);
 		GitClient client = git.getClient();
 		client.addCredentials(gitInfo.getGitrepo(), credential);
 		

@@ -22,11 +22,11 @@ public class ImportGeneralProjectCommand implements Command {
 		cmd.add(Const.CMD_IMPORT, Const.CMD_O);
 
 		String finalOption = String.join(Const.BLANK, 
-				Const.CMD_PATH, wrapSingleQuote(projectPath), 
+				Const.CMD_PATH, wrapSingleQuote(projectPath),
 				Const.CMD_INCLUDE_SRC, 
 				Const.CMD_INCLUDE_TCH);
 
-		cmd.addQuoted(finalOption);
+		cmd.add(finalOption);
 
 		return cmd;
 	}

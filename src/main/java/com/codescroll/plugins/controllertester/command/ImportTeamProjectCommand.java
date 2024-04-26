@@ -23,8 +23,7 @@ class ImportTeamProjectCommand implements Command {
 	@Override
 	public ArgumentListBuilder getCommand(boolean isLinux) {
 		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
-		cmd.add(Const.CMD_IMPORT_TEAM_PROJECT);
-		cmd.add(Const.CMD_O);
+		cmd.add(Const.CMD_IMPORT_TEAM_PROJECT, Const.CMD_O);
 		
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_PROJECT_NAME, wrapSingleQuote(projectName), 
@@ -32,7 +31,7 @@ class ImportTeamProjectCommand implements Command {
 				Const.CMD_PORT, wrapSingleQuote(port),
 				Const.CMD_RUN_WITH_COMMIT);
 		
-		cmd.addQuoted(optionParam);
+		cmd.add(optionParam);
 		
 		return cmd;
 	}
