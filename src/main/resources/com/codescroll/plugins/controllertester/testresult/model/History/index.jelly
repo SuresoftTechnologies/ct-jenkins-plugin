@@ -31,7 +31,7 @@ THE SOFTWARE.
     <st:adjunct includes="io.jenkins.plugins.echarts"/>
     <st:adjunct includes="io.jenkins.plugins.bootstrap5"/>
     <st:adjunct includes="io.jenkins.plugins.echarts-trend-default-setup"/>
-    <link rel="stylesheet" href="${resURL}/plugin/junit/history/history.css"/>
+    <link rel="stylesheet" href="${resURL}/plugin/ct-jenkins-plugin/history/history.css"/>
 
     <st:once>
       <c:chart-setup id="test-history"/>

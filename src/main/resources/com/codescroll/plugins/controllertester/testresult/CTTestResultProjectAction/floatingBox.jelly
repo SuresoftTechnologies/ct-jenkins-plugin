@@ -24,10 +24,10 @@ THE SOFTWARE.
 
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:c="/charts" xmlns:st="jelly:stapler">
-  <c:trend-setup suffix="junit">
+  <c:trend-setup suffix="ctTestReport">
   </c:trend-setup>
 
-  <c:trend-chart it="${from}" title="${%Test Result Trend}" enableLinks="true" configurationId="junit"/>
+  <c:trend-chart it="${from}" title="${%Test Result Trend}" enableLinks="true" configurationId="ctTestReport"/>
 
   <st:adjunct includes="com.codescroll.plugins.controllertester.testresult.CTTestResultProjectAction.junit-trend-color-switcher" />
 
