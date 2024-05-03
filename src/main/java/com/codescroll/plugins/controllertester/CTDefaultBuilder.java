@@ -160,6 +160,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		baseWorkpath.initWorkspace();
 		
 		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
+		
 
 		if (run.getParent() instanceof FreeStyleProject) {			
 			// typecast Run to AbstractBuild -> make possible to add publishers to a project
@@ -167,9 +168,23 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			addArtifact(build.getProject());
 		}
 		
+		// copy ct global path
+		if (launcher.isUnix()) {
+			String baseGlobalPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL);
+			String jenkinsGlobalPath = String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL);
+			new FilePath(workspace.getChannel(), baseGlobalPath)
+					.copyRecursiveTo(new FilePath(workspace.getChannel(), jenkinsGlobalPath));
+			// remove source codes if exists
+			for (FilePath baseSourcePath : baseWorkpath.getGlobalSourcePath()) {
+				if (baseSourcePath.exists()) {
+					baseSourcePath.deleteRecursive();
+				}
+			}
+		}
+		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-								CTProject.create(workspace, localProjectPath) 
-								: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
+				CTProject.create(workspace, localProjectPath) 
+				: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 		
 		CommandHandler commandHandler = ctProject.getCommandHandler();
 		

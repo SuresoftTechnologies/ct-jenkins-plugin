@@ -1,15 +1,11 @@
 package com.codescroll.plugins.controllertester.coverage.ct;
 
 
-import hudson.FilePath;
-import io.jenkins.cli.shaded.org.apache.commons.lang.StringUtils;
-
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -19,8 +15,10 @@ import java.util.List;
 import org.apache.tools.ant.types.CharSet;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
-import java.io.InputStream;
-import java.io.ByteArrayInputStream;
+import hudson.FilePath;
+import hudson.Launcher;
+import hudson.remoting.Channel;
+import io.jenkins.cli.shaded.org.apache.commons.lang.StringUtils;
 
 /**
  * Encapsulates the directory structure in $JENKINS_HOME where we store jacoco related files.
@@ -62,7 +60,7 @@ public class CTReportDir {
         return dir.copyRecursiveTo(inclusionMask, exclusionMask, d);
     }
 
-	public void saveSources(List<FilePath> sources) throws IOException, InterruptedException {
+	public void saveSources(Launcher launcher, List<FilePath> sources) throws IOException, InterruptedException {
 		if ( !getSourcesDir().exists() ) {
 			FilePath d = new FilePath(getSourcesDir());
 	        d.mkdirs();
@@ -72,7 +70,7 @@ public class CTReportDir {
 		for (FilePath sourcePath : sources) {
 			String fileName = getHash(sourcePath.getRemote());
 			if (!fileName.isEmpty()) {
-				sourcePath.copyToWithPermission(new FilePath(sourceDirPath, fileName));
+				new FilePath(launcher.getChannel(), sourcePath.getRemote()).copyToWithPermission(new FilePath(sourceDirPath, fileName));
 			}
 		}
 	}

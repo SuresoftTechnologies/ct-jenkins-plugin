@@ -1,6 +1,8 @@
 package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.codescroll.plugins.controllertester.util.Const;
 
@@ -35,6 +37,15 @@ public class BaseWorkPath {
 	
 	public FilePath getIniPath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.INI));
+	}
+	
+	public List<FilePath> getGlobalSourcePath() {
+		List<FilePath> globalSourcePaths = new ArrayList<>();
+		globalSourcePaths.add(new FilePath(workspace,
+				String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.IMPORTED)));
+		globalSourcePaths.add(new FilePath(workspace,
+				String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.TEAM)));
+		return globalSourcePaths;
 	}
 	
 	public FilePath getFloatingLicensePath() {
