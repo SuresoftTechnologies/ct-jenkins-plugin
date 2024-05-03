@@ -28,7 +28,7 @@ THE SOFTWARE.
     <table style="margin-top: 1em; margin-left: 1em;">
         <j:set var="tr" value="${it.job.lastCompletedBuild.getAction(it.class.classLoader.loadClass('com.codescroll.plugins.controllertester.testresult.AbstractTestResultAction'))}"/>
         <j:if test="${tr != null}">
-            <t:summary icon="clipboard.png">
+            <t:summary icon="/plugin/ct-jenkins-plugin/icons/jenkins_testresult_summary.png">
                 <a href="lastCompletedBuild/${tr.urlName}/">${%Latest CT Test Result}</a>
                 <st:nbsp/>
                 <test:test-result it="${tr}"/>

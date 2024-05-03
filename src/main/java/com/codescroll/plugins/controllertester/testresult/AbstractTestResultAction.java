@@ -173,7 +173,7 @@ public abstract class AbstractTestResultAction<T extends AbstractTestResultActio
 
     @Override
     public String getIconFileName() {
-        return "clipboard.png";
+        return "/plugin/ct-jenkins-plugin/icons/jenkins_testresult_report.png";
     }
 
     @Override
