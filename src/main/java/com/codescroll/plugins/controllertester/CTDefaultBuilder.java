@@ -160,7 +160,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		baseWorkpath.initWorkspace();
 		
 		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
-		
 
 		if (run.getParent() instanceof FreeStyleProject) {			
 			// typecast Run to AbstractBuild -> make possible to add publishers to a project
@@ -168,18 +167,23 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			addArtifact(build.getProject());
 		}
 		
-		// copy ct global path
+		// copy toolchain related path to jenkins workspace
+		// FIXME after toolchain auto-registration
 		if (launcher.isUnix()) {
-			String baseGlobalPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL);
-			String jenkinsGlobalPath = String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL);
-			new FilePath(workspace.getChannel(), baseGlobalPath)
-					.copyRecursiveTo(new FilePath(workspace.getChannel(), jenkinsGlobalPath));
-			// remove source codes if exists
-			for (FilePath baseSourcePath : baseWorkpath.getGlobalSourcePath()) {
-				if (baseSourcePath.exists()) {
-					baseSourcePath.deleteRecursive();
-				}
-			}
+			String globalDBPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL, Const.CODESCROLL,
+					Const.ONE_ONE, Const.GLOBAL_DB);
+			String parserConfigPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL,
+					Const.CODESCROLL, Const.ONE_ONE, Const.PARSER_CONFIG);
+			
+			String jenkinsGlobalDBPath = String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL,
+					Const.ONE_ONE, Const.GLOBAL_DB);
+			String jenkinsGlobalParserConfigPath = String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL,
+					Const.CODESCROLL, Const.ONE_ONE, Const.PARSER_CONFIG);
+			
+			new FilePath(workspace.getChannel(), globalDBPath)
+					.copyToWithPermission(new FilePath(workspace.getChannel(), jenkinsGlobalDBPath));
+			new FilePath(workspace.getChannel(), parserConfigPath)
+					.copyRecursiveTo(new FilePath(workspace.getChannel(), String.join(jenkinsGlobalParserConfigPath)));
 		}
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?

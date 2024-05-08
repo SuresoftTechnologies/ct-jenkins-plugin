@@ -29,6 +29,8 @@ public class Const {
 	
 	public static final String ONE_ONE = "1.1";
 	public static final String IMPORTED = "imported";
+	public static final String PARSER_CONFIG = "parserConfig";
+	public static final String GLOBAL_DB = "global.db";
 	public static final String TEAM = "team";
 	public static final String PROJECTS = "projects";
 	public static final String SOURCES = "sources";
