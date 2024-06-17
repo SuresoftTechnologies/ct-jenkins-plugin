@@ -23,6 +23,8 @@ import net.sf.json.JSONObject;
 
 public class CTBuildWrapper extends SimpleBuildWrapper {
 	
+	private static final String DEFAULT_SERVER_OS = "2";
+	
 	// Installed CT Path
 	private String ctPath;
 	
@@ -116,7 +118,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalTeamAddress() { return globalTeamAddress; }
 		public String getGlobalTeamPort() { return globalTeamPort; }
 		public String getGlobalLicenseOption() { return globalLicenseOption; }
-		public String getGlobalServerOs() { return globalServerOs; }
+		public String getGlobalServerOs() { return (globalServerOs == null) ? DEFAULT_SERVER_OS : globalServerOs; }
 		public String getGlobalServerIp() { return globalServerIp; }		
 		public String getGlobalPort() { return globalPort; }
 
