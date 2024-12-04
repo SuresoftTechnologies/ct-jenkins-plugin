@@ -170,8 +170,12 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		// copy toolchain related path to jenkins workspace
 		// FIXME after toolchain auto-registration
 		if (launcher.isUnix()) {
-			String globalDBPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL, Const.CODESCROLL,
-					Const.ONE_ONE, Const.GLOBAL_DB);
+			String globalPath = String.join(Const.SEPARATOR,
+					new FilePath(workspace.getChannel(), env.get(Const.CTPATH)).getParent().getRemote(), Const.GLOBAL);
+			if (!new FilePath(workspace.getChannel(), globalPath).exists()) {
+				globalPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL);
+			}
+			String globalDBPath = String.join(Const.SEPARATOR, globalPath, Const.CODESCROLL, Const.ONE_ONE, Const.GLOBAL_DB);
 			String parserConfigPath = String.join(Const.SEPARATOR, env.get(Const.CTPATH), Const.GLOBAL,
 					Const.CODESCROLL, Const.ONE_ONE, Const.PARSER_CONFIG);
 			
