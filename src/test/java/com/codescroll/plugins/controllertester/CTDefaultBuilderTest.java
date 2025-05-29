@@ -19,6 +19,7 @@ public class CTDefaultBuilderTest {
 	
 	private static final String GENERAL_PROJECT = "generalProject";
 	private static final String C_DATA = "C:/data";
+	private static final String PATH_MAPPING_FILE = "C:/PathMappingFile.csv";
 	private static final String PROJECT_TEST = "project_test";
 	private static final String GIT_URL = "https://github.com/";
 	private static final String ROOT = "root";
@@ -36,7 +37,7 @@ public class CTDefaultBuilderTest {
 		FreeStyleProject project = TestUtils.createProject(jenkins);
 		
 		// Setting builder
-		CTDefaultBuilder newBuilder = new CTDefaultBuilder(GENERAL_PROJECT, C_DATA, PROJECT_TEST,
+		CTDefaultBuilder newBuilder = new CTDefaultBuilder(GENERAL_PROJECT, C_DATA, PATH_MAPPING_FILE, PROJECT_TEST,
 				/* sourceCodeOption */true, GIT_URL, ROOT, BRANCH, ID, /* selfHealing */false, /* autoCommit */false,
 				COUNT_10, /* html */false, /* pdf */true);
 		project.getBuildersList().add(newBuilder);
@@ -46,6 +47,7 @@ public class CTDefaultBuilderTest {
 		
 		assertThat(newBuilder.getProjectOption()).isEqualTo(GENERAL_PROJECT);
 		assertThat(newBuilder.getLocalProjectPath()).isEqualTo(C_DATA);
+		assertThat(newBuilder.getLocalProjectMappingFilePath()).isEqualTo(PATH_MAPPING_FILE);
 		assertThat(newBuilder.getProjectName()).isEqualTo(PROJECT_TEST);
 		assertThat(newBuilder.isSourceCodeOption()).isTrue();
 		assertThat(newBuilder.getGitSourcePath()).isEqualTo(GIT_URL);

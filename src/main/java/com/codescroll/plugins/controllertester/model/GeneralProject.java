@@ -7,6 +7,7 @@ import java.io.Reader;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.jenkinsci.remoting.RoleChecker;
 
 import com.codescroll.plugins.controllertester.Command;
@@ -24,15 +25,21 @@ class GeneralProject extends CTProject {
 
 	private static final String PROJECT_NAME = "PROJECT_NAME";
 	private String localProjectPath;
+	private String localMappingFilePath;
 	
-	public GeneralProject(FilePath workspace, String localProjectPath) throws IOException, InterruptedException {
+	public GeneralProject(FilePath workspace, String projectPath) throws IOException, InterruptedException {
+		this(workspace, projectPath, Const.EMPTY);
+	}
+	
+	public GeneralProject(FilePath workspace, String localProjectPath, String localMappingFilePath) throws IOException, InterruptedException {
 		super(workspace, workspace.act(new GetProjectNameFromCtMacro(localProjectPath)));
 		this.localProjectPath = localProjectPath;
+		this.localMappingFilePath = localMappingFilePath;
 	}
 	
 	@Override
 	public Command getImportProjectCommand() {
-		return getCommandHandler().getImportGeneralProjectCommand(localProjectPath);
+		return getCommandHandler().getImportGeneralProjectCommand(localProjectPath, localMappingFilePath);
 	}
 	
 	@Override

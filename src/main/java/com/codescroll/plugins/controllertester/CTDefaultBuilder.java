@@ -58,6 +58,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private static final String ITEM_GENERAL = "General";
 	private static final String ITEM_TEAM = "Team";
 	private static final String ITEM_PROJECT_PATH = "Project Path:";
+	private static final String ITEM_PROJECT_MAPPING_FILE_PATH = "> Mapping File Path:";
 	private static final String ITEM_PROJECT_NAME = "Project Name:";
 	private static final String ITEM_UPDATE_SOURCE_CODE = "Update Source Code:";
 	private static final String ITEM_GIT_REMOTE_URL = "> Git Remote URL:";
@@ -91,6 +92,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	 * Project from Local
 	 */
 	private String localProjectPath;
+	private String localProjectMappingFilePath;
 	
 	/**
 	 * Project from team
@@ -116,11 +118,13 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean pdfReport;
 	
 	@DataBoundConstructor
-	public CTDefaultBuilder(String projectOption, String localProjectPath, String projectName, boolean sourceCodeOption,
-			String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, String credentialsId,
-			boolean selfHealing, boolean autoCommit, String retryCount, boolean htmlReport, boolean pdfReport) {
+	public CTDefaultBuilder(String projectOption, String localProjectPath, String localProjectMappingFilePath,
+			String projectName, boolean sourceCodeOption, String gitSourcePath, String gitSourceRootPath,
+			String gitSourceBranch, String credentialsId, boolean selfHealing, boolean autoCommit, String retryCount,
+			boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
+		this.localProjectMappingFilePath = localProjectMappingFilePath;
 		this.projectName = projectName;
 		this.sourceCodeOption = sourceCodeOption;
 		this.gitSourcePath = gitSourcePath;
@@ -136,6 +140,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 
 	public String getProjectOption() { return projectOption; }
 	public String getLocalProjectPath() { return localProjectPath; }
+	public String getLocalProjectMappingFilePath() { return localProjectMappingFilePath; }
 	public String getProjectName() { return projectName; }
 	public boolean isSourceCodeOption() { return sourceCodeOption; }
 	public String getGitSourcePath() { return gitSourcePath; }
@@ -191,7 +196,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				CTProject.create(workspace, localProjectPath) 
+				CTProject.create(workspace, localProjectPath, localProjectMappingFilePath) 
 				: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 		
 		CommandHandler commandHandler = ctProject.getCommandHandler();
@@ -399,6 +404,25 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		 * 
 		 * =============== READY FOR TEST ===============
 
+			Project Type: General
+			Project Path: C:\~
+			> Mapping File Path: C:\~
+			Update Source Code: true
+			 > Git Remote URL: git@~
+			 > Root Directory: root/src
+			 > Branch: master
+			Self-healing : true
+			 > Auto-Commit: false
+			 > Self-Healing Retry Count: 5
+			HTML Report: true
+			PDF Report: false
+			
+			=============== BUILD START ===============
+		 * 
+		 * e.g.,)
+		 * 
+		 * =============== READY FOR TEST ===============
+
 			Project Type: Team
 			Project Name: Test
 			Update Source Code: true
@@ -418,6 +442,10 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		String projectInfo = String.join(Const.BLANK,
 				isGeneralProject(projectOption) ? String.join(Const.BLANK, ITEM_PROJECT_PATH, localProjectPath)
 						: String.join(Const.BLANK, ITEM_PROJECT_NAME, projectName));
+		if (!localProjectMappingFilePath.isBlank()) {
+			projectInfo += Const.NEXT_LINE;
+			projectInfo = String.join(Const.BLANK, ITEM_PROJECT_MAPPING_FILE_PATH, localProjectMappingFilePath);
+		}
 		
 		String gitInfo;
 		if (sourceCodeOption) {

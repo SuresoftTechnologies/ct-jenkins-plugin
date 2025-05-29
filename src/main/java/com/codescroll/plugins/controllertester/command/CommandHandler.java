@@ -21,8 +21,8 @@ public class CommandHandler {
 		this.projectName = projectName;
 	}
 	
-	public Command getImportGeneralProjectCommand(String projectPath) {
-		return new ImportGeneralProjectCommand(workspace, projectPath);
+	public Command getImportGeneralProjectCommand(String projectPath, String localMappingFilePath) {
+		return new ImportGeneralProjectCommand(workspace, projectPath, localMappingFilePath);
 	}
 	
 	public Command getImportTeamProjectCommand(String address, String port) {

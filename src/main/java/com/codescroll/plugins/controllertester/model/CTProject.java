@@ -38,8 +38,11 @@ public abstract class CTProject {
 		return projectName;
 	}
 	
-	public static CTProject create(FilePath workspace, String localProjectPath) throws IOException, InterruptedException {
-		return new GeneralProject(workspace, localProjectPath);
+	public static CTProject create(FilePath workspace, String localProjectPath, String localProjectMappingFilePath) throws IOException, InterruptedException {
+		if (localProjectMappingFilePath.isBlank()) {			
+			return new GeneralProject(workspace, localProjectPath);
+		}
+		return new GeneralProject(workspace, localProjectPath, localProjectMappingFilePath);
 	}
 	
 	public static CTProject create(FilePath workspace, String projectName, String address, String port) {

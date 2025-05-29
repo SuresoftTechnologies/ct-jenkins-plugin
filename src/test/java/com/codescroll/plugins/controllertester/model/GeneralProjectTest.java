@@ -142,4 +142,64 @@ public class GeneralProjectTest {
 										.as(TestConst.CHECK_VALID_QUOTE)
 										.isTrue();
 	}
+	
+	/**
+	 * PathMappingFile 인자가 없는 경우 커맨드를 적절하게 생성해주는지 확인하는 테스트,
+	 * --mapping-file 인자, quotation mark 체크
+	 * @throws Exception 
+	 */
+	@Test
+	public void check_if_import_general_project_with_mappingfile_is_generated() throws Exception {
+		
+		// 영어 설정
+		Locale.setDefault(new Locale(Const.EN));
+		System.setProperty(Const.USER_LANGUAGE, Const.EN);
+		
+		// 젠킨스 프로젝트 및 워크스페이스 생성
+		FreeStyleProject project = TestUtils.createProject(jenkins);
+		FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
+		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
+		
+		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
+		String resultCommand = generalProject.getImportProjectCommand().getCommand(true).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
+		
+		// --mapping-file 인자가 없고, --include-src가 있고, quotation mark 잘 들어갔는지 체크
+		assertThat(resultCommand)
+				.contains(Const.CMD_INCLUDE_SRC)
+				.doesNotContain(Const.CMD_MAPPING_FILE_PATH, TestConst.DOUBLE_DOUBLE_QUOTE);
+		assertThat(TestUtils.checkValidQuote(resultCommand))
+										.as(TestConst.CHECK_VALID_QUOTE)
+										.isTrue();
+	}
+	
+	/**
+	 * PathMappingFile 인자가 있는 경우 커맨드를 적절하게 생성해주는지 확인하는 테스트,
+	 * --mapping-file 인자, quotation mark 체크
+	 * @throws Exception 
+	 */
+	@Test
+	public void check_if_import_general_project_without_mappingfile_is_generated() throws Exception {
+		
+		// 영어 설정
+		Locale.setDefault(new Locale(Const.EN));
+		System.setProperty(Const.USER_LANGUAGE, Const.EN);
+		
+		// 젠킨스 프로젝트 및 워크스페이스 생성
+		FreeStyleProject project = TestUtils.createProject(jenkins);
+		FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
+		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
+		
+		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, TestConst.DUMMY_MAPPING_FILE_PATH);
+		String resultCommand = generalProject.getImportProjectCommand().getCommand(true).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
+		
+		// --mapping-file 인자가 있고, --include-src가 없고, quotation mark 잘 들어갔는지 체크
+		assertThat(resultCommand)
+				.contains(Const.CMD_MAPPING_FILE_PATH, TestConst.DUMMY_MAPPING_FILE_PATH)
+				.doesNotContain(Const.CMD_INCLUDE_SRC);
+		assertThat(TestUtils.checkValidQuote(resultCommand))
+										.as(TestConst.CHECK_VALID_QUOTE)
+										.isTrue();
+	}
 }

@@ -17,4 +17,5 @@ public class TestConst {
 	public static final String DUMMY_SERVER_IP = "1.1.1.1";
 	public static final String DUMMY_SERVER_PORT = "13000";
 	public static final String FLOATING = "FLOATING";
+	public static final String DUMMY_MAPPING_FILE_PATH = "D:/user/PathMappingFile.csv";
 }

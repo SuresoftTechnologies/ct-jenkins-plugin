@@ -7,6 +7,9 @@
 		    	<f:entry title="${%local_project_title}" field="localProjectPath" description="${%local_project_description}">
 					<f:textbox></f:textbox>
 				</f:entry>
+				<f:entry title="${%local_project_mapping_file_title}" field="localProjectMappingFilePath" description="${%local_project_mapping_file_description}">
+					<f:textbox></f:textbox>
+				</f:entry>
 		    </f:nested>
 	    </f:radio>
 		<f:radio name="projectOption" title="${%team_project_option_title}" value="teamProject" checked="${instance.projectOption == 'teamProject'}">

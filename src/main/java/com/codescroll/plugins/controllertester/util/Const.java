@@ -64,6 +64,7 @@ public class Const {
 	
 	public static final String CMD_IMPORT = "--import";
 	public static final String CMD_PATH = "--path";
+	public static final String CMD_MAPPING_FILE_PATH = "--mapping-file";
 	public static final String CMD_INCLUDE_SRC = "--include-src";
 	public static final String CMD_INCLUDE_TCH = "--include-tch";
 	
