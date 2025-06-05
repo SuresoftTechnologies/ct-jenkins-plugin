@@ -74,16 +74,17 @@ public class History {
     @JavaScriptMethod
     @SuppressWarnings("unused") // Called by jelly view
     public String getTestResultTrend(String configuration) {
-        return JACKSON_FACADE.toJson(createTestResultTrend(ChartModelConfiguration.fromJson(configuration)));
+    	boolean yAxisFromZero = JACKSON_FACADE.getBoolean(configuration, TestResultTrendChart.Y_AXIS_FROM_ZERO_ID, false);
+        return JACKSON_FACADE.toJson(createTestResultTrend(ChartModelConfiguration.fromJson(configuration), yAxisFromZero));
     }
 
-    private LinesChartModel createTestResultTrend(ChartModelConfiguration chartModelConfiguration) {
+    private LinesChartModel createTestResultTrend(ChartModelConfiguration chartModelConfiguration, boolean yAxisFromZero) {
         TestResultImpl pluggableStorage = getPluggableStorage();
         if (pluggableStorage != null) {
-            return new TestResultTrendChart().create(pluggableStorage.getTrendTestResultSummary());
+            return new TestResultTrendChart().create(pluggableStorage.getTrendTestResultSummary(), yAxisFromZero);
         }
 
-        return new TestResultTrendChart().createFromTestObject(createBuildHistory(testObject), chartModelConfiguration);
+        return new TestResultTrendChart().createFromTestObject(createBuildHistory(testObject), chartModelConfiguration, yAxisFromZero);
     }
 
     private TestObjectIterable createBuildHistory(final TestObject testObject) {

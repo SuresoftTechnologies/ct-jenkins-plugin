@@ -18,30 +18,35 @@ import edu.umd.cs.findbugs.annotations.NonNull;
 import io.jenkins.plugins.echarts.JenkinsPalette;
 
 public class TestResultTrendChart {
+	
+	public static final String Y_AXIS_FROM_ZERO_ID = "yAxisFromZero";
 
-    public LinesChartModel create(final List<TrendTestResultSummary> results) {
+    public LinesChartModel create(final List<TrendTestResultSummary> results, final boolean isYAxisFromZero) {
         LinesDataSet dataset = new LinesDataSet();
         results.forEach(result -> dataset.add(result.getDisplayName(), result.toMap(), result.getBuildNumber()));
 
-        return getLinesChartModel(dataset);
+        return getLinesChartModel(dataset, isYAxisFromZero);
     }
 
-    public LinesChartModel create(@NonNull final Iterable results, final ChartModelConfiguration configuration) {
+    public LinesChartModel create(@NonNull final Iterable results, final ChartModelConfiguration configuration, final boolean isYAxisFromZero) {
         TestResultTrendSeriesBuilder builder = new TestResultTrendSeriesBuilder();
         LinesDataSet dataSet = builder.createDataSet(configuration, results);
 
-        return getLinesChartModel(dataSet);
+        return getLinesChartModel(dataSet, isYAxisFromZero);
     }
 
-    public LinesChartModel createFromTestObject(final Iterable results, final ChartModelConfiguration configuration) {
+    public LinesChartModel createFromTestObject(final Iterable results, final ChartModelConfiguration configuration, final boolean isYAxisFromZero) {
         TestObjectTrendSeriesBuilder builder = new TestObjectTrendSeriesBuilder();
         LinesDataSet dataSet = builder.createDataSet(configuration, results);
 
-        return getLinesChartModel(dataSet);
+        return getLinesChartModel(dataSet, isYAxisFromZero);
     }
 
-    private LinesChartModel getLinesChartModel(final LinesDataSet dataSet) {
+    private LinesChartModel getLinesChartModel(final LinesDataSet dataSet, final boolean isYAxisFromZero) {
         LinesChartModel model = new LinesChartModel(dataSet);
+        if (isYAxisFromZero) {
+        	model.setRangeMin(0);
+        }
 
         LineSeries passed = new LineSeries(Messages.CaseResult_Status_Passed(),JenkinsPalette.GREEN.normal(),
                 LineSeries.StackedMode.STACKED, LineSeries.FilledMode.FILLED);

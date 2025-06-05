@@ -122,10 +122,10 @@ public class CTTestResultProjectAction implements Action, AsyncTrendChart, Async
 
     @Deprecated
     protected LinesChartModel createChartModel() {
-        return createChartModel(new ChartModelConfiguration());
+        return createChartModel(new ChartModelConfiguration(), false);
     }
 
-    private LinesChartModel createChartModel(ChartModelConfiguration configuration) {
+    private LinesChartModel createChartModel(ChartModelConfiguration configuration, boolean yAxisFromZero) {
         Run<?, ?> lastCompletedBuild = job.getLastCompletedBuild();
 
         CTTestResultStorage storage = CTTestResultStorage.find();
@@ -135,14 +135,14 @@ public class CTTestResultProjectAction implements Action, AsyncTrendChart, Async
             if (summary.isEmpty()) {
                 return new LinesChartModel();
             }
-            return new TestResultTrendChart().create(summary);
+            return new TestResultTrendChart().create(summary, yAxisFromZero);
         }
 
         TestResultActionIterable buildHistory = createBuildHistory(lastCompletedBuild);
         if (buildHistory == null) {
             return new LinesChartModel();
         }
-        return new TestResultTrendChart().create(buildHistory, configuration);
+        return new TestResultTrendChart().create(buildHistory, configuration, yAxisFromZero);
     }
 
     @CheckForNull
@@ -206,7 +206,8 @@ public class CTTestResultProjectAction implements Action, AsyncTrendChart, Async
     @JavaScriptMethod
     @Override
     public String getConfigurableBuildTrendModel(final String configuration) {
-        return new JacksonFacade().toJson(createChartModel(ChartModelConfiguration.fromJson(configuration)));
+    	boolean yAxisFromZero = JACKSON_FACADE.getBoolean(configuration, TestResultTrendChart.Y_AXIS_FROM_ZERO_ID, false);
+        return new JacksonFacade().toJson(createChartModel(ChartModelConfiguration.fromJson(configuration), yAxisFromZero));
     }
 
     @Override

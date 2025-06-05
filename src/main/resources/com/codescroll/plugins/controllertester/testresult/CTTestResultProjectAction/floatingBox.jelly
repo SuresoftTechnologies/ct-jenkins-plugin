@@ -25,10 +25,21 @@ THE SOFTWARE.
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:c="/charts" xmlns:st="jelly:stapler">
   <c:trend-setup suffix="ctTestReport">
+    <div class="mb-3">
+      <input class="form-check-input" type="checkbox" value="" id="ct-test-report-y-axis-from-zero" />
+      <label class="form-check-label" for="ct-test-report-y-axis-from-zero">
+        Show test results from zero
+      </label>
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-bold">
+        General configuration
+      </label>
+    </div>
   </c:trend-setup>
 
   <c:trend-chart it="${from}" title="${%Test Result Trend}" enableLinks="true" configurationId="ctTestReport"/>
 
-  <st:adjunct includes="com.codescroll.plugins.controllertester.testresult.CTTestResultProjectAction.junit-trend-color-switcher" />
+  <st:adjunct includes="com.codescroll.plugins.controllertester.testresult.CTTestResultProjectAction.junit-trend-axis-switcher" />
 
 </j:jelly>
