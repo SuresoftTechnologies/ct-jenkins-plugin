@@ -99,7 +99,9 @@ public class Const {
 	public static final String HTML = "$HTML";
 	public static final String PDF = "$PDF";
 	
+	public static final String SYNCHRONIZE = "$SYNCHRONIZE";
 	public static final String ANALYSIS = "$ANALYSIS";
+	public static final String CREATE_TEST = "$CREATE_TEST";
 	public static final String RUN_TEST = "$RUN_TEST";
 	
 	// Json Key

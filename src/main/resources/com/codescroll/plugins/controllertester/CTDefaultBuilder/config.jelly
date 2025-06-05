@@ -49,6 +49,9 @@
 				</f:entry>
 			</f:nested>
 		</f:optionalBlock>
+		<f:entry title="${%test_creation_title}" field="createTest">
+			<f:checkbox></f:checkbox>
+		</f:entry>
 	</f:entry>
     
     <f:entry title="${%report_format_title}">

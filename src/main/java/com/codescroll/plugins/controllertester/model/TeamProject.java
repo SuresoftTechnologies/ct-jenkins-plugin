@@ -29,7 +29,7 @@ class TeamProject extends CTProject {
 	
 	@Override
 	public List<FilePath> getImportedSourceFiles() {
-		FilePath importedSourcePath = getImportedSourcePath(projectName);
+		FilePath importedSourcePath = getImportedSourcePath();
 		
 		try {
 			return importedSourcePath.listDirectories()
@@ -50,7 +50,7 @@ class TeamProject extends CTProject {
 		}
 	}
 
-	private FilePath getImportedSourcePath(String projectName) {
+	public FilePath getImportedSourcePath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL,
 				Const.ONE_ONE, Const.TEAM, Const.PROJECTS, projectName, Const.SOURCES));
 	}

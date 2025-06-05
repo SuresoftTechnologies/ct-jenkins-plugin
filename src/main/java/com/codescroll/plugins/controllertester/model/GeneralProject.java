@@ -7,7 +7,6 @@ import java.io.Reader;
 import java.util.Collections;
 import java.util.List;
 
-import org.apache.commons.lang.StringUtils;
 import org.jenkinsci.remoting.RoleChecker;
 
 import com.codescroll.plugins.controllertester.Command;

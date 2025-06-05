@@ -51,7 +51,7 @@ public class ResourceFileUtilTest {
 		projectEnv.put(Const.PDF, String.valueOf(true));
 		
 		// [테스트 대상] ini 파일 작성
-		ResourceFileUtil.writeIniInfo(new FilePath(workspace, INI_TEMPLATE_PATH), projectEnv, TestConst.PROJECT_NAME, true);
+		ResourceFileUtil.writeIniInfo(new FilePath(workspace, INI_TEMPLATE_PATH), projectEnv, TestConst.PROJECT_NAME, true, false, false, true);
 		
 		// oracle과 내용이 동일한지 확인
 		File oracleFile = new File(getClass().getResource(ORACLE_INI_PATH).getFile());

@@ -33,6 +33,7 @@ public abstract class CTProject {
 	 * 프로젝트의 소스코드 파일 목록을 반환한다. 
 	 */
 	public abstract List<FilePath> getImportedSourceFiles();
+	public abstract FilePath getImportedSourcePath() throws IOException, InterruptedException;
 	
 	public String getProjectName() {
 		return projectName;

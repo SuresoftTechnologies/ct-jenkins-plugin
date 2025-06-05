@@ -33,8 +33,10 @@ public class CommandHandler {
 		return new SyncSourceCommand(workspace, projectName, addedList, deletedList);
 	}
 	
-	public Command getIniExecutionCommand(EnvVars env, boolean selfHealing, boolean testExecution) {
-		ResourceFileUtil.writeIniInfo(getIniTemplateFile(), env, selfHealing ? getSelfHealedProjectName() : projectName, testExecution);
+	public Command getIniExecutionCommand(IniOption iniOption) {
+		ResourceFileUtil.writeIniInfo(getIniTemplateFile(), iniOption.envVars,
+				iniOption.selfHealing ? getSelfHealedProjectName() : projectName, iniOption.synchronize,
+				iniOption.analyze, iniOption.createTest, iniOption.testExecution);
 		return new IniExecutionCommand(workspace, getIniTemplateFile());
 	}
 	
@@ -52,5 +54,51 @@ public class CommandHandler {
 	
 	private String getSelfHealedProjectName() {
 		return projectName + SELF_HEALING_SUFFIX;
+	}
+	
+	public static class IniOption {
+		
+		private EnvVars envVars = new EnvVars();
+		private boolean selfHealing = false;
+		private boolean synchronize = false;
+		private boolean analyze = false;
+		private boolean createTest = false;
+		private boolean testExecution = false;
+		
+		public static IniOption getDefault() {
+			return new IniOption();
+		}
+		
+		public IniOption envVars(EnvVars envVars) {
+			this.envVars = envVars;
+			return this;
+		}
+		
+		public IniOption selfHealing() {
+			this.selfHealing = true;
+			return this;
+		}
+		
+		public IniOption synchronize() {
+			this.synchronize = true;
+			return this;
+		}
+		
+		public IniOption analyze() {
+			this.analyze = true;
+			return this;
+		}
+		
+		public IniOption createTest() {
+			this.createTest = true;
+			return this;
+		}
+		
+		public IniOption testExecution() {
+			this.testExecution = true;
+			return this;
+		}
+		
+		private IniOption() {}
 	}
 }

@@ -91,8 +91,6 @@ public class CTReportDir {
 	            hexString.append(String.format("%02x", b));
 	        }
 	
-	        System.out.println("파일 경로의 MD5 해시값: " + hexString.toString());
-	
 	        dis.close();
 	        return hexString.toString();
 		} catch (IOException e) {

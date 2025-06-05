@@ -17,6 +17,7 @@ import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardListBoxModel;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
 import com.codescroll.plugins.controllertester.command.CommandHandler;
+import com.codescroll.plugins.controllertester.command.CommandHandler.IniOption;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
 import com.codescroll.plugins.controllertester.model.CTProject;
 import com.codescroll.plugins.controllertester.model.GitInfo;
@@ -112,6 +113,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean selfHealing;
 	private boolean autoCommit;
 	private String retryCount;
+	private boolean createTest;
 	
 	// Report Format
 	private boolean htmlReport;
@@ -121,7 +123,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public CTDefaultBuilder(String projectOption, String localProjectPath, String localProjectMappingFilePath,
 			String projectName, boolean sourceCodeOption, String gitSourcePath, String gitSourceRootPath,
 			String gitSourceBranch, String credentialsId, boolean selfHealing, boolean autoCommit, String retryCount,
-			boolean htmlReport, boolean pdfReport) {
+			boolean createTest, boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.localProjectMappingFilePath = localProjectMappingFilePath;
@@ -134,6 +136,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.selfHealing = selfHealing;
 		this.autoCommit = autoCommit;
 		this.retryCount = retryCount;
+		this.createTest = createTest;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
 	}
@@ -150,6 +153,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public boolean isSelfHealing() { return selfHealing; }
 	public boolean isAutoCommit() { return autoCommit; }
 	public String getRetryCount() { return retryCount; }
+	public boolean isCreateTest() { return createTest; }
 	public boolean isHtmlReport() { return htmlReport; }
 	public boolean isPdfReport() { return pdfReport; }
 	
@@ -207,43 +211,70 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		// import project
 		commandExecutor.execute(ctProject.getImportProjectCommand());
 		
+		boolean canUseSynchronization = canUseSynchronization(new FilePath(workspace.getChannel(), env.get(Const.CTPATH)));
+		
 		if (sourceCodeOption) {
 			// clone sources from Git
 			listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_UPDATE_SOURCE_CODE, Const.BLANK));
 			GitInfo gitInfo = new GitInfo(gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 			GitRepositoryUtil.cloneSources(gitInfo, baseWorkpath.getTempSourcesPath(), run, env, listener);
 			
-			// compare project sources with new sources to get deleted files
-			List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
-			List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(baseWorkpath.getTempSourcesPath());
-			List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
-			
 			// update project sources to new sources
 			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
-			List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
-			GitRepositoryUtil.copyFilesKeyToValue(GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
-			
-			// compare project sources with new sources to get added files
-			List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
-			
-			if (!addedList.isEmpty() || !deletedList.isEmpty()) {
-				listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
-				commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
+			if (canUseSynchronization) {
+				FilePath targetSourcePath = ctProject.getImportedSourcePath().listDirectories().get(0);
+				targetSourcePath.deleteRecursive();
+				cloneGitSourcePath.copyRecursiveTo(targetSourcePath);
+			} else {				
+				// compare project sources with new sources to get deleted files
+				List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
+				List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(baseWorkpath.getTempSourcesPath());
+				List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
+				
+				List<FilePath> clonedSourceFilesWithRoot = PathFinder.findSourceFilesIn(cloneGitSourcePath);
+				GitRepositoryUtil.copyFilesKeyToValue(GitRepositoryUtil.getMappingFilePathPairs(importedSourceFiles, clonedSourceFilesWithRoot));
+				
+				// compare project sources with new sources to get added files
+				List<String> addedList = GitRepositoryUtil.getFilesOnlyInOriginals(clonedSourceFilesWithRoot, importedSourceFiles);
+				
+				if (!addedList.isEmpty() || !deletedList.isEmpty()) {
+					listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_SYNCHRONIZE_SOURCE_CODE, Const.BLANK));
+					commandExecutor.execute(commandHandler.getSyncSourceCommand(addedList, deletedList));
+				}
 			}
 		}
 		
-		// execute
 		listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_EXECUTE_TEST, Const.BLANK));
-		commandExecutor.execute(commandHandler.getIniExecutionCommand(env, false, true)); 
 		
 		// self-healing
 		if (selfHealing) {
+			IniOption executionOption = sourceCodeOption
+					? IniOption.getDefault().envVars(env).synchronize().analyze().testExecution()
+					: IniOption.getDefault().envVars(env).analyze().testExecution();
+			
+			// execute
+			commandExecutor.execute(commandHandler.getIniExecutionCommand(executionOption));
+			
+			// self-healing
 			commandExecutor.execute(commandHandler.getSelfHealingCommand(retryCount, autoCommit));
 
 			if (commandHandler.getSelfHealedProjectPath().exists()) {
-				commandExecutor.execute(commandHandler.getIniExecutionCommand(env, true, false));
+				commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env).selfHealing()));
 				run.addAction(new CTSelfHealingAction(workspace));
 			}
+			
+			if (createTest && canUseSynchronization) {
+				// 새로운 함수에 테스트를 만들기를 원하는 경우 셀프힐링까지 모두 완료된 상태에서 테스트를 생성하고 실행
+				commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env).createTest().testExecution()));
+			}
+		} else {
+			// 셀프 힐링을 하지 않는 경우, sync -> 분석 -> 테스트 생성 -> 실행 한 번에
+			IniOption executionOption = sourceCodeOption
+					? IniOption.getDefault().envVars(env).synchronize().analyze().testExecution()
+					: IniOption.getDefault().envVars(env).analyze().testExecution();
+			executionOption = createTest ? executionOption.createTest() : executionOption;
+			// execute
+			commandExecutor.execute(commandHandler.getIniExecutionCommand(executionOption));
 		}
 		
 		listener.getLogger().println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_PUBLISHING_RESULTS, Const.BLANK));
@@ -288,6 +319,30 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		if (project.getPublishersList().get(CTTestResultArchiver.class) == null) {
 			CTTestResultArchiver cTTestResultArchiver = new CTTestResultArchiver(TESTRESULT_PATTERN);
 			project.getPublishersList().add(cTTestResultArchiver);
+		}
+	}
+	
+	/**
+	 * @param ctPath
+	 * @return 2024.12 버전 이상인지 확인
+	 */
+	private boolean canUseSynchronization(FilePath ctPath) {
+		try {
+			FilePath pluginPath = new FilePath(ctPath, "plugins");
+			String utName = pluginPath.listDirectories().stream()
+					.map(pluginDirectory -> pluginDirectory.getName())
+					.filter(pluginDirectoryName -> pluginDirectoryName.startsWith("com.codescroll.ut_"))
+					.findAny()
+					.orElseThrow();
+			
+			String[] utVersion = (utName.split("_")[1]).split("\\.");
+			Integer majorVersion = Integer.valueOf(utVersion[0]);
+			Integer minorVersion = Integer.valueOf(utVersion[1]);
+			
+			return majorVersion >= 2025 || majorVersion == 2024 && minorVersion == 12;
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+			return false;
 		}
 	}
 	

@@ -43,9 +43,12 @@ public class ResourceFileUtil {
 		}
 	}
 	
-	public static void writeIniInfo(FilePath iniTemplateFile, EnvVars env, String projectName, boolean testExecution) {
+	public static void writeIniInfo(FilePath iniTemplateFile, EnvVars env, String projectName, boolean synchronize,
+			boolean analyze, boolean createTest, boolean testExecution) {
 		env.put(Const.NAME, projectName);
-		env.put(Const.ANALYSIS, String.valueOf(testExecution));
+		env.put(Const.SYNCHRONIZE, String.valueOf(synchronize));
+		env.put(Const.ANALYSIS, String.valueOf(analyze));
+		env.put(Const.CREATE_TEST, String.valueOf(createTest));
 		env.put(Const.RUN_TEST, String.valueOf(testExecution));
 		
 		writeIniInfo(iniTemplateFile, env);
@@ -55,7 +58,9 @@ public class ResourceFileUtil {
 	private static void writeIniInfo(FilePath iniTemplateFile, EnvVars env) {
 		Map<String, String> iniInfo = new HashMap<>();
 		iniInfo.put(Const.NAME, env.get(Const.NAME));
+		iniInfo.put(Const.SYNCHRONIZE, env.get(Const.SYNCHRONIZE));
 		iniInfo.put(Const.ANALYSIS, env.get(Const.ANALYSIS));
+		iniInfo.put(Const.CREATE_TEST, env.get(Const.CREATE_TEST));
 		iniInfo.put(Const.RUN_TEST, env.get(Const.RUN_TEST));
 		iniInfo.put(Const.OUTPUT_DIR, env.get(Const.OUTPUT_DIR));
 		iniInfo.put(Const.HTML, env.get(Const.HTML));

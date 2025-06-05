@@ -39,7 +39,7 @@ public class CTDefaultBuilderTest {
 		// Setting builder
 		CTDefaultBuilder newBuilder = new CTDefaultBuilder(GENERAL_PROJECT, C_DATA, PATH_MAPPING_FILE, PROJECT_TEST,
 				/* sourceCodeOption */true, GIT_URL, ROOT, BRANCH, ID, /* selfHealing */false, /* autoCommit */false,
-				COUNT_10, /* html */false, /* pdf */true);
+				COUNT_10, /* createTest */ false, /* html */false, /* pdf */true);
 		project.getBuildersList().add(newBuilder);
 		jenkins.submit(jenkins.createWebClient().getPage(project, CONFIGURE).getFormByName(CONFIG));
 		
@@ -57,6 +57,7 @@ public class CTDefaultBuilderTest {
 		assertThat(newBuilder.isSelfHealing()).isFalse();
 		assertThat(newBuilder.isAutoCommit()).isFalse();
 		assertThat(newBuilder.getRetryCount()).isEqualTo(COUNT_10);
+		assertThat(newBuilder.isCreateTest()).isFalse();
 		assertThat(newBuilder.isHtmlReport()).isFalse();
 		assertThat(newBuilder.isPdfReport()).isTrue();
 	}
