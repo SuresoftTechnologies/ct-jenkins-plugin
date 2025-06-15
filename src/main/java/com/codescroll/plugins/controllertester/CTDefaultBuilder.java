@@ -1,13 +1,17 @@
 package com.codescroll.plugins.controllertester;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import org.apache.commons.io.FileUtils;
 import org.jenkinsci.Symbol;
 import org.jenkinsci.plugins.gitclient.GitClient;
 import org.jenkinsci.plugins.gitclient.GitURIRequirementsBuilder;
+import org.jenkinsci.remoting.RoleChecker;
 import org.kohsuke.stapler.AncestorInPath;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
@@ -21,6 +25,7 @@ import com.codescroll.plugins.controllertester.command.CommandHandler.IniOption;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
 import com.codescroll.plugins.controllertester.model.CTProject;
 import com.codescroll.plugins.controllertester.model.GitInfo;
+import com.codescroll.plugins.controllertester.model.MappingFile;
 import com.codescroll.plugins.controllertester.testresult.CTTestResultArchiver;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
@@ -30,6 +35,7 @@ import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 import hudson.EnvVars;
 import hudson.Extension;
 import hudson.FilePath;
+import hudson.FilePath.FileCallable;
 import hudson.Launcher;
 import hudson.Util;
 import hudson.model.AbstractBuild;
@@ -41,6 +47,7 @@ import hudson.model.Result;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.model.queue.Tasks;
+import hudson.remoting.VirtualChannel;
 import hudson.security.ACL;
 import hudson.tasks.ArtifactArchiver;
 import hudson.tasks.BuildStepDescriptor;
@@ -199,8 +206,10 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 					.copyRecursiveTo(new FilePath(workspace.getChannel(), String.join(jenkinsGlobalParserConfigPath)));
 		}
 		
+		// 사용자가 입력한 mapping file 경로가 있을 경우 임시로 복사해둔 mapping file 경로를 사용
+		MappingFile resolvedMappingFile = new MappingFile(workspace, localProjectMappingFilePath);
 		CTProject ctProject = isGeneralProject(projectOption) ?
-				CTProject.create(workspace, localProjectPath, localProjectMappingFilePath) 
+				CTProject.create(workspace, localProjectPath, localProjectMappingFilePath.isBlank() ? localProjectMappingFilePath : resolvedMappingFile.getTempMappingFilePath().getRemote())
 				: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 		
 		CommandHandler commandHandler = ctProject.getCommandHandler();
@@ -222,12 +231,32 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			// update project sources to new sources
 			FilePath cloneGitSourcePath = new FilePath(baseWorkpath.getTempSourcesPath(), gitSourceRootPath);
 			if (canUseSynchronization) {
-				FilePath targetSourcePath = ctProject.getImportedSourcePath().listDirectories().get(0);
+				FilePath targetSourcePath = localProjectMappingFilePath.isBlank()
+						? ctProject.getImportedSourcePath().listDirectories().get(0)
+								: resolvedMappingFile.getTargetSourceRoot();
 				targetSourcePath.deleteRecursive();
 				cloneGitSourcePath.copyRecursiveTo(targetSourcePath);
 			} else {				
 				// compare project sources with new sources to get deleted files
-				List<FilePath> importedSourceFiles = ctProject.getImportedSourceFiles();
+				List<FilePath> importedSourceFiles = localProjectMappingFilePath.isBlank()
+						? ctProject.getImportedSourceFiles() // 소스 코드 포함해서 가져올 경우
+						: resolvedMappingFile.getTargetSourceRoot().act(new FileCallable<List<FilePath>>() {
+							private static final long serialVersionUID = 3547465400448009742L;
+
+							@Override
+							public List<FilePath> invoke(File file, VirtualChannel channel)
+									throws IOException, InterruptedException {
+								// mapping file을 쓰지 않는 경우, 대상 소스 루트의 모든 파일을 리스팅
+								return FileUtils.listFiles(file, null, true).stream()
+										.map(sourceFile -> new FilePath(file))
+										.collect(Collectors.toList());
+							}
+
+							@Override
+							public void checkRoles(RoleChecker checker) throws SecurityException {
+								// do nothing
+							}
+						});
 				List<FilePath> clonedSourceFiles = PathFinder.findSourceFilesIn(baseWorkpath.getTempSourcesPath());
 				List<String> deletedList = GitRepositoryUtil.getFilesOnlyInOriginals(importedSourceFiles, clonedSourceFiles);
 				

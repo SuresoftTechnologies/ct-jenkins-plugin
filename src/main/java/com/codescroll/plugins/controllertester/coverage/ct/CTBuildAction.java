@@ -31,7 +31,6 @@ import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageElement
 import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageElement.Type;
 import com.codescroll.plugins.controllertester.coverage.ct.model.CoverageObject;
 import com.codescroll.plugins.controllertester.coverage.ct.report.CoverageReport;
-import com.codescroll.plugins.controllertester.util.Const;
 
 import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.FilePath;
@@ -243,9 +242,7 @@ public final class CTBuildAction extends CoverageObject<CTBuildAction> implement
 		}
 
 		try {
-			getLogger().println("[Build Action] load report");
 			// Get the list of report files stored for this build
-			
 			List<FilePath> reports = getReports(this.getCTReport().getXmlFiles());
             InputStream[] streams = new InputStream[reports.size()];
             for (int i=0; i<reports.size(); i++) {
