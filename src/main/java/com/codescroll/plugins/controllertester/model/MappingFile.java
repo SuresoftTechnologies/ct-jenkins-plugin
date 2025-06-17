@@ -107,7 +107,7 @@ public class MappingFile {
         
         List<String> newMappingFileContents = oldMappingInfo.getCsvContents().stream()
 			    .map(str -> {
-			    	String[] columns = str.split(",");
+			    	String[] columns = str.split(",", -1);	// -1 옵션은 빈 문자열이 있는 컬럼도 포함시킴
 			        
 		            for (String userRootPath : sourceRoots) {
 						columns[2] = columns[2]
