@@ -2,6 +2,12 @@ package com.codescroll.plugins.controllertester.model;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -11,7 +17,12 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.codehaus.plexus.util.FileUtils;
+import org.jenkinsci.remoting.RoleChecker;
+
 import hudson.FilePath;
+import hudson.FilePath.FileCallable;
+import hudson.remoting.VirtualChannel;
 
 /**
  * 사용자가 입력한 매핑 파일을 파싱하고, 임시 경로에 파일을 복사해서 사용하도록 만든 모델
@@ -41,15 +52,14 @@ public class MappingFile {
 	private static final String TEMP_MAPPING_FILE_PATH = "ct/temp/PathMappingFile.csv";
 	private static final String TARGET_SOURCE_FILE_PATH = "ct/temp/root";
 
-	private FilePath originalMappingFilePath;
 	private FilePath tempMappingFilePath;
 	
 	private FilePath targetSourceRoot;
 
 	public MappingFile(FilePath workspace, String mappingFilePath) throws IOException, InterruptedException {
 		if (!mappingFilePath.isBlank()) {
-			this.originalMappingFilePath = new FilePath(new File(mappingFilePath));
 			this.tempMappingFilePath = new FilePath(workspace, TEMP_MAPPING_FILE_PATH);
+			tempMappingFilePath.act(new CopyFileCallable(mappingFilePath));
 			this.targetSourceRoot = new FilePath(workspace, TARGET_SOURCE_FILE_PATH);
 			
 			initializeMappingFileSettings();
@@ -58,7 +68,7 @@ public class MappingFile {
 	
 	protected void initializeMappingFileSettings() throws IOException, InterruptedException {
 		// csv 파일 파싱
-		MappingFileInfo oldCsvContents = parseCsvFile(originalMappingFilePath);
+		MappingFileInfo oldCsvContents = parseCsvFile(tempMappingFilePath);
 		Entry<List<String>, List<String>> newCsvContents = replaceCsvContents(oldCsvContents);
 		tempMappingFilePath.write(newCsvContents.getValue().stream().collect(Collectors.joining("\n")), "UTF-8");
 		
@@ -67,7 +77,7 @@ public class MappingFile {
 		 */
 		newCsvContents.getKey().forEach(originalSourceRoot -> {
 			try {
-				new FilePath(new File(originalSourceRoot)).copyRecursiveTo(targetSourceRoot);
+				targetSourceRoot.act(new CopyFileCallable(originalSourceRoot));
 			} catch (IOException | InterruptedException e) {
 				throw new RuntimeException("Failed to copy original source root: " + originalSourceRoot, e);
 			}
@@ -212,5 +222,57 @@ public class MappingFile {
 	
 	public FilePath getTempMappingFilePath() {
 		return tempMappingFilePath;
+	}
+	
+	/**
+	 * local에 있는 파일 혹은 디렉터리를 젠킨스 워크스페이스로 복사하는 Callable 클래스
+	 */
+	private static class CopyFileCallable implements FileCallable<Void> {
+
+		private static final long serialVersionUID = 3547465400448009742L;
+		
+		private String localPath;
+		
+		public CopyFileCallable(String localPath) {
+			this.localPath = localPath;
+		}
+
+		@Override
+		public Void invoke(File file, VirtualChannel channel) throws IOException, InterruptedException {
+			File source = new File(localPath);
+			if (source.isDirectory()) {
+				Path sourceDir = source.toPath();
+				Path targetDir = file.toPath();
+				Files.walkFileTree(sourceDir, new SimpleFileVisitor<Path>() {
+					@Override
+					public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+						// 대상 디렉터리 경로 생성
+						Path targetPath = targetDir.resolve(sourceDir.relativize(dir));
+						if (!Files.exists(targetPath)) {
+							Files.createDirectories(targetPath);
+						}
+						return FileVisitResult.CONTINUE;
+					}
+
+					@Override
+					public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+						// 파일 복사
+						Path targetPath = targetDir.resolve(sourceDir.relativize(file));
+						Files.copy(file, targetPath, StandardCopyOption.REPLACE_EXISTING);
+						return FileVisitResult.CONTINUE;
+					}
+				});
+			} else if (source.isFile()) {
+				FileUtils.copyFile(source, file);
+			} else {
+				throw new IOException("Source file does not exist: " + localPath);
+			}
+			return null;
+		}
+
+		@Override
+		public void checkRoles(RoleChecker checker) throws SecurityException {
+			// do nothing
+		}
 	}
 }
