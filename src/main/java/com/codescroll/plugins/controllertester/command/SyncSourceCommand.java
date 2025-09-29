@@ -29,7 +29,7 @@ class SyncSourceCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand(boolean isLinux) {
-		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
+		ArgumentListBuilder cmd = getExecutionCommandBuilder(isLinux, workspace);
 		cmd.add(Const.CMD_PROJECT, projectName, Const.CMD_SYNC_SOURCE, Const.CMD_O);
 		
 		String optionParam;

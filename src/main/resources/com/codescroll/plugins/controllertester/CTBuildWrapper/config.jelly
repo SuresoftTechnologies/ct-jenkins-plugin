@@ -16,18 +16,13 @@
 	<f:entry title="${%license_properties_title}" field="licenseOption">
 		<f:radio name="licenseOption" title="Node-locked" value="NODELOCKED" checked="${descriptor.globalLicenseOption == 'NODELOCKED'}">
 			<f:nested>
-				${%node_locked_description}
+			<f:entry title="${%node_locked_title}" field="licenseFilePath">
+				<f:textbox default="${descriptor.globalLicenseFilePath}"/>
+			</f:entry>
 			</f:nested>
 	    </f:radio>
 		<f:radio name="licenseOption" title="Floating" value="FLOATING" checked="${descriptor.globalLicenseOption == 'FLOATING'}">
 		    <f:nested>
-		    	<f:entry title="${%server_os_title}" field="serverOs">
-					<f:radio name="serverOs" title="Windows"
-						value="2" checked="${descriptor.globalServerOs == '2'}" />
-					<f:radio name="serverOs" title="Linux"
-						value="1" checked="${descriptor.globalServerOs == '1'}" />
-				</f:entry>
-		    
 		    	<f:entry title="${%server_ip_title}" field="serverIp">
 					<f:textbox default="${descriptor.globalServerIp}"/>
 				</f:entry>
