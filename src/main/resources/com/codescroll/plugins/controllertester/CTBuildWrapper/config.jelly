@@ -16,9 +16,9 @@
 	<f:entry title="${%license_properties_title}" field="licenseOption">
 		<f:radio name="licenseOption" title="Node-locked" value="NODELOCKED" checked="${descriptor.globalLicenseOption == 'NODELOCKED'}">
 			<f:nested>
-			<f:entry title="${%node_locked_title}" field="licenseFilePath">
-				<f:textbox default="${descriptor.globalLicenseFilePath}"/>
-			</f:entry>
+				<f:entry title="${%node_locked_title}" field="licenseFilePath">
+					<f:textbox default="${descriptor.globalLicenseFilePath}"/>
+				</f:entry>
 			</f:nested>
 	    </f:radio>
 		<f:radio name="licenseOption" title="Floating" value="FLOATING" checked="${descriptor.globalLicenseOption == 'FLOATING'}">
@@ -31,6 +31,29 @@
 					<f:textbox default="${descriptor.globalPort}"/>
 				</f:entry>
 		    </f:nested>
+	    </f:radio>
+	</f:entry>
+	
+	<f:entry title="${%ai_properties_title}" field="aiServiceOption">
+		<f:radio name="aiServiceOption" title="${%alira_title}" value="ALIRA" checked="${descriptor.globalAiServiceOption == 'ALIRA'}">
+			<f:nested>
+		    	<f:entry title="${%server_ip_title}" field="aliraIp">
+					<f:textbox default="${descriptor.globalAliraIp}"/>
+				</f:entry>
+				<f:entry title="${%port_title}" field="aliraPort">
+					<f:textbox default="${descriptor.globalAliraPort}"/>
+				</f:entry>
+		    </f:nested>
+	    </f:radio>
+		<f:radio name="aiServiceOption" title="${%openai_title}" value="OPENAI" checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
+		    <f:nested>
+				<f:entry title="${%openai_model_title}" field="openAiModel">
+					<f:select />
+				</f:entry>
+				<f:entry title="${%api_key_title}" field="openAiKey">
+					<f:textbox default="${descriptor.globalOpenAiKey}"/>
+				</f:entry>
+			</f:nested>
 	    </f:radio>
 	</f:entry>
 	

@@ -7,7 +7,9 @@ import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.StaplerRequest;
 
+import com.codescroll.plugins.controllertester.command.AIServerRegisterCommand;
 import com.codescroll.plugins.controllertester.command.LicenseRegisterCommand;
+import com.codescroll.plugins.controllertester.model.AIService;
 import com.codescroll.plugins.controllertester.util.Const;
 
 import hudson.EnvVars;
@@ -19,6 +21,7 @@ import hudson.model.AbstractProject;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.tasks.BuildWrapperDescriptor;
+import hudson.util.ListBoxModel;
 import jenkins.tasks.SimpleBuildWrapper;
 import net.sf.json.JSONObject;
 
@@ -40,9 +43,17 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	private String serverIp;
 	private String port;
 	
+	// AI
+	private String aiServiceOption;
+	private String aliraIp;
+	private String aliraPort;
+	private String openAiModel;
+	private String openAiKey;
+	
 	@DataBoundConstructor
 	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption,
-			String licenseFilePath, String serverIp, String port) {
+			String licenseFilePath, String serverIp, String port, String aiServiceOption, String aliraIp,
+			String aliraPort, String openAiModel, String openAiKey) {
 		this.ctPath = ctPath;
 		this.teamAddress = Util.fixNull(teamAddress);
 		this.teamPort = Util.fixNull(teamPort);
@@ -50,9 +61,15 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		this.licenseFilePath = Util.fixNull(licenseFilePath);
 		this.serverIp = Util.fixNull(serverIp);
 		this.port = Util.fixNull(port);
+		this.aiServiceOption = Util.fixNull(aiServiceOption);
+		this.aliraIp = Util.fixNull(aliraIp);
+		this.aliraPort = Util.fixNull(aliraPort);
+		this.openAiModel = Util.fixNull(openAiModel);
+		this.openAiKey = Util.fixNull(openAiKey);
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
-		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, licenseFilePath, serverIp, port);
+		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, licenseFilePath, serverIp, port,
+				aiServiceOption, aliraIp, aliraPort, openAiModel, openAiKey);
 	}
 
 	public String getCtPath() { return ctPath; }
@@ -62,6 +79,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	public String getLicenseFilePath() { return licenseFilePath; }
 	public String getServerIp() { return serverIp; }
 	public String getPort() { return port; }
+	public String getAiServiceOption() { return aiServiceOption; }
+	public String getAliraIp() { return aliraIp; }
+	public String getAliraPort() { return aliraPort; }
+	public String getOpenAiModel() { return openAiModel; }
+	public String getOpenAiKey() { return openAiKey; }
 
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
@@ -89,6 +111,20 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			break;
 		}
 		}
+		
+		// register AI server
+		switch (AIService.valueOf(globalDescriptor.getGlobalAiServiceOption())) {
+		case ALIRA: {
+			commandExecutor.execute(new AIServerRegisterCommand(workspace, globalDescriptor.getGlobalAliraIp(),
+					globalDescriptor.getGlobalAliraPort()));
+			break;
+		}
+		case OPENAI: {
+			commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
+					globalDescriptor.getGlobalOpenAiModel(), globalDescriptor.getGlobalOpenAiKey()));
+			break;
+		}
+		}
 	}
 	
 	@Symbol("ctEnvironment")
@@ -107,13 +143,22 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		private String globalLicenseFilePath;
 		private String globalServerIp;
 		private String globalPort;
+		
+		// AI
+		private String globalAiServiceOption;
+		private String globalAliraIp;
+		private String globalAliraPort;
+		private String globalOpenAiModel;
+		private String globalOpenAiKey;
 
 		public DescriptorImpl() {
 			load();
 		}
 
 		public void setGlobal(String globalCtPath, String globalTeamAddress, String globalTeamPort,
-				String globalLicenseOption, String globalLicenseFilePath, String globalServerIp, String globalPort) {
+				String globalLicenseOption, String globalLicenseFilePath, String globalServerIp, String globalPort,
+				String globalAiServiceOption, String globalAliraIp, String globalAliraPort, String globalOpenAiModel,
+				String globalOpenAiKey) {
 			this.globalCtPath = globalCtPath;
 			this.globalTeamAddress = globalTeamAddress;
 			this.globalTeamPort = globalTeamPort;
@@ -121,6 +166,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			this.globalLicenseFilePath = globalLicenseFilePath;
 			this.globalServerIp = globalServerIp;
 			this.globalPort = globalPort;
+			this.globalAiServiceOption = globalAiServiceOption;
+			this.globalAliraIp = globalAliraIp;
+			this.globalAliraPort = globalAliraPort;
+			this.globalOpenAiModel = globalOpenAiModel;
+			this.globalOpenAiKey = globalOpenAiKey;
 			save();
 		}
 
@@ -131,6 +181,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalLicenseFilePath() { return globalLicenseFilePath; }
 		public String getGlobalServerIp() { return globalServerIp; }		
 		public String getGlobalPort() { return globalPort; }
+		public String getGlobalAiServiceOption() { return globalAiServiceOption; }
+		public String getGlobalAliraIp() { return globalAliraIp; }
+		public String getGlobalAliraPort() { return globalAliraPort; }
+		public String getGlobalOpenAiModel() { return globalOpenAiModel; }
+		public String getGlobalOpenAiKey() { return globalOpenAiKey; }
 
 		@Override
 		public boolean configure(StaplerRequest req, JSONObject json) throws FormException {
@@ -141,8 +196,28 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalServerIp = json.has("globalServerIp") ? json.getString("globalServerIp") : null;
 			globalPort = json.has("globalPort") ? json.getString("globalPort") : null;
 			globalLicenseOption= json.has("globalLicenseOption") ? json.getString("globalLicenseOption") : "NODELOCKED";
+			globalAiServiceOption = json.has("globalAiServiceOption") ? json.getString("globalAiServiceOption") : "ALIRA";
+			globalAliraIp = json.has("globalAliraIp") ? json.getString("globalAliraIp") : null;
+			globalAliraPort = json.has("globalAliraPort") ? json.getString("globalAliraPort") : null;
+			globalOpenAiModel = json.has("globalOpenAiModel") ? json.getString("globalOpenAiModel") : null;
+			globalOpenAiKey = json.has("globalOpenAiKey") ? json.getString("globalOpenAiKey") : null;
 			save();
 			return super.configure(req, json);
+		}
+		
+		/**
+		 * 전역 설정용
+		 */
+		public ListBoxModel doFillGlobalOpenAiModelItems() {
+			return doFillOpenAiModelItems();
+		}
+		
+		public ListBoxModel doFillOpenAiModelItems() {
+			ListBoxModel items = new ListBoxModel();
+			for (String model : AIService.OPENAI.getModels()) {
+				items.add(model);
+			}
+			return items;
 		}
 		
 		@Override

@@ -36,6 +36,29 @@
 		    </f:radio>
 		</f:entry>
 		
+		<f:entry title="${%ai_properties_title}" field="globalAiServiceOption">
+			<f:radio name="globalAiServiceOption" title="${%alira_title}" value="ALIRA" checked="${descriptor.globalAiServiceOption == 'ALIRA'}">
+				<f:nested>
+			    	<f:entry title="${%server_ip_title}" field="globalAliraIp">
+						<f:textbox default="${descriptor.globalAliraIp}"/>
+					</f:entry>
+					<f:entry title="${%port_title}" field="globalAliraPort">
+						<f:textbox default="${descriptor.globalAliraPort}"/>
+					</f:entry>
+			    </f:nested>
+		    </f:radio>
+			<f:radio name="globalAiServiceOption" title="${%openai_title}" value="OPENAI" checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
+			    <f:nested>
+					<f:entry title="${%openai_model_title}" field="globalOpenAiModel">
+						<f:select />
+					</f:entry>
+					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
+						<f:textbox default="${descriptor.globalOpenAiKey}"/>
+					</f:entry>
+				</f:nested>
+		    </f:radio>
+		</f:entry>
+		
 	</f:section>
 	
 </j:jelly>

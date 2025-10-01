@@ -67,6 +67,11 @@ public class Const {
 	public static final String CMD_PORT = "--port";
 	public static final String CMD_PATH = "--path";
 	
+	public static final String CMD_AI = "--ai";
+	public static final String CMD_SERVICE = "--service";
+	public static final String CMD_MODEL = "--model";
+	public static final String CMD_API_KEY = "--api-key";
+	
 	public static final String CMD_INI = "--ini";
 	
 	public static final String CMD_IMPORT = "--import";
