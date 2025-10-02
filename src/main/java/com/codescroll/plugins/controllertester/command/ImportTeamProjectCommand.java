@@ -22,7 +22,7 @@ class ImportTeamProjectCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand(boolean isLinux) {
-		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
+		ArgumentListBuilder cmd = getExecutionCommandBuilder(isLinux, workspace);
 		cmd.add(Const.CMD_IMPORT_TEAM_PROJECT, Const.CMD_O);
 		
 		String optionParam = String.join(Const.BLANK, 

@@ -30,7 +30,6 @@ import com.codescroll.plugins.controllertester.testresult.CTTestResultArchiver;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
 import com.codescroll.plugins.controllertester.util.PathFinder;
-import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 
 import hudson.EnvVars;
 import hudson.Extension;
@@ -170,12 +169,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		
 		listener.getLogger().println(this.toString());
 		
-		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
 		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
 		
 		baseWorkpath.initWorkspace();
-		
-		ResourceFileUtil.writeLicenseInfo(baseWorkpath.getFloatingLicensePath(), env);
 
 		if (run.getParent() instanceof FreeStyleProject) {			
 			// typecast Run to AbstractBuild -> make possible to add publishers to a project
@@ -213,6 +209,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 				: CTProject.create(workspace, projectName, env.get(Const.TEAM_ADDRESS), env.get(Const.TEAM_PORT));
 		
 		CommandHandler commandHandler = ctProject.getCommandHandler();
+		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
 		
 		// set ini
 		configureIni(env, ctProject.getProjectName(), baseWorkpath.getReportPath());

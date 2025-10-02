@@ -18,7 +18,7 @@ class IniExecutionCommand implements Command {
 	
 	@Override
 	public ArgumentListBuilder getCommand(boolean isLinux) {
-		ArgumentListBuilder cmd = getCommandBuilder(isLinux, workspace);
+		ArgumentListBuilder cmd = getExecutionCommandBuilder(isLinux, workspace);
 		
 		cmd.add(Const.CMD_INI, Const.CMD_O, iniTemplateFile.getRemote());
 		

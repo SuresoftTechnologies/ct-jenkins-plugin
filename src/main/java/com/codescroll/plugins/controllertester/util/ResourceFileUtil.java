@@ -14,9 +14,7 @@ import hudson.Util;
 
 public class ResourceFileUtil {
 	
-	private static final String CSUT_LIC_PROPERTIES = "csut_lic.properties";
 	private static final String INI_RESOURCE_PATH = "/ini/sample_cli.ini";
-	private static final String FLOATING_LICENSE_RESOURCE_PATH = "/lic/csut_lic.properties";
 
 	private static class ResourceInfo {
 		
@@ -68,20 +66,6 @@ public class ResourceFileUtil {
 
 		ResourceInfo iniResourceInfo = new ResourceInfo(INI_RESOURCE_PATH, iniTemplateFile, iniInfo);
 		writeResource(iniResourceInfo);
-	}
-
-	// 라이선스 쓰기
-	public static void writeLicenseInfo(FilePath floatingLicensePath, EnvVars env) {
-		Map<String, String> licInfo = new HashMap<>();
-		licInfo.put(Const.SERVER_IP, env.get(Const.SERVER_IP));
-		licInfo.put(Const.SERVER_OS, env.get(Const.SERVER_OS));
-		licInfo.put(Const.PORT, env.get(Const.PORT));
-		licInfo.put(Const.LICENSE_TYPE, env.get(Const.LICENSE_TYPE));
-
-		FilePath licFilePath = new FilePath(floatingLicensePath, CSUT_LIC_PROPERTIES);
-		ResourceInfo licResourceInfo = new ResourceInfo(FLOATING_LICENSE_RESOURCE_PATH, licFilePath, licInfo);
-		writeResource(licResourceInfo);
-
 	}
 
 	// 리소스 파일 작성 후 복사

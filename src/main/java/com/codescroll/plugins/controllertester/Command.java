@@ -12,11 +12,32 @@ public interface Command {
 	
 	abstract String getErrorMessage();
 
-	default ArgumentListBuilder getCommandBuilder(boolean isLinux, FilePath workspace) {
+	/**
+	 * -c, --configure
+	 */
+	default ArgumentListBuilder getConfigurationCommandBuilder(boolean isLinux, FilePath workspace) {
+		FilePath globalPath = new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL));
+
+		ArgumentListBuilder cmd = getBaseCommandBuilder(isLinux).add(Const.CMD_G, globalPath.getRemote(), Const.CMD_C);
+
+		return cmd;
+	}
+
+	/**
+	 * -e, -execute
+	 */
+	default ArgumentListBuilder getExecutionCommandBuilder(boolean isLinux, FilePath workspace) {
 		
 		FilePath ctWorkspacePath = new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.CTWORKSPACE));
 		FilePath globalPath = new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL));
 		
+		ArgumentListBuilder cmd = getBaseCommandBuilder(isLinux).add(Const.CMD_G, globalPath.getRemote(), Const.CMD_E,
+				Const.CMD_W, ctWorkspacePath.getRemote());
+
+		return cmd;
+	}
+	
+	private ArgumentListBuilder getBaseCommandBuilder(boolean isLinux) {
 		ArgumentListBuilder cmd;
 		if (isLinux) {			
 			cmd = new ArgumentListBuilder(Const.CMD_DOT_CSC);
@@ -28,9 +49,6 @@ public interface Command {
 		if (!systemLang.equals(Const.KO)) {
 			cmd.add(Const.CMD_NL, Const.CMD_EN_US);
 		}
-		
-		cmd.add(Const.CMD_G, globalPath.getRemote(), Const.CMD_E, Const.CMD_W, ctWorkspacePath.getRemote());
-		
 		return cmd;
 	}
 	

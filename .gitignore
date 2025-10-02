@@ -39,4 +39,4 @@ local.properties
 .recommenders
 binary/
 output_classes/
-test/
+test/ct

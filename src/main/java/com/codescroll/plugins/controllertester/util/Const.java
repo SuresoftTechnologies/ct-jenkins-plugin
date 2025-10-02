@@ -56,14 +56,25 @@ public class Const {
 	public static final String CMD_NL = "-nl";
 	public static final String CMD_EN_US = "en_us";
 	public static final String CMD_G = "-g";
+	public static final String CMD_C = "-c";
 	public static final String CMD_E = "-e";
 	public static final String CMD_W = "-w";
 	public static final String CMD_O = "-O";
 	public static final String CMD_PROJECT = "-p";
+		
+	public static final String CMD_LICENSE = "--license";
+	public static final String CMD_IP = "--ip";
+	public static final String CMD_PORT = "--port";
+	public static final String CMD_PATH = "--path";
+	
+	public static final String CMD_AI = "--ai";
+	public static final String CMD_SERVICE = "--service";
+	public static final String CMD_MODEL = "--model";
+	public static final String CMD_API_KEY = "--api-key";
+	
 	public static final String CMD_INI = "--ini";
 	
 	public static final String CMD_IMPORT = "--import";
-	public static final String CMD_PATH = "--path";
 	public static final String CMD_MAPPING_FILE_PATH = "--mapping-file";
 	public static final String CMD_INCLUDE_SRC = "--include-src";
 	public static final String CMD_INCLUDE_TCH = "--include-tch";
@@ -75,7 +86,6 @@ public class Const {
 	public static final String CMD_IMPORT_TEAM_PROJECT = "--import-team-project";
 	public static final String CMD_PROJECT_NAME = "--project-name";
 	public static final String CMD_ADDRESS = "--address";
-	public static final String CMD_PORT = "--port";
 	public static final String CMD_RUN_WITH_COMMIT = "--run-test-with-commit";
 	
 	public static final String CMD_SELF_HEALING = "--self-healing";
@@ -89,8 +99,8 @@ public class Const {
 	public static final String TEAM_ADDRESS = "$TEAM_ADDRESS";
 	public static final String TEAM_PORT = "$TEAM_PORT";
 	
+	public static final String LICENSE_FILE_PATH = "$LICENSE_FILE_PATH";
 	public static final String SERVER_IP = "$SERVER_IP";
-	public static final String SERVER_OS = "$SERVER_OS";
 	public static final String PORT = "$PORT";
 	public static final String LICENSE_TYPE = "$LICENSE_TYPE";
 	

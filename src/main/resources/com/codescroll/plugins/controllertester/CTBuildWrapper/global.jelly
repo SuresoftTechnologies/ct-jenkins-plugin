@@ -18,18 +18,13 @@
 		<f:entry title="${%license_properties_title}" field="globalLicenseOption">
 			<f:radio name="globalLicenseOption" title="Node-locked" value="NODELOCKED" checked="${instance.globalLicenseOption == 'NODELOCKED'}">
 				<f:nested>
-					${%node_locked_description}
+					<f:entry title="${%node_locked_title}" field="globalLicenseFilePath">
+						<f:textbox default="${descriptor.globalLicenseFilePath}"/>
+					</f:entry>
 				</f:nested>
 		    </f:radio>
 			<f:radio name="globalLicenseOption" title="Floating" value="FLOATING" checked="${instance.globalLicenseOption == 'FLOATING'}">
 			    <f:nested>
-			    	<f:entry title="${%server_os_title}" field="globalServerOs">
-						<f:radio name="globalServerOs" title="Windows"
-							value="2" checked="${instance.globalServerOs == '2'}" />
-						<f:radio name="globalServerOs" title="Linux"
-							value="1" checked="${instance.globalServerOs == '1'}" />
-					</f:entry>
-			    
 			    	<f:entry title="${%server_ip_title}" field="globalServerIp">
 						<f:textbox />
 					</f:entry>
@@ -38,6 +33,29 @@
 						<f:textbox />
 					</f:entry>
 			    </f:nested>
+		    </f:radio>
+		</f:entry>
+		
+		<f:entry title="${%ai_properties_title}" field="globalAiServiceOption">
+			<f:radio name="globalAiServiceOption" title="${%alira_title}" value="ALIRA" checked="${descriptor.globalAiServiceOption == 'ALIRA'}">
+				<f:nested>
+			    	<f:entry title="${%server_ip_title}" field="globalAliraIp">
+						<f:textbox default="${descriptor.globalAliraIp}"/>
+					</f:entry>
+					<f:entry title="${%port_title}" field="globalAliraPort">
+						<f:textbox default="${descriptor.globalAliraPort}"/>
+					</f:entry>
+			    </f:nested>
+		    </f:radio>
+			<f:radio name="globalAiServiceOption" title="${%openai_title}" value="OPENAI" checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
+			    <f:nested>
+					<f:entry title="${%openai_model_title}" field="globalOpenAiModel">
+						<f:select />
+					</f:entry>
+					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
+						<f:textbox default="${descriptor.globalOpenAiKey}"/>
+					</f:entry>
+				</f:nested>
 		    </f:radio>
 		</f:entry>
 		
