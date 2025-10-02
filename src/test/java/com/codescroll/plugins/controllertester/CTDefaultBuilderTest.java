@@ -26,6 +26,7 @@ public class CTDefaultBuilderTest {
 	private static final String BRANCH = "branch";
 	private static final String ID = "id";
 	private static final String COUNT_10 = "10";
+	private static final String COUNT_5 = "5";
 	
 	/**
 	 * 빌드 스텝 상에서 jelly를 통한 form 제출이 정상적으로 이루어지는지 확인하는 테스트
@@ -39,12 +40,12 @@ public class CTDefaultBuilderTest {
 		// Setting builder
 		CTDefaultBuilder newBuilder = new CTDefaultBuilder(GENERAL_PROJECT, C_DATA, PATH_MAPPING_FILE, PROJECT_TEST,
 				/* sourceCodeOption */true, GIT_URL, ROOT, BRANCH, ID, /* selfHealing */false, /* autoCommit */false,
-				COUNT_10, /* createTest */ false, /* html */false, /* pdf */true);
+				COUNT_10, /* createTest */ false, /* codeBasedSelfHealing */ true,
+				/* codeBasedSelfHealingRetryCount */ COUNT_5, /* html */false, /* pdf */true);
 		project.getBuildersList().add(newBuilder);
 		jenkins.submit(jenkins.createWebClient().getPage(project, CONFIGURE).getFormByName(CONFIG));
 		
 		// checking the submitted form for builder
-		
 		assertThat(newBuilder.getProjectOption()).isEqualTo(GENERAL_PROJECT);
 		assertThat(newBuilder.getLocalProjectPath()).isEqualTo(C_DATA);
 		assertThat(newBuilder.getLocalProjectMappingFilePath()).isEqualTo(PATH_MAPPING_FILE);
@@ -58,6 +59,8 @@ public class CTDefaultBuilderTest {
 		assertThat(newBuilder.isAutoCommit()).isFalse();
 		assertThat(newBuilder.getRetryCount()).isEqualTo(COUNT_10);
 		assertThat(newBuilder.isCreateTest()).isFalse();
+		assertThat(newBuilder.isCodeBasedSelfHealing()).isTrue();
+		assertThat(newBuilder.getCodeBasedSelfHealingRetryCount()).isEqualTo(COUNT_5);
 		assertThat(newBuilder.isHtmlReport()).isFalse();
 		assertThat(newBuilder.isPdfReport()).isTrue();
 	}
