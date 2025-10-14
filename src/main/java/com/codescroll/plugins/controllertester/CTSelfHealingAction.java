@@ -4,9 +4,13 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
+import com.codescroll.plugins.controllertester.ai.model.SummaryItem;
+import com.codescroll.plugins.controllertester.ai.model.SummaryKey;
 import com.codescroll.plugins.controllertester.model.ResourceMap.FaultInjectionResource;
 import com.codescroll.plugins.controllertester.model.ResourceMap.GlobalVariableResource;
 import com.codescroll.plugins.controllertester.model.ResourceMap.TestResource;
@@ -18,8 +22,10 @@ import com.codescroll.plugins.controllertester.util.Const;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 
 import hudson.FilePath;
 import hudson.model.Run;
@@ -30,10 +36,12 @@ public class CTSelfHealingAction implements RunAction2 {
 	private transient Run run;
 	private final SelfHealingResult selfHealingResult;
 	private final TestResult testResult;
+	private final AISelfHealingResult aiSelfHealingResult;
 	
 	public CTSelfHealingAction(FilePath workspace) {
 		this.selfHealingResult = getMostSuccessfulSelfHealingResult(workspace);
 		this.testResult = getTestResult(workspace);
+		this.aiSelfHealingResult = getAISelfHealingResult(workspace);
 	}
 
 	public Run getRun() { 
@@ -48,9 +56,13 @@ public class CTSelfHealingAction implements RunAction2 {
 		return testResult;
 	}
 	
+	public AISelfHealingResult getAiSelfHealingResult() {
+		return aiSelfHealingResult;
+	}
+	
 	@Override
 	public String getIconFileName() {
-		if (selfHealingResult != null) {			
+		if (selfHealingResult != null || aiSelfHealingResult != null) {			
 			return "/plugin/ct-jenkins-plugin/icons/jenkins_self_healing_summary.png";
 		}
 		return null;
@@ -63,7 +75,7 @@ public class CTSelfHealingAction implements RunAction2 {
 
 	@Override
 	public String getUrlName() {
-		if (selfHealingResult != null) {			
+		if (selfHealingResult != null || aiSelfHealingResult != null) {
 			return "self-healing";
 		}
 		return null;
@@ -81,6 +93,13 @@ public class CTSelfHealingAction implements RunAction2 {
 	
 	private SelfHealingResult getMostSuccessfulSelfHealingResult(FilePath workspace) {
 		FilePath jsonFilePath = new FilePath(workspace, Const.SELF_HEALING_RESULT_JSON);
+		try {
+			if (!jsonFilePath.exists()) {
+				return null;
+			}
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+		}
 		
 		SelfHealingResult maxSuccessTrial = null;
 		int maxSuccessValue = Integer.MIN_VALUE;
@@ -114,10 +133,30 @@ public class CTSelfHealingAction implements RunAction2 {
 	
 	private TestResult getTestResult(FilePath workspace) {
 		FilePath resultJson = new FilePath(workspace, Const.TEST_RESULT_JSON);
-		Gson gson = new GsonBuilder().registerTypeAdapter(TestResultType.class, new TestResultTypeAdapter()).create();
+		try {
+			if (resultJson.exists()) {			
+				Gson gson = new GsonBuilder().registerTypeAdapter(TestResultType.class, new TestResultTypeAdapter()).create();
+				
+				try (Reader reader = new InputStreamReader(resultJson.read())) {
+					return gson.fromJson(reader, TestResult.class);
+				}
+			}
+		} catch (JsonSyntaxException | JsonIOException | IOException | InterruptedException e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+	
+	private AISelfHealingResult getAISelfHealingResult(FilePath workspace) {
+		FilePath resultJson = new FilePath(workspace, Const.AI_SELF_HEALING_RESULT_CTSON);
 		
-		try (Reader reader = new InputStreamReader(resultJson.read())) {
-			return gson.fromJson(reader, TestResult.class);
+		try {
+			if (!resultJson.exists()) {
+				return null;
+			}
+			try (Reader reader = new InputStreamReader(resultJson.read())) {
+				return new Gson().fromJson(reader, AISelfHealingResult.class);
+			}
 		} catch (IOException | InterruptedException e) {
 			e.printStackTrace();
 		}
@@ -175,5 +214,46 @@ public class CTSelfHealingAction implements RunAction2 {
 			.stream()
 			.map(TestResource::getTestName)
 			.collect(Collectors.joining(Const.COMMA_SPACE));
+	}
+	
+	public List<String> getAIResultSummary() {
+		return aiSelfHealingResult.getSummaryContents().getSummary()
+				.stream()
+				.map(summary -> summary.getKey().getTitle() + ": " + summary.getValue())
+				.collect(Collectors.toList());
+	}
+	
+	public List<String> getAICoverageSummary() {
+		return aiSelfHealingResult.getSummaryContents().getTotalCoverage()
+				.stream()
+				.map(coverage -> coverage.getKey().getTitle() + ": " + coverage.getValue())
+				.collect(Collectors.toList());
+	}
+	
+	public List<String> getSuccessfulCodeBasedTests() {
+		return getCodeBasedTests(SummaryKey.SUCCESS);
+	}
+	
+	public List<String> getFailedCodeBasedTests() {
+		return getCodeBasedTests(SummaryKey.FAILURE);
+	}
+	
+	public List<String> getCompileErrorCodeBasedTests() {
+		return getCodeBasedTests(SummaryKey.COMPILE_ERROR);
+	}
+	
+	private List<String> getCodeBasedTests(SummaryKey summaryKey) {
+		SummaryItem summaryItem = aiSelfHealingResult.getSummaryContents().getSummary().stream()
+				.filter(summary -> summary.getKey().equals(summaryKey))
+				.findFirst()
+				.orElse(null);
+
+		if (summaryItem != null) {
+			return summaryItem.getSourceContent().getLinks()
+					.stream()
+					.map(link -> link.getSource())
+					.collect(Collectors.toList());
+		}
+		return List.of();
 	}
 }

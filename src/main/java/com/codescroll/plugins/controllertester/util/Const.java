@@ -118,6 +118,7 @@ public class Const {
 	public static final String SELF_HEALING_RESULT_JSON = "self-healing/self-healing_result.json";
 	public static final String TEST_RESULT_JSON = "self-healing/test_result.json";
 	public static final String KEY_SELF_HEALING_TRIAL_LIST = "selfHealingTrialList";
+	public static final String AI_SELF_HEALING_RESULT_CTSON = "SelfHealingResults.ctson";
 		
 	private Const() {}
 }
