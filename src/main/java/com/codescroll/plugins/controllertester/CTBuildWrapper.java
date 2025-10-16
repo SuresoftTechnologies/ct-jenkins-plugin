@@ -7,9 +7,9 @@ import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.StaplerRequest;
 
+import com.codescroll.plugins.controllertester.ai.model.AIService;
 import com.codescroll.plugins.controllertester.command.AIServerRegisterCommand;
 import com.codescroll.plugins.controllertester.command.LicenseRegisterCommand;
-import com.codescroll.plugins.controllertester.model.AIService;
 import com.codescroll.plugins.controllertester.util.Const;
 
 import hudson.EnvVars;
@@ -87,7 +87,9 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
-			EnvVars initialEnvironment) throws IOException, InterruptedException {		
+			EnvVars initialEnvironment) throws IOException, InterruptedException {	
+		new BaseWorkPath(workspace).initWorkspace();
+		
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		
 		context.env(Const.CTPATH, globalDescriptor.getGlobalCtPath());
@@ -113,17 +115,20 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		}
 		
 		// register AI server
-		switch (AIService.valueOf(globalDescriptor.getGlobalAiServiceOption())) {
-		case ALIRA: {
-			commandExecutor.execute(new AIServerRegisterCommand(workspace, globalDescriptor.getGlobalAliraIp(),
-					globalDescriptor.getGlobalAliraPort()));
-			break;
-		}
-		case OPENAI: {
-			commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
-					globalDescriptor.getGlobalOpenAiModel(), globalDescriptor.getGlobalOpenAiKey()));
-			break;
-		}
+		String globalAiServiceOption = globalDescriptor.getGlobalAiServiceOption();
+		if (globalAiServiceOption != null) {			
+			switch (AIService.valueOf(globalAiServiceOption)) {
+			case ALIRA: {
+				commandExecutor.execute(new AIServerRegisterCommand(workspace, globalDescriptor.getGlobalAliraIp(),
+						globalDescriptor.getGlobalAliraPort()));
+				break;
+			}
+			case OPENAI: {
+				commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
+						globalDescriptor.getGlobalOpenAiModel(), globalDescriptor.getGlobalOpenAiKey()));
+				break;
+			}
+			}
 		}
 	}
 	

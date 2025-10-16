@@ -170,8 +170,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		listener.getLogger().println(this.toString());
 		
 		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
-		
-		baseWorkpath.initWorkspace();
 
 		if (run.getParent() instanceof FreeStyleProject) {			
 			// typecast Run to AbstractBuild -> make possible to add publishers to a project
