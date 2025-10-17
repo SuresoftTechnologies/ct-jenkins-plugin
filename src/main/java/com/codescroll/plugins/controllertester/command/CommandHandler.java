@@ -44,6 +44,10 @@ public class CommandHandler {
 		return new SelfHealingCommand(workspace, projectName, retryCount, autoCommit);
 	}
 	
+	public Command getAISelfHealingCommand(String retryCount) {
+		return new AISelfHealingCommand(workspace, projectName, retryCount);
+	}
+	
 	public FilePath getSelfHealedProjectPath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.CTWORKSPACE, getSelfHealedProjectName()));
 	}

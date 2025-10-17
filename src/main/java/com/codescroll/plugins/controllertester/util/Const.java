@@ -92,6 +92,11 @@ public class Const {
 	public static final String CMD_RETRY_COUNT = "--retry";
 	public static final String CMD_AUTO_COMMIT = "--auto-commit";
 	public static final String CMD_RESULT_PATH = "--result-path";
+		
+	public static final String CMD_CODEBASED_SELF_HEALING = "--codebased-self-healing";
+	
+	public static final String CMD_RESULT_FILE_PATH = "--result-file-path";
+	public static final String CMD_EXPORT_TESTS = "--export-tests";
 	
 	// replace constant
 	public static final String CTPATH = "$CTPATH";
@@ -118,7 +123,12 @@ public class Const {
 	public static final String SELF_HEALING_RESULT_JSON = "self-healing/self-healing_result.json";
 	public static final String TEST_RESULT_JSON = "self-healing/test_result.json";
 	public static final String KEY_SELF_HEALING_TRIAL_LIST = "selfHealingTrialList";
-	public static final String AI_SELF_HEALING_RESULT_CTSON = "SelfHealingResults.ctson";
+	
+	public static final String AI_RESULT = "ai-result";
+	public static final String AI_SELF_HEALING_RESULT_CTSON =  AI_RESULT + "/SelfHealingResults.ctson";	
+	public static final String AI_TEST_EXPORT_PATH = AI_RESULT + "/code-based-tests";
+
+	public static final String AI_TEST_GENERATION_RESULT_CTSON = AI_RESULT + "/TestGenerationResults.ctson";
 		
 	private Const() {}
 }

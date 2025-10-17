@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.io.FileUtils;
 import org.jenkinsci.remoting.RoleChecker;
 
+import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
 import com.codescroll.plugins.controllertester.buildoption.AISettingOption;
 import com.codescroll.plugins.controllertester.buildoption.TestSettingOption;
 import com.codescroll.plugins.controllertester.buildoption.ProjectSettingOption;
@@ -21,6 +22,7 @@ import com.codescroll.plugins.controllertester.model.MappingFile;
 import com.codescroll.plugins.controllertester.util.CTVersionValidator;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.GitRepositoryUtil;
+import com.codescroll.plugins.controllertester.util.AIUtil;
 import com.codescroll.plugins.controllertester.util.CTLogger;
 import com.codescroll.plugins.controllertester.util.PathFinder;
 
@@ -185,12 +187,22 @@ public class DefaultBuildPerformer {
 			commandExecutor.execute(commandHandler.getIniExecutionCommand(executionOption));
 		}
 
+		// AI self-healing
+		AISelfHealingResult aiSelfHealingResult = null;
 		if (aiSettingOption.isCodeBasedSelfHealing()) {
-//			commandExecutor.execute(commandHandler.getAISelfHealingCommand(aiSettingOption.getCodeBasedSelfHealingRetryCount()));
+			aiSelfHealingResult = AIUtil.getAISelfHealingResult(workspace);
+			commandExecutor.execute(commandHandler.getAISelfHealingCommand(aiSettingOption.getCodeBasedSelfHealingRetryCount()));
+
+			// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
+			AIUtil.refineAndCompressExportedTests(workspace.child(Const.AI_TEST_EXPORT_PATH), aiSelfHealingResult);
 		}
 		
 		if (testSettingOption.isSelfHealing() || aiSettingOption.isCodeBasedSelfHealing()) {
-			run.addAction(new CTSelfHealingAction(workspace));
+			// 최종 결과 리포트 생성
+			commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env)));
+			
+			CTSelfHealingAction a = new CTSelfHealingAction(workspace, aiSelfHealingResult);
+			run.addAction(a);
 		}
 	}
 

@@ -25,6 +25,7 @@ public class BaseWorkPath {
 			getReportPath().mkdirs();
 			getTempSourcesPath().mkdirs();
 			getCtWorkspacePath().mkdirs();
+			getAiResultPath().mkdirs();
 		} catch (IOException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
@@ -51,5 +52,9 @@ public class BaseWorkPath {
 	
 	public FilePath getCtWorkspacePath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.CTWORKSPACE));
+	}
+	
+	public FilePath getAiResultPath() {
+		return new FilePath(workspace, Const.AI_TEST_EXPORT_PATH);
 	}
 }

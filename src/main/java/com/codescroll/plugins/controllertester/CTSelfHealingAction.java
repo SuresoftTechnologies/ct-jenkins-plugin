@@ -38,10 +38,10 @@ public class CTSelfHealingAction implements RunAction2 {
 	private final TestResult testResult;
 	private final AISelfHealingResult aiSelfHealingResult;
 	
-	public CTSelfHealingAction(FilePath workspace) {
+	public CTSelfHealingAction(FilePath workspace, AISelfHealingResult aiSelfHealingResult) {
 		this.selfHealingResult = getMostSuccessfulSelfHealingResult(workspace);
 		this.testResult = getTestResult(workspace);
-		this.aiSelfHealingResult = getAISelfHealingResult(workspace);
+		this.aiSelfHealingResult = aiSelfHealingResult;
 	}
 
 	public Run getRun() { 
@@ -144,23 +144,6 @@ public class CTSelfHealingAction implements RunAction2 {
 		} catch (JsonSyntaxException | JsonIOException | IOException | InterruptedException e) {
 			e.printStackTrace();
 		}
-		return null;
-	}
-	
-	private AISelfHealingResult getAISelfHealingResult(FilePath workspace) {
-		FilePath resultJson = new FilePath(workspace, Const.AI_SELF_HEALING_RESULT_CTSON);
-		
-		try {
-			if (!resultJson.exists()) {
-				return null;
-			}
-			try (Reader reader = new InputStreamReader(resultJson.read())) {
-				return new Gson().fromJson(reader, AISelfHealingResult.class);
-			}
-		} catch (IOException | InterruptedException e) {
-			e.printStackTrace();
-		}
-		
 		return null;
 	}
 	
