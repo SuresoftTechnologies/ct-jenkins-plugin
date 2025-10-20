@@ -95,6 +95,10 @@ public class Const {
 		
 	public static final String CMD_CODEBASED_SELF_HEALING = "--codebased-self-healing";
 	
+	public static final String CMD_CREATE_CODEBASED_TESTS = "--create-codebased-tests";
+	public static final String CMD_ALL_FUNCTIONS = "--all-functions";
+	public static final String CMD_COVERAGE = "--coverage";
+	
 	public static final String CMD_RESULT_FILE_PATH = "--result-file-path";
 	public static final String CMD_EXPORT_TESTS = "--export-tests";
 	
@@ -126,9 +130,9 @@ public class Const {
 	
 	public static final String AI_RESULT = "ai-result";
 	public static final String AI_SELF_HEALING_RESULT_CTSON =  AI_RESULT + "/SelfHealingResults.ctson";	
+	public static final String AI_TEST_CREATION_RESULT_CTSON = AI_RESULT + "/TestGenerationResults.ctson";
 	public static final String AI_TEST_EXPORT_PATH = AI_RESULT + "/code-based-tests";
 
-	public static final String AI_TEST_GENERATION_RESULT_CTSON = AI_RESULT + "/TestGenerationResults.ctson";
 		
 	private Const() {}
 }

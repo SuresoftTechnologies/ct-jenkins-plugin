@@ -47,6 +47,10 @@ public class CommandHandler {
 	public Command getAISelfHealingCommand(String retryCount) {
 		return new AISelfHealingCommand(workspace, projectName, retryCount);
 	}
+
+	public Command getAITestCreationCommand(String coverageGoal, String retryCount) {
+		return new AITestCreationCommand(workspace, projectName, coverageGoal, retryCount);
+	}
 	
 	public FilePath getSelfHealedProjectPath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.CTWORKSPACE, getSelfHealedProjectName()));

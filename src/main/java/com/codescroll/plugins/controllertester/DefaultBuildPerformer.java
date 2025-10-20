@@ -196,15 +196,17 @@ public class DefaultBuildPerformer {
 		if (aiSettingOption.isCodeBasedSelfHealing()) {
 			aiSelfHealingResult = AIUtil.getAISelfHealingResult(workspace);
 			commandExecutor.execute(commandHandler.getAISelfHealingCommand(aiSettingOption.getCodeBasedSelfHealingRetryCount()));
-
+		}
+		
+		if (aiSettingOption.isCodeBasedSelfHealing() || aiSettingOption.isCodeBasedTestCreation()) {
 			// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
 			AIUtil.refineAndCompressExportedTests(workspace.child(Const.AI_TEST_EXPORT_PATH), aiSelfHealingResult);
+			// 최종 결과 리포트 생성
+			commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env)));
 		}
 		
 		if (testSettingOption.isSelfHealing() || aiSettingOption.isCodeBasedSelfHealing()) {
-			// 최종 결과 리포트 생성
-			commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env)));
-			
+			// 셀프 힐링 결과 액션 추가
 			CTSelfHealingAction a = new CTSelfHealingAction(workspace, aiSelfHealingResult);
 			run.addAction(a);
 		}
