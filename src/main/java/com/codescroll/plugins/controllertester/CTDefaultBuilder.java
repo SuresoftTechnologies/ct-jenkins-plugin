@@ -91,6 +91,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	// AI Assistant
 	private boolean codeBasedSelfHealing;
 	private String codeBasedSelfHealingRetryCount;
+	private boolean codeBasedTestCreation;
+	private String codeBasedTestCoverageGoal;
+	private String codeBasedTestRetryCount;
 	
 	// Report Format
 	private boolean htmlReport;
@@ -100,8 +103,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public CTDefaultBuilder(String projectOption, String localProjectPath, String localProjectMappingFilePath,
 			String projectName, boolean sourceCodeOption, String gitSourcePath, String gitSourceRootPath,
 			String gitSourceBranch, String credentialsId, boolean selfHealing, boolean autoCommit, String retryCount,
-			boolean createTest, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount, boolean htmlReport,
-			boolean pdfReport) {
+			boolean createTest, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount, 
+			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount, 
+			boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.localProjectMappingFilePath = localProjectMappingFilePath;
@@ -117,6 +121,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.createTest = createTest;
 		this.codeBasedSelfHealing = codeBasedSelfHealing;
 		this.codeBasedSelfHealingRetryCount = codeBasedSelfHealingRetryCount;
+		this.codeBasedTestCreation = codeBasedTestCreation;
+		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
+		this.codeBasedTestRetryCount = codeBasedTestRetryCount;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
 	}
@@ -136,6 +143,9 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public boolean isCreateTest() { return createTest; }
 	public boolean isCodeBasedSelfHealing() { return codeBasedSelfHealing; }
 	public String getCodeBasedSelfHealingRetryCount() { return codeBasedSelfHealingRetryCount; }
+	public boolean isCodeBasedTestCreation() { return codeBasedTestCreation; }
+	public String getCodeBasedTestCoverageGoal() { return codeBasedTestCoverageGoal; }
+	public String getCodeBasedTestRetryCount() { return codeBasedTestRetryCount; }
 	public boolean isHtmlReport() { return htmlReport; }
 	public boolean isPdfReport() { return pdfReport; }
 	
@@ -161,7 +171,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		ProjectSettingOption projectSettingOption = new ProjectSettingOption(projectOption, projectName, localProjectPath, localProjectMappingFilePath);
 		SourceCodeSettingOption sourceCodeSettingOption = new SourceCodeSettingOption(sourceCodeOption, gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		TestSettingOption generalSelfHealingOption = new TestSettingOption(selfHealing, retryCount, autoCommit, createTest);
-		AISettingOption aiSettingOption = new AISettingOption(codeBasedSelfHealing, codeBasedSelfHealingRetryCount);
+		AISettingOption aiSettingOption = new AISettingOption(codeBasedSelfHealing, codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount);
 		ReportOption reportOption = new ReportOption(htmlReport, pdfReport);
 		
 		DefaultBuildPerformer defaultBuildPerformer = new DefaultBuildPerformer(

@@ -64,6 +64,16 @@
 				</f:entry>
 			</f:nested>
 		</f:optionalBlock>
+		<f:optionalBlock title="${%code_based_creation_title}" field="codeBasedTestCreation" inline="true">
+		    <f:nested>
+		        <f:entry title="${%code_based_creation_coverage_goal_title}" field="codeBasedTestCoverageGoal">
+		            <f:number min="1" max="100" default="80" style="width: 100px;"></f:number>
+		        </f:entry>
+		        <f:entry title="${%retry_count_title}" field="codeBasedTestRetryCount">
+		            <f:number min="1" max="5" default="3" style="width: 100px;"></f:number>
+		        </f:entry>
+		    </f:nested>
+		</f:optionalBlock>
 	</f:entry>
     
     <f:entry title="${%report_format_title}">

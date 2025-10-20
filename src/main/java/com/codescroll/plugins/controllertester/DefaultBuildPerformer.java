@@ -64,14 +64,18 @@ public class DefaultBuildPerformer {
 					sourceCodeSettingOption.getGitSourceBranch(), testSettingOption.isSelfHealing(),
 					testSettingOption.isAutoCommit(), testSettingOption.getRetryCount(),
 					aiSettingOption.isCodeBasedSelfHealing(), aiSettingOption.getCodeBasedSelfHealingRetryCount(),
-					reportOption.isHtmlReport(), reportOption.isPdfReport());
+					aiSettingOption.isCodeBasedTestCreation(), aiSettingOption.getCodeBasedTestCoverageGoal(),
+					aiSettingOption.getCodeBasedTestRetryCount(), reportOption.isHtmlReport(),
+					reportOption.isPdfReport());
 		} else {
 			logger.logBuildSummary(projectSettingOption.getProjectName(), sourceCodeSettingOption.isSourceCodeOption(),
 					sourceCodeSettingOption.getGitSourcePath(), sourceCodeSettingOption.getGitSourceRootPath(),
 					sourceCodeSettingOption.getGitSourceBranch(), testSettingOption.isSelfHealing(),
 					testSettingOption.isAutoCommit(), testSettingOption.getRetryCount(),
 					aiSettingOption.isCodeBasedSelfHealing(), aiSettingOption.getCodeBasedSelfHealingRetryCount(),
-					reportOption.isHtmlReport(), reportOption.isPdfReport());
+					aiSettingOption.isCodeBasedTestCreation(), aiSettingOption.getCodeBasedTestCoverageGoal(),
+					aiSettingOption.getCodeBasedTestRetryCount(), reportOption.isHtmlReport(),
+					reportOption.isPdfReport());
 		}
 
 		// 사용자가 입력한 mapping file 경로가 있을 경우 임시로 복사해둔 mapping file 경로를 사용
