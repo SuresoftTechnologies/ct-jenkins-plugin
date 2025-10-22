@@ -4,9 +4,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.codescroll.plugins.controllertester.ai.AIResult;
 import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
+import com.codescroll.plugins.controllertester.ai.model.AITestCreationResult;
 import com.google.gson.Gson;
 
 import hudson.FilePath;
@@ -31,16 +34,31 @@ public class AIUtil {
 
 		return null;
 	}
+
+	public static AITestCreationResult getAITestCreationResult(FilePath workspace) {
+		FilePath resultJson = new FilePath(workspace, Const.AI_TEST_CREATION_RESULT_CTSON);
+		try {
+			if (!resultJson.exists()) {
+				return null;
+			}
+			try (Reader reader = new InputStreamReader(resultJson.read())) {
+				return new Gson().fromJson(reader, AITestCreationResult.class);
+			}
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
 	
 	/**
 	 * 결과 인터페이스에 포함된 파일만 내보낸 테스트에서 남기고 지워준 뒤 압축하는 유틸
 	 * @param testExportedDir ai-result/code-based-tests
-	 * @param aiResult
-	 * @return
+	 * @param aiResults
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
-	public static void refineAndCompressExportedTests(FilePath testExportedDir, AIResult aiResult)
+	public static void refineAndCompressExportedTests(FilePath testExportedDir, Set<AIResult> aiResults)
 			throws IOException, InterruptedException {
 		List<String> neededFiles = aiResults.stream()
 				.flatMap(aiResult -> aiResult.getAllResultFileNames().stream())

@@ -2,13 +2,18 @@ package com.codescroll.plugins.controllertester;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
 import org.jenkinsci.remoting.RoleChecker;
 
+import com.codescroll.plugins.controllertester.ai.AIResult;
+import com.codescroll.plugins.controllertester.ai.AIResultAction;
 import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
+import com.codescroll.plugins.controllertester.ai.model.AITestCreationResult;
 import com.codescroll.plugins.controllertester.buildoption.AISettingOption;
 import com.codescroll.plugins.controllertester.buildoption.TestSettingOption;
 import com.codescroll.plugins.controllertester.buildoption.ProjectSettingOption;
@@ -193,16 +198,36 @@ public class DefaultBuildPerformer {
 			commandExecutor.execute(commandHandler.getIniExecutionCommand(executionOption));
 		}
 
+		Set<AIResult> aiResults = new HashSet<>();
+		
 		// AI self-healing
 		AISelfHealingResult aiSelfHealingResult = null;
 		if (aiSettingOption.isCodeBasedSelfHealing()) {
-			aiSelfHealingResult = AIUtil.getAISelfHealingResult(workspace);
 			commandExecutor.execute(commandHandler.getAISelfHealingCommand(aiSettingOption.getCodeBasedSelfHealingRetryCount()));
+			aiSelfHealingResult = AIUtil.getAISelfHealingResult(workspace);
+			if (aiSelfHealingResult != null) {
+				aiResults.add(aiSelfHealingResult);
+			}
 		}
 		
-		if (aiSettingOption.isCodeBasedSelfHealing() || aiSettingOption.isCodeBasedTestCreation()) {
+		// AI-based test generation
+		AITestCreationResult aiTestCreationResult = null;
+		if (aiSettingOption.isCodeBasedTestCreation()) {
+		    commandExecutor.execute(commandHandler.getAITestCreationCommand(
+		            aiSettingOption.getCodeBasedTestCoverageGoal(),
+		            aiSettingOption.getCodeBasedTestRetryCount()));
+		    aiTestCreationResult = AIUtil.getAITestCreationResult(workspace);
+		    if (aiTestCreationResult != null) {
+                aiResults.add(aiTestCreationResult);
+		    }
+		}
+		
+		if (aiTestCreationResult != null || aiSelfHealingResult != null) {
+			run.addAction(new AIResultAction(aiTestCreationResult, aiSelfHealingResult));
+
 			// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
-			AIUtil.refineAndCompressExportedTests(workspace.child(Const.AI_TEST_EXPORT_PATH), aiSelfHealingResult);
+			AIUtil.refineAndCompressExportedTests(workspace.child(Const.AI_TEST_EXPORT_PATH), aiResults);
+			
 			// 최종 결과 리포트 생성
 			commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env)));
 		}
