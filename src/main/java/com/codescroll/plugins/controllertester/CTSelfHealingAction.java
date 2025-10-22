@@ -8,9 +8,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
-import com.codescroll.plugins.controllertester.ai.model.SummaryItem;
-import com.codescroll.plugins.controllertester.ai.model.SummaryKey;
 import com.codescroll.plugins.controllertester.model.ResourceMap.FaultInjectionResource;
 import com.codescroll.plugins.controllertester.model.ResourceMap.GlobalVariableResource;
 import com.codescroll.plugins.controllertester.model.ResourceMap.TestResource;
@@ -36,12 +33,10 @@ public class CTSelfHealingAction implements RunAction2 {
 	private transient Run run;
 	private final SelfHealingResult selfHealingResult;
 	private final TestResult testResult;
-	private final AISelfHealingResult aiSelfHealingResult;
 	
-	public CTSelfHealingAction(FilePath workspace, AISelfHealingResult aiSelfHealingResult) {
+	public CTSelfHealingAction(FilePath workspace) {
 		this.selfHealingResult = getMostSuccessfulSelfHealingResult(workspace);
 		this.testResult = getTestResult(workspace);
-		this.aiSelfHealingResult = aiSelfHealingResult;
 	}
 
 	public Run getRun() { 
@@ -56,13 +51,9 @@ public class CTSelfHealingAction implements RunAction2 {
 		return testResult;
 	}
 	
-	public AISelfHealingResult getAiSelfHealingResult() {
-		return aiSelfHealingResult;
-	}
-	
 	@Override
 	public String getIconFileName() {
-		if (selfHealingResult != null || aiSelfHealingResult != null) {			
+		if (selfHealingResult != null) {			
 			return "/plugin/ct-jenkins-plugin/icons/jenkins_self_healing_summary.png";
 		}
 		return null;
@@ -75,7 +66,7 @@ public class CTSelfHealingAction implements RunAction2 {
 
 	@Override
 	public String getUrlName() {
-		if (selfHealingResult != null || aiSelfHealingResult != null) {
+		if (selfHealingResult != null) {
 			return "self-healing";
 		}
 		return null;
@@ -197,46 +188,5 @@ public class CTSelfHealingAction implements RunAction2 {
 			.stream()
 			.map(TestResource::getTestName)
 			.collect(Collectors.joining(Const.COMMA_SPACE));
-	}
-	
-	public List<String> getAIResultSummary() {
-		return aiSelfHealingResult.getSummaryContents().getSummary()
-				.stream()
-				.map(summary -> summary.getKey().getTitle() + ": " + summary.getValue())
-				.collect(Collectors.toList());
-	}
-	
-	public List<String> getAICoverageSummary() {
-		return aiSelfHealingResult.getSummaryContents().getTotalCoverage()
-				.stream()
-				.map(coverage -> coverage.getKey().getTitle() + ": " + coverage.getValue())
-				.collect(Collectors.toList());
-	}
-	
-	public List<String> getSuccessfulCodeBasedTests() {
-		return getCodeBasedTests(SummaryKey.SUCCESS);
-	}
-	
-	public List<String> getFailedCodeBasedTests() {
-		return getCodeBasedTests(SummaryKey.FAILURE);
-	}
-	
-	public List<String> getCompileErrorCodeBasedTests() {
-		return getCodeBasedTests(SummaryKey.COMPILE_ERROR);
-	}
-	
-	private List<String> getCodeBasedTests(SummaryKey summaryKey) {
-		SummaryItem summaryItem = aiSelfHealingResult.getSummaryContents().getSummary().stream()
-				.filter(summary -> summary.getKey().equals(summaryKey))
-				.findFirst()
-				.orElse(null);
-
-		if (summaryItem != null) {
-			return summaryItem.getSourceContent().getLinks()
-					.stream()
-					.map(link -> link.getSource())
-					.collect(Collectors.toList());
-		}
-		return List.of();
 	}
 }

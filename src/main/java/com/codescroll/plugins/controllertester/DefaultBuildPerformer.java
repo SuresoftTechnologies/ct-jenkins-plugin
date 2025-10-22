@@ -181,6 +181,8 @@ public class DefaultBuildPerformer {
 				commandExecutor.execute(commandHandler
 						.getIniExecutionCommand(IniOption.getDefault().envVars(env).createTest().testExecution()));
 			}
+			// 셀프 힐링 결과 액션 추가
+			run.addAction(new CTSelfHealingAction(workspace));
 		} else {
 			// 셀프 힐링을 하지 않는 경우, sync -> 분석 -> 테스트 생성 -> 실행 한 번에
 			IniOption executionOption = sourceCodeSettingOption.isSourceCodeOption()
@@ -205,11 +207,6 @@ public class DefaultBuildPerformer {
 			commandExecutor.execute(commandHandler.getIniExecutionCommand(IniOption.getDefault().envVars(env)));
 		}
 		
-		if (testSettingOption.isSelfHealing() || aiSettingOption.isCodeBasedSelfHealing()) {
-			// 셀프 힐링 결과 액션 추가
-			CTSelfHealingAction a = new CTSelfHealingAction(workspace, aiSelfHealingResult);
-			run.addAction(a);
-		}
 	}
 
 	private boolean isGeneralProject(String projectOption) {

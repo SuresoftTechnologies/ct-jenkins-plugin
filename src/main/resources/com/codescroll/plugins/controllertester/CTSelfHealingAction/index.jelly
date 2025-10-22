@@ -138,45 +138,6 @@
 					<p class="indent">• ${it.getTests()}</p>
 				</div>
 			</j:if>
-			
-			<br/><br/>
-			
-			<!-- AI Self Healing Result-->
-			<div class="${it.aiSelfHealingResult == null ? 'hidden' : ''}">
-				<h3>${%aiResult}</h3>
-
-				<j:if test="${it.aiSelfHealingResult.summaryContents != null and it.aiSelfHealingResult.summaryContents.summary != null}">
-					<!-- Summary -->
-					<h4>${%summary}</h4>
-					<j:forEach var="item" items="${it.getAIResultSummary()}">
-						<p class="indent">• ${item}</p>
-					</j:forEach>
-					
-					<!-- Coverage -->
-					<h4>${%coverage}</h4>
-					<j:forEach var="item" items="${it.getAICoverageSummary()}">
-						<p class="indent">• ${item}</p>
-					</j:forEach>
-					
-					<!-- Successful File List -->
-					<h4>${%successfulCodeBasedTest}</h4>
-					<j:forEach var="item" items="${it.getSuccessfulCodeBasedTests()}">
-						<p class="indent">• ${item}</p>
-					</j:forEach>
-	
-					<!-- Failed File List -->
-					<h4>${%failedCodeBasedTest}</h4>
-					<j:forEach var="item" items="${it.getFailedCodeBasedTests()}">
-						<p class="indent">• ${item}</p>
-					</j:forEach>
-					
-					<!-- Compile-Error File List -->
-					<h4>${%errorCodeBasedTest}</h4>
-					<j:forEach var="item" items="${it.getCompileErrorCodeBasedTests()}">
-						<p class="indent">• ${item}</p>
-					</j:forEach>
-				</j:if>
-			</div>
         </l:main-panel>
     </l:layout>
 	
