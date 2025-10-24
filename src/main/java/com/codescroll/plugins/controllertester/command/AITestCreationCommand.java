@@ -30,8 +30,8 @@ public class AITestCreationCommand implements Command {
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_CREATE_CODEBASED_TESTS,
 				Const.CMD_ALL_FUNCTIONS,
-				Const.CMD_COVERAGE, wrapSingleQuote(coverage),
-				Const.CMD_RETRY_COUNT, wrapSingleQuote(retryCount), 
+				Const.CMD_STATEMENT_COVERAGE_GOAL, wrapSingleQuote(coverage),
+				Const.CMD_MAX_RETRY_COUNT, wrapSingleQuote(retryCount), 
 				Const.CMD_RESULT_FILE_PATH, wrapSingleQuote(resultFilePath.getRemote()),
 				Const.CMD_EXPORT_TESTS, wrapSingleQuote(exportTestPath.getRemote()))
 			.trim();
