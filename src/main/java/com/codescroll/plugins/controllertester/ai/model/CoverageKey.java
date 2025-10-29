@@ -4,7 +4,6 @@ import com.codescroll.plugins.controllertester.Messages;
 
 public enum CoverageKey {
 	
-	TARGET_COVERAGE(Messages.CoverageKey_TargetCoverage()), 
 	INIT_COVERAGE(Messages.CoverageKey_InitialCoverage()),
 	FINAL_COVERAGE(Messages.CoverageKey_FinalCoverage());
 

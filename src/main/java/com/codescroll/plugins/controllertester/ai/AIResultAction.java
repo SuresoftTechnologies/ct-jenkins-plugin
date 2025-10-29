@@ -66,6 +66,13 @@ public class AIResultAction implements RunAction2 {
 		this.run = run;
 	}
 	
+	public List<String> getAISettingSummary() {
+		return aiTestCreationResult.getSummaryContents().getSettings()
+				.stream()
+				.map(setting -> setting.getKey().getTitle() + ": " + setting.getValue())
+				.collect(Collectors.toList());
+	}
+	
 	public List<String> getAICreationResultSummary() {
 		return aiTestCreationResult.getSummaryContents().getSummary()
 				.stream()
