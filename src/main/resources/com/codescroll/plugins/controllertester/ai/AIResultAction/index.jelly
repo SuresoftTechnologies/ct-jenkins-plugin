@@ -67,7 +67,7 @@
 		
 						<!-- Failed File List -->
 						<j:if test="${!it.getFailedCodeBasedCreationTests().isEmpty()}">
-							<h4>${%failedTests}</h4>
+							<h4>${%failedCoverageTests}</h4>
 							<j:forEach var="item" items="${it.getFailedCodeBasedCreationTests()}">
 								<p class="indent">• ${item}</p>
 							</j:forEach>
@@ -106,7 +106,7 @@
 		
 						<!-- Failed File List -->
 						<j:if test="${!it.getFailedCodeBasedSelfHealingTests().isEmpty()}">
-							<h4>${%selfHealingFailures}</h4>
+							<h4>${%failedTests}</h4>
 							<j:forEach var="item" items="${it.getFailedCodeBasedSelfHealingTests()}">
 								<p class="indent">• ${item}</p>
 							</j:forEach>
