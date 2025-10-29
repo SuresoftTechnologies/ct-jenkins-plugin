@@ -24,21 +24,17 @@ class GeneralProject extends CTProject {
 
 	private static final String PROJECT_NAME = "PROJECT_NAME";
 	private String localProjectPath;
-	private String localMappingFilePath;
+	private MappingFile localMappingFile;
 	
-	public GeneralProject(FilePath workspace, String projectPath) throws IOException, InterruptedException {
-		this(workspace, projectPath, Const.EMPTY);
-	}
-	
-	public GeneralProject(FilePath workspace, String localProjectPath, String localMappingFilePath) throws IOException, InterruptedException {
+	public GeneralProject(FilePath workspace, String localProjectPath, MappingFile localMappingFile) throws IOException, InterruptedException {
 		super(workspace, workspace.act(new GetProjectNameFromCtMacro(localProjectPath)));
 		this.localProjectPath = localProjectPath;
-		this.localMappingFilePath = localMappingFilePath;
+		this.localMappingFile = localMappingFile;
 	}
 	
 	@Override
 	public Command getImportProjectCommand() {
-		return getCommandHandler().getImportGeneralProjectCommand(localProjectPath, localMappingFilePath);
+		return getCommandHandler().getImportGeneralProjectCommand(localProjectPath, localMappingFile);
 	}
 	
 	@Override
@@ -54,10 +50,15 @@ class GeneralProject extends CTProject {
 		return Collections.emptyList();
 	}
 	
+	@Override
 	public FilePath getImportedSourcePath() throws IOException, InterruptedException {
-		FilePath importPath = new FilePath(workspace,
-				String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.IMPORTED));
-		return new FilePath(importPath.listDirectories().get(0), Const.SOURCES);
+		if (localMappingFile == null) {			
+			FilePath importPath = new FilePath(workspace,
+					String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.IMPORTED));
+			return new FilePath(importPath.listDirectories().get(0), Const.SOURCES);
+		} else {
+			return localMappingFile.getTargetSourceRoot();
+		}
 	}
 	
 	/**

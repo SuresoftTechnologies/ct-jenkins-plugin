@@ -1,6 +1,14 @@
 package com.codescroll.plugins.controllertester.util;
 
 import java.io.PrintStream;
+import java.util.Map;
+
+import com.codescroll.plugins.controllertester.buildoption.AIExecutionOption;
+import com.codescroll.plugins.controllertester.buildoption.IBuildOption;
+import com.codescroll.plugins.controllertester.buildoption.ProjectSettingOption;
+import com.codescroll.plugins.controllertester.buildoption.ReportOption;
+import com.codescroll.plugins.controllertester.buildoption.SourceCodeUpdateOption;
+import com.codescroll.plugins.controllertester.buildoption.TestExecutionOption;
 
 public class CTLogger {
 	
@@ -37,38 +45,15 @@ public class CTLogger {
 		this.printStream = printStream;
 	}
 	
-	/**
-	 * 일반 프로젝트
-	 */
-	public void logBuildSummary(String localProjectPath, String localProjectMappingFilePath, boolean sourceCodeOption,
-			String gitSourcePath, String gitSourceRootPath, String gitSourceBranch, boolean selfHealing,
-			boolean autoCommit, String retryCount, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount,
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount,
-			boolean htmlReport, boolean pdfReport) {
-		logBuildSummary(true, null, localProjectPath, localProjectMappingFilePath, sourceCodeOption, gitSourcePath,
-				gitSourceRootPath, gitSourceBranch, selfHealing, autoCommit, retryCount, codeBasedSelfHealing,
-				codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount, htmlReport, pdfReport);
-	}
-	
-	/**
-	 * 팀 프로젝트
-	 */
-	public void logBuildSummary(String projectName, boolean sourceCodeOption, String gitSourcePath,
-			String gitSourceRootPath, String gitSourceBranch, boolean selfHealing, boolean autoCommit,
-			String retryCount, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount, 
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount, 
-			boolean htmlReport, boolean pdfReport) {
-		logBuildSummary(false, projectName, null, null, sourceCodeOption, gitSourcePath, gitSourceRootPath,
-				gitSourceBranch, selfHealing, autoCommit, retryCount, codeBasedSelfHealing,
-				codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount, htmlReport, pdfReport);
-	}
-	
-	public void logBuildSummary(boolean isGeneralProject, String projectName, String localProjectPath,
-			String localProjectMappingFilePath, boolean sourceCodeOption, String gitSourcePath,
-			String gitSourceRootPath, String gitSourceBranch, boolean selfHealing, boolean autoCommit,
-			String retryCount, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount, 
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount, 
-			boolean htmlReport, boolean pdfReport) {
+	public void logBuildSummary(Map<Class<? extends IBuildOption>, IBuildOption> buildOptionsMap) {
+		ProjectSettingOption projectSettingOption = (ProjectSettingOption) buildOptionsMap.get(ProjectSettingOption.class);
+		SourceCodeUpdateOption sourceCodeSettingOption = (SourceCodeUpdateOption) buildOptionsMap.get(SourceCodeUpdateOption.class);
+		TestExecutionOption testSettingOption = (TestExecutionOption) buildOptionsMap.get(TestExecutionOption.class);
+		AIExecutionOption aiSettingOption = (AIExecutionOption) buildOptionsMap.get(AIExecutionOption.class);
+		ReportOption reportOption = (ReportOption) buildOptionsMap.get(ReportOption.class);
+		
+		boolean isGeneralProject = projectSettingOption.isGeneralProject();
+		
 		/*
 		 * e.g.,)
 		 * 
@@ -120,50 +105,50 @@ public class CTLogger {
 		 */
 		String projectType = String.join(Const.BLANK, ITEM_PROJECT_TYPE, isGeneralProject ? ITEM_GENERAL : ITEM_TEAM);
 		String projectInfo = String.join(Const.BLANK,
-				isGeneralProject ? String.join(Const.BLANK, ITEM_PROJECT_PATH, localProjectPath)
-						: String.join(Const.BLANK, ITEM_PROJECT_NAME, projectName));
-		if (!localProjectMappingFilePath.isBlank()) {
+				isGeneralProject ? String.join(Const.BLANK, ITEM_PROJECT_PATH, projectSettingOption.getLocalProjectPath())
+						: String.join(Const.BLANK, ITEM_PROJECT_NAME, projectSettingOption.getProjectName()));
+		if (!projectSettingOption.getLocalProjectMappingFilePath().isBlank()) {
 			projectInfo += Const.NEXT_LINE;
-			projectInfo = String.join(Const.BLANK, ITEM_PROJECT_MAPPING_FILE_PATH, localProjectMappingFilePath);
+			projectInfo = String.join(Const.BLANK, ITEM_PROJECT_MAPPING_FILE_PATH, projectSettingOption.getLocalProjectMappingFilePath());
 		}
 
 		String gitInfo;
-		if (sourceCodeOption) {
-			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption), Const.NEXT_LINE,
-					ITEM_GIT_REMOTE_URL, gitSourcePath, Const.NEXT_LINE, ITEM_ROOT_DIRECTORY, gitSourceRootPath, Const.NEXT_LINE, ITEM_BRANCH,
-					gitSourceBranch);
+		if (sourceCodeSettingOption.isSourceCodeOption()) {
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeSettingOption.isSourceCodeOption()), Const.NEXT_LINE,
+					ITEM_GIT_REMOTE_URL, sourceCodeSettingOption.getGitSourcePath(), Const.NEXT_LINE, ITEM_ROOT_DIRECTORY, sourceCodeSettingOption.getGitSourceRootPath(), Const.NEXT_LINE, ITEM_BRANCH,
+					sourceCodeSettingOption.getGitSourceBranch());
 		} else {
-			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeOption));
+			gitInfo = String.join(Const.BLANK, ITEM_UPDATE_SOURCE_CODE, String.valueOf(sourceCodeSettingOption.isSourceCodeOption()));
 		}
 		
 		String projectSelfHealing;
-		if (selfHealing) {
-			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing), Const.NEXT_LINE,
-					ITEM_AUTO_COMMIT, String.valueOf(autoCommit), Const.NEXT_LINE, ITEM_RETRY_COUNT, retryCount);
+		if (testSettingOption.isSelfHealing()) {
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(testSettingOption.isSelfHealing()), Const.NEXT_LINE,
+					ITEM_AUTO_COMMIT, String.valueOf(testSettingOption.isAutoCommit()), Const.NEXT_LINE, ITEM_RETRY_COUNT, testSettingOption.getRetryCount());
 		} else {
-			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(selfHealing));
+			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(testSettingOption.isSelfHealing()));
 		}
 		
 		String aiSelfHealing;
-		if (codeBasedSelfHealing) {
-			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING, String.valueOf(codeBasedSelfHealing),
-					Const.NEXT_LINE, ITEM_RETRY_COUNT, codeBasedSelfHealingRetryCount);
+		if (aiSettingOption.isCodeBasedSelfHealing()) {
+			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING, String.valueOf(aiSettingOption.isCodeBasedSelfHealing()),
+					Const.NEXT_LINE, ITEM_RETRY_COUNT, aiSettingOption.getCodeBasedSelfHealingRetryCount());
 		} else {
 			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING,
-					String.valueOf(codeBasedSelfHealing));
+					String.valueOf(aiSettingOption.isCodeBasedSelfHealing()));
 		}
 		
 		String aiTestCreation;
-		if (codeBasedTestCreation) {
-			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION, String.valueOf(codeBasedTestCreation),
-					Const.NEXT_LINE, ITEM_CODE_BASED_TEST_COVERAGE_GOAL, codeBasedTestCoverageGoal, Const.NEXT_LINE, ITEM_RETRY_COUNT, codeBasedTestRetryCount);
+		if (aiSettingOption.isCodeBasedTestCreation()) {
+			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION, String.valueOf(aiSettingOption.isCodeBasedTestCreation()),
+					Const.NEXT_LINE, ITEM_CODE_BASED_TEST_COVERAGE_GOAL, aiSettingOption.getCodeBasedTestCoverageGoal(), Const.NEXT_LINE, ITEM_RETRY_COUNT, aiSettingOption.getCodeBasedTestRetryCount());
 		} else {
 			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION,
-					String.valueOf(codeBasedTestCreation));
+					String.valueOf(aiSettingOption.isCodeBasedTestCreation()));
 		}
 		
-		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(htmlReport));
-		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(pdfReport));
+		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(reportOption.isHtmlReport()));
+		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(reportOption.isPdfReport()));
 		
 		printStream.println(String.join(Const.NEXT_LINE, Const.BLANK, LOG_READY_FOR_TEST, Const.BLANK, projectType,
 				projectInfo, gitInfo, projectSelfHealing, aiSelfHealing, aiTestCreation, projectHtmlReport, projectPdfReport, Const.BLANK,

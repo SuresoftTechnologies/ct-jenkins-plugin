@@ -2,8 +2,11 @@ package com.codescroll.plugins.controllertester.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.Locale;
 
+import org.apache.commons.lang.StringUtils;
 import org.junit.Rule;
 import org.junit.Test;
 import org.jvnet.hudson.test.JenkinsRule;
@@ -37,7 +40,7 @@ public class GeneralProjectTest {
 		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, null);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand(false).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// 옵션 토큰, 공백, 따옴표 체크
@@ -68,7 +71,7 @@ public class GeneralProjectTest {
 		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, null);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand(false).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// 옵션 토큰, 공백, 따옴표 체크
@@ -99,7 +102,7 @@ public class GeneralProjectTest {
 		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, null);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand(true).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// 옵션 토큰, 공백, 따옴표 체크
@@ -130,7 +133,7 @@ public class GeneralProjectTest {
 		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, null);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand(true).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// 옵션 토큰, 공백, 따옴표 체크
@@ -161,7 +164,7 @@ public class GeneralProjectTest {
 		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath);
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, null);
 		String resultCommand = generalProject.getImportProjectCommand().getCommand(true).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// --mapping-file 인자가 없고, --include-src가 있고, quotation mark 잘 들어갔는지 체크
@@ -191,7 +194,7 @@ public class GeneralProjectTest {
 		String localProjectPath = GeneralProjectTest.class.getResource(Const.SEPARATOR).getPath();
 		
 		// [테스트 대상] 일반 프로젝트 가져오기 커맨드 생성
-		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, TestConst.DUMMY_MAPPING_FILE_PATH);
+		GeneralProject generalProject = new GeneralProject(workspace, localProjectPath, new TestMappingFile(workspace));
 		String resultCommand = generalProject.getImportProjectCommand().getCommand(true).toString().replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 		
 		// --mapping-file 인자가 있고, --include-src가 없고, quotation mark 잘 들어갔는지 체크
@@ -201,5 +204,17 @@ public class GeneralProjectTest {
 		assertThat(TestUtils.checkValidQuote(resultCommand))
 										.as(TestConst.CHECK_VALID_QUOTE)
 										.isTrue();
+	}
+	
+	private class TestMappingFile extends MappingFile {
+
+		public TestMappingFile(FilePath workspace) throws IOException, InterruptedException {
+			super(workspace, StringUtils.EMPTY);
+		}
+		
+		@Override
+		public FilePath getTempMappingFilePath() {
+			return new FilePath(new File(TestConst.DUMMY_MAPPING_FILE_PATH));
+		}
 	}
 }

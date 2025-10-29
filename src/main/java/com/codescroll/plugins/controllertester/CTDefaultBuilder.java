@@ -1,6 +1,7 @@
 package com.codescroll.plugins.controllertester;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -15,11 +16,11 @@ import org.kohsuke.stapler.interceptor.RequirePOST;
 import com.cloudbees.plugins.credentials.CredentialsProvider;
 import com.cloudbees.plugins.credentials.common.StandardListBoxModel;
 import com.cloudbees.plugins.credentials.common.StandardUsernameCredentials;
-import com.codescroll.plugins.controllertester.buildoption.AISettingOption;
-import com.codescroll.plugins.controllertester.buildoption.TestSettingOption;
+import com.codescroll.plugins.controllertester.buildoption.AIExecutionOption;
+import com.codescroll.plugins.controllertester.buildoption.TestExecutionOption;
 import com.codescroll.plugins.controllertester.buildoption.ProjectSettingOption;
 import com.codescroll.plugins.controllertester.buildoption.ReportOption;
-import com.codescroll.plugins.controllertester.buildoption.SourceCodeSettingOption;
+import com.codescroll.plugins.controllertester.buildoption.SourceCodeUpdateOption;
 import com.codescroll.plugins.controllertester.coverage.ct.CTPublisher;
 import com.codescroll.plugins.controllertester.testresult.CTTestResultArchiver;
 import com.codescroll.plugins.controllertester.util.CTLogger;
@@ -153,7 +154,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public void perform(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener)
 			throws InterruptedException, IOException {
 		
-		CTCommandExecutor commandExecutor = new CTCommandExecutor(env, launcher, listener);
+		CTCommandExecutor commandExecutor = new CTCommandExecutor(run, workspace, env, launcher, listener);
 		BaseWorkPath baseWorkpath = new BaseWorkPath(workspace);
 
 		if (run.getParent() instanceof FreeStyleProject) {	
@@ -169,18 +170,14 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		}
 		
 		ProjectSettingOption projectSettingOption = new ProjectSettingOption(projectOption, projectName, localProjectPath, localProjectMappingFilePath);
-		SourceCodeSettingOption sourceCodeSettingOption = new SourceCodeSettingOption(sourceCodeOption, gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
-		TestSettingOption generalSelfHealingOption = new TestSettingOption(selfHealing, retryCount, autoCommit, createTest);
-		AISettingOption aiSettingOption = new AISettingOption(codeBasedSelfHealing, codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount);
+		SourceCodeUpdateOption sourceCodeSettingOption = new SourceCodeUpdateOption(sourceCodeOption, gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
+		TestExecutionOption generalSelfHealingOption = new TestExecutionOption(selfHealing, retryCount, autoCommit, createTest);
+		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing, codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount);
 		ReportOption reportOption = new ReportOption(htmlReport, pdfReport);
 		
-		DefaultBuildPerformer defaultBuildPerformer = new DefaultBuildPerformer(
-				projectSettingOption,
-				sourceCodeSettingOption,
-				generalSelfHealingOption,
-				aiSettingOption,
-				reportOption);
-		defaultBuildPerformer.performCommandExecution(run, workspace, env, commandExecutor, listener, baseWorkpath);
+		DefaultBuildPerformer defaultBuildPerformer = new DefaultBuildPerformer(List.of(projectSettingOption,
+				sourceCodeSettingOption, generalSelfHealingOption, aiSettingOption, reportOption), listener);
+		defaultBuildPerformer.performCommandExecution(run, commandExecutor, baseWorkpath);
 		
 		new CTLogger(listener.getLogger()).logPublishingResultsStart();
 		FilePath jenkinsResultPath = new FilePath(workspace, TESTRESULT_PATTERN);

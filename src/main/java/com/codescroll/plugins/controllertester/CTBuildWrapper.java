@@ -98,7 +98,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		context.env(Const.TEAM_PORT, globalDescriptor.getGlobalTeamPort());
 		
 		initialEnvironment.put(Const.CTPATH, globalDescriptor.getGlobalCtPath());
-		CTCommandExecutor commandExecutor = new CTCommandExecutor(initialEnvironment, launcher, listener);
+		CTCommandExecutor commandExecutor = new CTCommandExecutor(build, workspace, initialEnvironment, launcher, listener);
 		
 		// register license
 		switch (globalDescriptor.getGlobalLicenseOption()) {
