@@ -95,6 +95,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private boolean codeBasedTestCreation;
 	private String codeBasedTestCoverageGoal;
 	private String codeBasedTestRetryCount;
+	private String testCreationScope;
 	
 	// Report Format
 	private boolean htmlReport;
@@ -106,7 +107,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			String gitSourceBranch, String credentialsId, boolean selfHealing, boolean autoCommit, String retryCount,
 			boolean createTest, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount, 
 			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount, 
-			boolean htmlReport, boolean pdfReport) {
+			String testCreationScope, boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.localProjectMappingFilePath = localProjectMappingFilePath;
@@ -125,6 +126,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.codeBasedTestCreation = codeBasedTestCreation;
 		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
 		this.codeBasedTestRetryCount = codeBasedTestRetryCount;
+		this.testCreationScope = testCreationScope;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
 	}
@@ -147,6 +149,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public boolean isCodeBasedTestCreation() { return codeBasedTestCreation; }
 	public String getCodeBasedTestCoverageGoal() { return codeBasedTestCoverageGoal; }
 	public String getCodeBasedTestRetryCount() { return codeBasedTestRetryCount; }
+	public String getTestCreationScope() { return testCreationScope; }
 	public boolean isHtmlReport() { return htmlReport; }
 	public boolean isPdfReport() { return pdfReport; }
 	
@@ -172,7 +175,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		ProjectSettingOption projectSettingOption = new ProjectSettingOption(projectOption, projectName, localProjectPath, localProjectMappingFilePath);
 		SourceCodeUpdateOption sourceCodeSettingOption = new SourceCodeUpdateOption(sourceCodeOption, gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		TestExecutionOption generalSelfHealingOption = new TestExecutionOption(selfHealing, retryCount, autoCommit, createTest);
-		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing, codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount);
+		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing, codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount, testCreationScope);
 		ReportOption reportOption = new ReportOption(htmlReport, pdfReport);
 		
 		DefaultBuildPerformer defaultBuildPerformer = new DefaultBuildPerformer(List.of(projectSettingOption,

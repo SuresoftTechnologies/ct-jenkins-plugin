@@ -96,6 +96,7 @@ public class Const {
 	public static final String CMD_CODEBASED_SELF_HEALING = "--codebased-self-healing";
 	public static final String CMD_CREATE_CODEBASED_TESTS = "--create-codebased-tests";
 	public static final String CMD_ALL_FUNCTIONS = "--all-functions";
+	public static final String CMD_UNTESTED_FUNCTIONS = "--untested-functions";
 	public static final String CMD_STATEMENT_COVERAGE_GOAL = "--statement-coverage-goal";
 	public static final String CMD_MAX_RETRY_COUNT = "--max-retry-count";
 	

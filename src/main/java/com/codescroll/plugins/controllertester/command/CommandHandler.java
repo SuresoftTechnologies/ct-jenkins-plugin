@@ -55,8 +55,8 @@ public class CommandHandler {
 		return new AISelfHealingCommand(workspace, projectName, retryCount);
 	}
 
-	public Command getAITestCreationCommand(String coverageGoal, String retryCount) {
-		return new AITestCreationCommand(workspace, projectName, coverageGoal, retryCount);
+	public Command getAITestCreationCommand(String coverageGoal, String retryCount, boolean forUntestedFunctions) {
+		return new AITestCreationCommand(workspace, projectName, coverageGoal, retryCount, forUntestedFunctions);
 	}
 	
 	public FilePath getSelfHealedProjectPath() {

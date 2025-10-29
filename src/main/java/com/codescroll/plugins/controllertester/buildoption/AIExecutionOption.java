@@ -22,21 +22,26 @@ import hudson.FilePath;
 
 public class AIExecutionOption implements IBuildOption {
 	
+	private static final String FOR_UNTESTED_FUNCTIONS = "untestedFunctions";
+	
 	private final FilePath ctPath;
 	private final boolean codeBasedSelfHealing;
 	private final String codeBasedSelfHealingRetryCount;
 	private final boolean codeBasedTestCreation;
 	private final String codeBasedTestCoverageGoal;
 	private final String codeBasedTestRetryCount;
+	private final String testCreationScope;
 
 	public AIExecutionOption(String ctPath, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount,
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount) {
+			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount,
+			String testCreationScope) {
 		this.ctPath = new FilePath(new File(ctPath));
 		this.codeBasedSelfHealing = codeBasedSelfHealing;
 		this.codeBasedSelfHealingRetryCount = codeBasedSelfHealingRetryCount;
 		this.codeBasedTestCreation = codeBasedTestCreation;
 		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
 		this.codeBasedTestRetryCount = codeBasedTestRetryCount;
+		this.testCreationScope = testCreationScope;
 	}
 
 	public boolean isCodeBasedSelfHealing() {
@@ -57,6 +62,10 @@ public class AIExecutionOption implements IBuildOption {
 	
 	public String getCodeBasedTestRetryCount() {
 		return codeBasedTestRetryCount;
+	}
+
+	public boolean isForUntestedFunctions() {
+		return testCreationScope.equals(FOR_UNTESTED_FUNCTIONS);
 	}
 
 	@Override
@@ -87,7 +96,7 @@ public class AIExecutionOption implements IBuildOption {
 		AITestCreationResult aiTestCreationResult = null;
 		if (isCodeBasedTestCreation()) {
 			commandExecutor.execute(commandHandler.getAITestCreationCommand(getCodeBasedTestCoverageGoal(),
-					getCodeBasedTestRetryCount()));
+					getCodeBasedTestRetryCount(), isForUntestedFunctions()));
 			aiTestCreationResult = AIUtil.getAITestCreationResult(commandExecutor.getWorkspace());
 			if (aiTestCreationResult != null) {
 				aiResults.add(aiTestCreationResult);
