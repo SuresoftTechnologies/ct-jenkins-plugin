@@ -52,8 +52,7 @@ import jenkins.tasks.SimpleBuildStep;
 public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	
 	// for Publishers
-	private static final String ARTIFACT_PATTERN = "ct/report/TestReport*.*, self-healing/**, "
-			+ Const.AI_TEST_EXPORT_PATH + ".zip";
+	private static final String ARTIFACT_PATTERN = "ct/report/TestReport*.*, self-healing/**, **/AI-*.zip";
 	private static final String TESTRESULT_PATTERN = "ct/report/Jenkins/TestResult.xml";
 	
 	private static final String COVERAGE_PATTERN = "ct/report/Jenkins/CoverageResult.xml";

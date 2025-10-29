@@ -3,9 +3,8 @@ package com.codescroll.plugins.controllertester.util;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import com.codescroll.plugins.controllertester.ai.AIResult;
 import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
@@ -18,6 +17,7 @@ public class AIUtil {
 	
 	private static final String CODE_BASED_TESTS_DIR = "CodeBasedTests";
 	private static final String IMPORTED_DIR = "imported";
+	private static final String CODEBASEDFILES_INFO_CTSON  = "codebasedfiles_info.ctson";
 
 	public static AISelfHealingResult getAISelfHealingResult(FilePath workspace) {
 		FilePath resultJson = new FilePath(workspace, Const.AI_SELF_HEALING_RESULT_CTSON);
@@ -58,11 +58,11 @@ public class AIUtil {
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
-	public static void refineAndCompressExportedTests(FilePath testExportedDir, Set<AIResult> aiResults)
+	public static void refineAndCompressExportedTests(FilePath testExportedDir, AIResult aiResult)
 			throws IOException, InterruptedException {
-		List<String> neededFiles = aiResults.stream()
-				.flatMap(aiResult -> aiResult.getAllResultFileNames().stream())
-				.collect(Collectors.toList());
+		List<String> neededFiles = new ArrayList<>();
+		neededFiles.addAll(aiResult.getAllResultFileNames());
+		neededFiles.add(CODEBASEDFILES_INFO_CTSON);
 
 		for (FilePath file : testExportedDir.list().get(0).listDirectories()) {
 			if (file.getName().equals(CODE_BASED_TESTS_DIR)) {

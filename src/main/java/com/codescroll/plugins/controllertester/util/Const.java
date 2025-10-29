@@ -132,8 +132,8 @@ public class Const {
 	public static final String AI_RESULT = "ai-result";
 	public static final String AI_SELF_HEALING_RESULT_CTSON =  AI_RESULT + "/SelfHealingResults.ctson";	
 	public static final String AI_TEST_CREATION_RESULT_CTSON = AI_RESULT + "/TestGenerationResults.ctson";
-	public static final String AI_TEST_EXPORT_PATH = AI_RESULT + "/code-based-tests";
-
+	public static final String AI_SELF_HEALING_TEST_EXPORT_PATH = AI_RESULT + "/AI-self-healing-code-based-tests";
+	public static final String AI_TEST_CREATION_TEST_EXPORT_PATH = AI_RESULT + "/AI-generated-code-based-tests";
 		
 	private Const() {}
 }

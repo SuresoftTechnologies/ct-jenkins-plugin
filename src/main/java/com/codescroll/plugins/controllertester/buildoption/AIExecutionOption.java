@@ -2,12 +2,9 @@ package com.codescroll.plugins.controllertester.buildoption;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import com.codescroll.plugins.controllertester.CTCommandExecutor;
-import com.codescroll.plugins.controllertester.ai.AIResult;
 import com.codescroll.plugins.controllertester.ai.AIResultAction;
 import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
 import com.codescroll.plugins.controllertester.ai.model.AITestCreationResult;
@@ -80,7 +77,6 @@ public class AIExecutionOption implements IBuildOption {
 	public void perform(CTCommandExecutor commandExecutor, CTProject ctProject,
 			Map<Class<? extends IBuildOption>, IBuildOption> options) throws IOException, InterruptedException {
 		CommandHandler commandHandler = ctProject.getCommandHandler();
-		Set<AIResult> aiResults = new HashSet<>();
 
 		// AI self-healing
 		AISelfHealingResult aiSelfHealingResult = null;
@@ -88,7 +84,10 @@ public class AIExecutionOption implements IBuildOption {
 			commandExecutor.execute(commandHandler.getAISelfHealingCommand(getCodeBasedSelfHealingRetryCount()));
 			aiSelfHealingResult = AIUtil.getAISelfHealingResult(commandExecutor.getWorkspace());
 			if (aiSelfHealingResult != null) {
-				aiResults.add(aiSelfHealingResult);
+				// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
+				AIUtil.refineAndCompressExportedTests(
+						commandExecutor.getWorkspace().child(Const.AI_SELF_HEALING_TEST_EXPORT_PATH),
+						aiSelfHealingResult);
 			}
 		}
 
@@ -99,16 +98,15 @@ public class AIExecutionOption implements IBuildOption {
 					getCodeBasedTestRetryCount(), isForUntestedFunctions()));
 			aiTestCreationResult = AIUtil.getAITestCreationResult(commandExecutor.getWorkspace());
 			if (aiTestCreationResult != null) {
-				aiResults.add(aiTestCreationResult);
+				// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
+				AIUtil.refineAndCompressExportedTests(
+						commandExecutor.getWorkspace().child(Const.AI_TEST_CREATION_TEST_EXPORT_PATH),
+						aiTestCreationResult);
 			}
 		}
 
 		if (aiTestCreationResult != null || aiSelfHealingResult != null) {
 			commandExecutor.getRun().addAction(new AIResultAction(aiTestCreationResult, aiSelfHealingResult));
-
-			// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
-			AIUtil.refineAndCompressExportedTests(commandExecutor.getWorkspace().child(Const.AI_TEST_EXPORT_PATH),
-					aiResults);
 
 			// 최종 결과 리포트 생성
 			commandExecutor.execute(

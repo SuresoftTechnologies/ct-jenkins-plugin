@@ -29,7 +29,7 @@ public class AITestCreationCommand implements Command {
 		cmd.add(Const.CMD_PROJECT, projectName, Const.CMD_AI, Const.CMD_O);
 		
 		FilePath resultFilePath = new FilePath(workspace, Const.AI_RESULT);
-		FilePath exportTestPath = new FilePath(workspace, Const.AI_TEST_EXPORT_PATH);
+		FilePath exportTestPath = new FilePath(workspace, Const.AI_TEST_CREATION_TEST_EXPORT_PATH);
 		String functionScope = forUntestedFunctions ? Const.CMD_UNTESTED_FUNCTIONS : Const.CMD_ALL_FUNCTIONS;
 		
 		String optionParam = String.join(Const.BLANK, 

@@ -24,7 +24,7 @@ public class AISelfHealingCommand implements Command {
 		cmd.add(Const.CMD_PROJECT, projectName, Const.CMD_AI, Const.CMD_O);
 		
 		FilePath resultFilePath = new FilePath(workspace, Const.AI_RESULT);
-		FilePath exportTestPath = new FilePath(workspace, Const.AI_TEST_EXPORT_PATH);
+		FilePath exportTestPath = new FilePath(workspace, Const.AI_SELF_HEALING_TEST_EXPORT_PATH);
 		String optionParam = String.join(Const.BLANK, 
 				Const.CMD_CODEBASED_SELF_HEALING,
 				Const.CMD_MAX_RETRY_COUNT, wrapSingleQuote(retryCount), 
