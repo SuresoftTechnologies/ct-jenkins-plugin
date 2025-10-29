@@ -16,7 +16,7 @@ import hudson.FilePath;
 
 public class PathFinderTest {
 	
-	private static final String SOURCE_TREE_PATH = "/PathFinderTest/sourceTree";
+	private static final String SOURCE_TREE_PATH = "/PathFinderTest/sourceTree/";
 	private static final String SOURCE_TREE_ORACLE_REGEX = "file2.sln | config | HEAD";
 	
 	private static final FilePath PATH_CASE = new FilePath(new File("D:/newFiles/src/dir/subdir3/subdir3_1/changedfile.c"));

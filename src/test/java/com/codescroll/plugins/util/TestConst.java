@@ -21,5 +21,5 @@ public class TestConst {
 	public static final String DUMMY_OPENAI_MODEL_OPTION = "gpt-5";	
 	public static final String DUMMY_OPENAI_KEY_OPTION = "abc1234";	
 	
-	public static final String DUMMY_MAPPING_FILE_PATH = "D:/user/PathMappingFile.csv";
+	public static final String DUMMY_MAPPING_FILE_PATH = "D:\\user\\PathMappingFile.csv";
 }
