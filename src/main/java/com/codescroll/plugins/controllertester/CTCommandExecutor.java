@@ -9,16 +9,21 @@ import hudson.FilePath;
 import hudson.Launcher;
 import hudson.Launcher.ProcStarter;
 import hudson.model.Result;
+import hudson.model.Run;
 import hudson.model.TaskListener;
 
 public class CTCommandExecutor {
 	
+	private Run<?, ?> run;
+	private FilePath workspace;
 	private EnvVars env;
 	private TaskListener listener;
 	private Launcher launcher;
 	private ProcStarter cmdProcStarter;
 	
-	public CTCommandExecutor(EnvVars env, Launcher launcher, TaskListener listener) {
+	public CTCommandExecutor(Run<?, ?> run, FilePath workspace, EnvVars env, Launcher launcher, TaskListener listener) {
+		this.run = run;
+		this.workspace = workspace;
 		this.env = env;
 		this.listener = listener;
 		this.launcher = launcher;
@@ -43,4 +48,21 @@ public class CTCommandExecutor {
 			Thread.currentThread().interrupt();
 		}
 	}
+	
+	public Run<?, ?> getRun() {
+		return run;
+	}
+	
+	public FilePath getWorkspace() {
+		return workspace;
+	}
+	
+	public EnvVars getEnv() {
+		return env;
+	}
+	
+	public TaskListener getListener() {
+		return listener;
+	}
+	
 }

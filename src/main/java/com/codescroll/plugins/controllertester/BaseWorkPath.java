@@ -25,6 +25,8 @@ public class BaseWorkPath {
 			getReportPath().mkdirs();
 			getTempSourcesPath().mkdirs();
 			getCtWorkspacePath().mkdirs();
+			getAiSelfHealingExportPath().mkdirs();
+			getAiTestCreationExportPath().mkdirs();
 		} catch (IOException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
@@ -51,5 +53,13 @@ public class BaseWorkPath {
 	
 	public FilePath getCtWorkspacePath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.CTWORKSPACE));
+	}
+	
+	public FilePath getAiSelfHealingExportPath() {
+		return new FilePath(workspace, Const.AI_SELF_HEALING_TEST_EXPORT_PATH);
+	}
+	
+	public FilePath getAiTestCreationExportPath() {
+		return new FilePath(workspace, Const.AI_TEST_CREATION_TEST_EXPORT_PATH);
 	}
 }

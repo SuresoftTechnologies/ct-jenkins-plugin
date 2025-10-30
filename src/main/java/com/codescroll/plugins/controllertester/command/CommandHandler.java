@@ -2,7 +2,10 @@ package com.codescroll.plugins.controllertester.command;
 
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
+
 import com.codescroll.plugins.controllertester.Command;
+import com.codescroll.plugins.controllertester.model.MappingFile;
 import com.codescroll.plugins.controllertester.util.Const;
 import com.codescroll.plugins.controllertester.util.ResourceFileUtil;
 
@@ -21,8 +24,12 @@ public class CommandHandler {
 		this.projectName = projectName;
 	}
 	
-	public Command getImportGeneralProjectCommand(String projectPath, String localMappingFilePath) {
-		return new ImportGeneralProjectCommand(workspace, projectPath, localMappingFilePath);
+	public Command getImportGeneralProjectCommand(String projectPath, MappingFile localMappingFile) {
+		if (localMappingFile.getTempMappingFilePath() == null) {			
+			return new ImportGeneralProjectCommand(workspace, projectPath, StringUtils.EMPTY);
+		} else {
+			return new ImportGeneralProjectCommand(workspace, projectPath, localMappingFile.getTempMappingFilePath().getRemote());
+		}
 	}
 	
 	public Command getImportTeamProjectCommand(String address, String port) {
@@ -42,6 +49,14 @@ public class CommandHandler {
 	
 	public Command getSelfHealingCommand(String retryCount, boolean autoCommit) {
 		return new SelfHealingCommand(workspace, projectName, retryCount, autoCommit);
+	}
+	
+	public Command getAISelfHealingCommand(String retryCount) {
+		return new AISelfHealingCommand(workspace, projectName, retryCount);
+	}
+
+	public Command getAITestCreationCommand(String coverageGoal, String retryCount, boolean forUntestedFunctions) {
+		return new AITestCreationCommand(workspace, projectName, coverageGoal, retryCount, forUntestedFunctions);
 	}
 	
 	public FilePath getSelfHealedProjectPath() {

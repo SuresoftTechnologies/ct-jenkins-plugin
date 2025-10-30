@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -18,8 +19,10 @@ import com.codescroll.plugins.controllertester.util.Const;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 
 import hudson.FilePath;
 import hudson.model.Run;
@@ -63,7 +66,7 @@ public class CTSelfHealingAction implements RunAction2 {
 
 	@Override
 	public String getUrlName() {
-		if (selfHealingResult != null) {			
+		if (selfHealingResult != null) {
 			return "self-healing";
 		}
 		return null;
@@ -81,6 +84,13 @@ public class CTSelfHealingAction implements RunAction2 {
 	
 	private SelfHealingResult getMostSuccessfulSelfHealingResult(FilePath workspace) {
 		FilePath jsonFilePath = new FilePath(workspace, Const.SELF_HEALING_RESULT_JSON);
+		try {
+			if (!jsonFilePath.exists()) {
+				return null;
+			}
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+		}
 		
 		SelfHealingResult maxSuccessTrial = null;
 		int maxSuccessValue = Integer.MIN_VALUE;
@@ -114,14 +124,17 @@ public class CTSelfHealingAction implements RunAction2 {
 	
 	private TestResult getTestResult(FilePath workspace) {
 		FilePath resultJson = new FilePath(workspace, Const.TEST_RESULT_JSON);
-		Gson gson = new GsonBuilder().registerTypeAdapter(TestResultType.class, new TestResultTypeAdapter()).create();
-		
-		try (Reader reader = new InputStreamReader(resultJson.read())) {
-			return gson.fromJson(reader, TestResult.class);
-		} catch (IOException | InterruptedException e) {
+		try {
+			if (resultJson.exists()) {			
+				Gson gson = new GsonBuilder().registerTypeAdapter(TestResultType.class, new TestResultTypeAdapter()).create();
+				
+				try (Reader reader = new InputStreamReader(resultJson.read())) {
+					return gson.fromJson(reader, TestResult.class);
+				}
+			}
+		} catch (JsonSyntaxException | JsonIOException | IOException | InterruptedException e) {
 			e.printStackTrace();
 		}
-		
 		return null;
 	}
 	

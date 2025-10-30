@@ -92,6 +92,16 @@ public class Const {
 	public static final String CMD_RETRY_COUNT = "--retry";
 	public static final String CMD_AUTO_COMMIT = "--auto-commit";
 	public static final String CMD_RESULT_PATH = "--result-path";
+		
+	public static final String CMD_CODEBASED_SELF_HEALING = "--codebased-self-healing";
+	public static final String CMD_CREATE_CODEBASED_TESTS = "--create-codebased-tests";
+	public static final String CMD_ALL_FUNCTIONS = "--all-functions";
+	public static final String CMD_UNTESTED_FUNCTIONS = "--untested-functions";
+	public static final String CMD_STATEMENT_COVERAGE_GOAL = "--statement-coverage-goal";
+	public static final String CMD_MAX_RETRY_COUNT = "--max-retry-count";
+	
+	public static final String CMD_RESULT_FILE_PATH = "--result-file-path";
+	public static final String CMD_EXPORT_TESTS = "--export-tests";
 	
 	// replace constant
 	public static final String CTPATH = "$CTPATH";
@@ -118,6 +128,12 @@ public class Const {
 	public static final String SELF_HEALING_RESULT_JSON = "self-healing/self-healing_result.json";
 	public static final String TEST_RESULT_JSON = "self-healing/test_result.json";
 	public static final String KEY_SELF_HEALING_TRIAL_LIST = "selfHealingTrialList";
+	
+	public static final String AI_RESULT = "ai-result";
+	public static final String AI_SELF_HEALING_RESULT_CTSON =  AI_RESULT + "/SelfHealingResults.ctson";	
+	public static final String AI_TEST_CREATION_RESULT_CTSON = AI_RESULT + "/TestGenerationResults.ctson";
+	public static final String AI_SELF_HEALING_TEST_EXPORT_PATH = AI_RESULT + "/AI-self-healing-code-based-tests";
+	public static final String AI_TEST_CREATION_TEST_EXPORT_PATH = AI_RESULT + "/AI-generated-code-based-tests";
 		
 	private Const() {}
 }

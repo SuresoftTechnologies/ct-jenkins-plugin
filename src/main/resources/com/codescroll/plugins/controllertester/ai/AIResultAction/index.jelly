@@ -1,0 +1,120 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
+	<style>
+		.hidden {
+			display: none;
+		}
+
+		.indent {
+			margin: -15 0 25 20;
+		}
+		
+		.section-box {
+			background-color: #f8f9fa;
+			border: 1px solid #dee2e6;
+			border-radius: 8px;
+			padding: 25px;
+			margin-bottom: 30px;
+		}
+
+		.section-box h3 {
+			margin-top: 0;
+			padding-bottom: 10px;
+			border-bottom: 2px solid #dee2e6;
+		}
+	</style>
+
+	<l:layout title="${%pageTitle}">
+        <l:side-panel> 
+        	<st:include page="sidepanel.jelly" it="${it.run}" optional="true" /> 
+        </l:side-panel>
+        <l:main-panel>
+        	<h2>${%pageTitle}</h2>
+        	<p>${%pageDescription}</p>
+			<br/><br/>
+			
+			<!-- AI Test Creation Result-->
+			<div class="${it.aiTestCreationResult == null ? 'hidden' : ''}">
+				<div class="section-box">
+					<h3>${%testCreationResult}</h3>
+
+					<j:if test="${it.aiTestCreationResult.summaryContents != null and it.aiTestCreationResult.summaryContents.summary != null}">
+						<!-- Settings -->
+						<h4>${%settings}</h4>
+						<j:forEach var="item" items="${it.getAISettingSummary()}">
+							<p class="indent">• ${item}</p>
+						</j:forEach>
+
+						<!-- Summary -->
+						<h4>${%summary}</h4>
+						<j:forEach var="item" items="${it.getAICreationResultSummary()}">
+							<p class="indent">• ${item}</p>
+						</j:forEach>
+						
+						<!-- Coverage -->
+						<h4>${%coverage}</h4>
+						<j:forEach var="item" items="${it.getAICreationCoverageSummary()}">
+							<p class="indent">• ${item}</p>
+						</j:forEach>
+						
+						<!-- Successful File List -->
+						<j:if test="${!it.getSuccessfulCodeBasedCreationTests().isEmpty()}">
+							<h4>${%successfulTests}</h4>
+							<j:forEach var="item" items="${it.getSuccessfulCodeBasedCreationTests()}">
+								<p class="indent">• ${item}</p>
+							</j:forEach>
+						</j:if>
+		
+						<!-- Failed File List -->
+						<j:if test="${!it.getFailedCodeBasedCreationTests().isEmpty()}">
+							<h4>${%failedCoverageTests}</h4>
+							<j:forEach var="item" items="${it.getFailedCodeBasedCreationTests()}">
+								<p class="indent">• ${item}</p>
+							</j:forEach>
+						</j:if>
+						
+						<!-- Compile-Error File List -->
+						<j:if test="${!it.getCompileErrorCodeBasedCreationTests().isEmpty()}">
+							<h4>${%errorTests}</h4>
+							<j:forEach var="item" items="${it.getCompileErrorCodeBasedCreationTests()}">
+								<p class="indent">• ${item}</p>
+							</j:forEach>
+						</j:if>
+					</j:if>
+				</div>
+			</div>
+			
+			<!-- AI Self Healing Result-->
+			<div class="${it.aiSelfHealingResult == null ? 'hidden' : ''}">
+				<div class="section-box">
+					<h3>${%selfHealingResult}</h3>
+
+					<j:if test="${it.aiSelfHealingResult.summaryContents != null and it.aiSelfHealingResult.summaryContents.summary != null}">
+						<!-- Summary -->
+						<h4>${%summary}</h4>
+						<j:forEach var="item" items="${it.getAISelfHealingResultSummary()}">
+							<p class="indent">• ${item}</p>
+						</j:forEach>
+						
+						<!-- Successful File List -->
+						<j:if test="${!it.getSuccessfulCodeBasedSelfHealingTests().isEmpty()}">
+							<h4>${%successfulTests}</h4>
+							<j:forEach var="item" items="${it.getSuccessfulCodeBasedSelfHealingTests()}">
+								<p class="indent">• ${item}</p>
+							</j:forEach>
+			            </j:if>
+		
+						<!-- Failed File List -->
+						<j:if test="${!it.getFailedCodeBasedSelfHealingTests().isEmpty()}">
+							<h4>${%failedTests}</h4>
+							<j:forEach var="item" items="${it.getFailedCodeBasedSelfHealingTests()}">
+								<p class="indent">• ${item}</p>
+							</j:forEach>
+						</j:if>
+					</j:if>
+				</div>
+			</div>
+        </l:main-panel>
+    </l:layout>
+	
+</j:jelly>

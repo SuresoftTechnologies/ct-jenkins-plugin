@@ -53,7 +53,7 @@
 						<f:select />
 					</f:entry>
 					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
-						<f:textbox default="${descriptor.globalOpenAiKey}"/>
+						<f:password default="${descriptor.globalOpenAiKey}"/>
 					</f:entry>
 				</f:nested>
 		    </f:radio>
