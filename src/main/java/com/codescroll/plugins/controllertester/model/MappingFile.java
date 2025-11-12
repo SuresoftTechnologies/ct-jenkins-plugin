@@ -1,7 +1,11 @@
 package com.codescroll.plugins.controllertester.model;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.Charset;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,6 +21,7 @@ import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang.StringUtils;
 import org.codehaus.plexus.util.FileUtils;
 import org.jenkinsci.remoting.RoleChecker;
 
@@ -28,6 +33,9 @@ import hudson.remoting.VirtualChannel;
  * 사용자가 입력한 매핑 파일을 파싱하고, 임시 경로에 파일을 복사해서 사용하도록 만든 모델
  */
 public class MappingFile {
+	
+	private static final String PATH_MAPPING_FILE_ENCODING = "euc-kr";
+
 	/**
 	 * 원본 매핑 파일의 정보를 담음
 	 */
@@ -70,8 +78,9 @@ public class MappingFile {
 		// csv 파일 파싱
 		MappingFileInfo oldCsvContents = parseCsvFile(tempMappingFilePath);
 		Entry<List<String>, List<String>> newCsvContents = replaceCsvContents(oldCsvContents);
-		tempMappingFilePath.write(newCsvContents.getValue().stream().collect(Collectors.joining("\n")), "UTF-8");
-		
+		tempMappingFilePath.write(newCsvContents.getValue().stream().collect(Collectors.joining("\n")),
+				PATH_MAPPING_FILE_ENCODING);
+
 		/* ct/temp/root 경로로 사용자가 입력한 mapping file 경로의 루트 디렉터리를 전부 복사
 		 * 이렇게 해서 소스 코드 포함하여 가져오기와 동일한 환경을 구성
 		 */
@@ -85,23 +94,31 @@ public class MappingFile {
 	}
 	
 	protected MappingFileInfo parseCsvFile(FilePath csvFilePath) throws IOException, InterruptedException {
-		List<String> csvContents = csvFilePath.readToString().lines().collect(Collectors.<String>toList());
-		List<String> originalSourceFiles = new ArrayList<>();
-
-		// 새로운 경로를 보도록 mapping file 가져오기
-		List<String> newCsvContents = new ArrayList<>();
-		newCsvContents.add(csvContents.get(0));
-		for (String line : csvContents.subList(1, csvContents.size())) {
-			newCsvContents.add(line);
-			String[] parts = line.split(",");
-			if (parts.length >= 3 && !parts[2].isBlank()) {
-				String newFilePath = parts[2].trim();
+		try (InputStream is = csvFilePath.read();
+				InputStreamReader ir = new InputStreamReader(is, Charset.forName(PATH_MAPPING_FILE_ENCODING));
+				BufferedReader br = new BufferedReader(ir)) {
+			List<String> csvContents = br.lines().collect(Collectors.<String>toList());
+			List<String> originalSourceFiles = new ArrayList<>();
+			
+			// 새로운 경로를 보도록 mapping file 가져오기
+			List<String> newCsvContents = new ArrayList<>();
+			newCsvContents.add(csvContents.get(0));
+			for (String line : csvContents.subList(1, csvContents.size())) {
+				// 빈 컬럼도 포함하여 파싱
+				String[] parts = line.split(",", -1);
+				if (parts.length != 4) {
+					// 인덱스, Old Path, New Path, Status
+					throw new IllegalArgumentException("Invalid mapping file format: " + line);
+				}
+				
+				// New Path 컬럼이 비어있으면 원본 경로 사용
+				String newFilePath = parts[2].isBlank() ? parts[1].trim() : parts[2].trim();
 				originalSourceFiles.add(newFilePath);
-			} else {
-				throw new IllegalArgumentException("Invalid mapping file format: " + line);
+				
+				newCsvContents.add(String.join(",", parts[0], parts[1], newFilePath, StringUtils.EMPTY));
 			}
+			return new MappingFileInfo(newCsvContents, originalSourceFiles);		
 		}
-		return new MappingFileInfo(newCsvContents, originalSourceFiles);
 	}
 	
 	/**

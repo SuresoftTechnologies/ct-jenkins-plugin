@@ -78,7 +78,7 @@ public class MappingFileTest {
         // 3번째 컬럼이 비어있는 잘못된 형식
         String invalidCsv = String.join("\n",
             CSV_HEADER,
-            "1,C:\\test\\file.c,,", // New Path가 비어있음
+            "1,C:\\test\\file.c,", // 컬럼이 세 개임
             "2,C:\\test\\file2.c,C:\\target\\file2.c,"
         );
         FilePath csvFile = create_temp_csv_file(workspace, invalidCsv);
@@ -181,25 +181,34 @@ public class MappingFileTest {
     }
     
     /**
-     * Mapping 파일에 빈 경로가 있을 때 예외가 발생하는지 확인하는 테스트
+     * Mapping 파일에 빈 경로가 있을 때 New Path에 원본 경로가 사용되는지 확인하는 테스트
      * @throws Exception
      */
     @Test
-    public void check_if_empty_path_list_throws_exception() throws Exception {
+    public void check_if_empty_path_list_works() throws Exception {
     	// 젠킨스 프로젝트 및 워크스페이스 생성
 		FreeStyleProject project = TestUtils.createProject(jenkins);
 		FilePath workspace = jenkins.jenkins.getWorkspaceFor(project);
-    	MappingFile mappingFile = new TestMappingFile(workspace, "");
-    	
-    	IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-            () -> mappingFile.extractCommonTopPath(Arrays.asList()));
-    	assertThat(exception).message().isEqualTo("Path list is empty.");
-    }
-    
-    /**
-     * 경로 리스트에서 공통 최상위 경로를 올바르게 찾는지 확인하는 테스트
-     * @throws Exception
-     */
+        String newPathEmptyCsv = String.join("\n",
+            CSV_HEADER,
+            "1,C:\\test\\file.c,,",
+            "2,C:\\test\\file2.c,,"
+        );
+        FilePath csvFile = create_temp_csv_file(workspace, newPathEmptyCsv);
+        
+		// [테스트 대상] mapping file 생성
+		MappingFile mappingFile = new TestMappingFile(workspace, csvFile.getRemote());
+		MappingFileInfo result = mappingFile.parseCsvFile(csvFile);
+
+		assertThat(result.getCsvContents()).hasSize(3); // 헤더 + 2개 데이터
+		assertThat(result.getOriginalSourceFiles()).hasSize(2);
+		assertThat(result.getCsvContents().get(1)).isEqualTo("1,C:\\test\\file.c,C:\\test\\file.c,");
+	}
+
+	/**
+	 * 경로 리스트에서 공통 최상위 경로를 올바르게 찾는지 확인하는 테스트
+	 * @throws Exception
+	 */
     @Test
     public void check_if_common_path_finding_works() throws Exception {
     	// 젠킨스 프로젝트 및 워크스페이스 생성
