@@ -26,10 +26,10 @@ public class LicenseRegisterCommand implements Command {
 	/**
 	 * 노드락 라이선스
 	 */
-	public LicenseRegisterCommand(FilePath workspace, File licenseFilePath) {
+	public LicenseRegisterCommand(FilePath workspace, File ctLicPath) {
 		this.workspace = workspace;
-		// -O "--path '%노드락 라이선스 파일 경로%"
-		this.optionParam = String.join(Const.BLANK, Const.CMD_PATH, wrapSingleQuote(licenseFilePath.getAbsolutePath()))
+		// -O "--lic-path '%설치 경로 하위의 노드락 라이선스 파일 경로%"
+		this.optionParam = String.join(Const.BLANK, Const.CMD_LIC_PATH, wrapSingleQuote(ctLicPath.getAbsolutePath()))
 				.trim();
 	}
 	

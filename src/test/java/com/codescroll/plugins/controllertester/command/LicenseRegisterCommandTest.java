@@ -44,7 +44,7 @@ public class LicenseRegisterCommandTest {
 		
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
-				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_PATH)
+				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_LIC_PATH)
 				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -52,7 +52,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_C, Const.CMD_LICENSE,
 						Const.CMD_O, Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_PATH);
+				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
@@ -88,7 +88,7 @@ public class LicenseRegisterCommandTest {
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
 				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C,
-						Const.CMD_LICENSE, Const.CMD_O, Const.CMD_PATH)
+						Const.CMD_LICENSE, Const.CMD_O, Const.CMD_LIC_PATH)
 				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -96,7 +96,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C,
 						Const.CMD_LICENSE, Const.CMD_O, Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_PATH);
+				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
@@ -131,7 +131,7 @@ public class LicenseRegisterCommandTest {
 		
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
-				.contains(Const.CMD_DOT_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_PATH)
+				.contains(Const.CMD_DOT_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_LIC_PATH)
 				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -139,7 +139,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_DOT_CSC, Const.CMD_C, Const.CMD_LICENSE,
 						Const.CMD_O, Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_PATH);
+				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
@@ -175,7 +175,7 @@ public class LicenseRegisterCommandTest {
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
 				.contains(Const.CMD_DOT_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O,
-						Const.CMD_PATH)
+						Const.CMD_LIC_PATH)
 				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -183,7 +183,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_DOT_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O,
 						Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_PATH);
+				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();

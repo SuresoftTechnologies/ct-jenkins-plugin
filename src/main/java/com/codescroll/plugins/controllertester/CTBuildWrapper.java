@@ -36,8 +36,6 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	
 	// License Properties 
 	private String licenseOption;
-	// node-locked
-	private String licenseFilePath;
 	
 	// floating
 	private String serverIp;
@@ -51,14 +49,13 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	private String openAiKey;
 	
 	@DataBoundConstructor
-	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption,
-			String licenseFilePath, String serverIp, String port, String aiServiceOption, String aliraIp,
-			String aliraPort, String openAiModel, String openAiKey) {
+	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption, String serverIp,
+			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel,
+			String openAiKey) {
 		this.ctPath = ctPath;
 		this.teamAddress = Util.fixNull(teamAddress);
 		this.teamPort = Util.fixNull(teamPort);
 		this.licenseOption = Util.fixNull(licenseOption);
-		this.licenseFilePath = Util.fixNull(licenseFilePath);
 		this.serverIp = Util.fixNull(serverIp);
 		this.port = Util.fixNull(port);
 		this.aiServiceOption = Util.fixNull(aiServiceOption);
@@ -68,15 +65,14 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		this.openAiKey = Util.fixNull(openAiKey);
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
-		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, licenseFilePath, serverIp, port,
-				aiServiceOption, aliraIp, aliraPort, openAiModel, openAiKey);
+		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, serverIp, port, aiServiceOption,
+				aliraIp, aliraPort, openAiModel, openAiKey);
 	}
 
 	public String getCtPath() { return ctPath; }
 	public String getTeamAddress() { return teamAddress; }
 	public String getTeamPort() { return teamPort; }
 	public String getLicenseOption() { return licenseOption; }
-	public String getLicenseFilePath() { return licenseFilePath; }
 	public String getServerIp() { return serverIp; }
 	public String getPort() { return port; }
 	public String getAiServiceOption() { return aiServiceOption; }
@@ -108,8 +104,12 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			break;
 		}
 		case "NODELOCKED": {
-			commandExecutor.execute(
-					new LicenseRegisterCommand(workspace, new File(globalDescriptor.getGlobalLicenseFilePath())));
+			File ctLicPath = new File(globalDescriptor.getGlobalCtPath(), Const.CT_LIC_PATH);
+			if (!ctLicPath.exists()) {
+				throw new IOException(
+						"License file should be copied to CT installation path: " + ctLicPath.getAbsolutePath());
+			}
+			commandExecutor.execute(new LicenseRegisterCommand(workspace, ctLicPath));
 			break;
 		}
 		}
@@ -145,7 +145,6 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		// License Properties 
 		private String globalLicenseOption;
-		private String globalLicenseFilePath;
 		private String globalServerIp;
 		private String globalPort;
 		
@@ -161,14 +160,12 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		}
 
 		public void setGlobal(String globalCtPath, String globalTeamAddress, String globalTeamPort,
-				String globalLicenseOption, String globalLicenseFilePath, String globalServerIp, String globalPort,
-				String globalAiServiceOption, String globalAliraIp, String globalAliraPort, String globalOpenAiModel,
-				String globalOpenAiKey) {
+				String globalLicenseOption, String globalServerIp, String globalPort, String globalAiServiceOption,
+				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, String globalOpenAiKey) {
 			this.globalCtPath = globalCtPath;
 			this.globalTeamAddress = globalTeamAddress;
 			this.globalTeamPort = globalTeamPort;
 			this.globalLicenseOption = globalLicenseOption;
-			this.globalLicenseFilePath = globalLicenseFilePath;
 			this.globalServerIp = globalServerIp;
 			this.globalPort = globalPort;
 			this.globalAiServiceOption = globalAiServiceOption;
@@ -183,7 +180,6 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalTeamAddress() { return globalTeamAddress; }
 		public String getGlobalTeamPort() { return globalTeamPort; }
 		public String getGlobalLicenseOption() { return globalLicenseOption; }
-		public String getGlobalLicenseFilePath() { return globalLicenseFilePath; }
 		public String getGlobalServerIp() { return globalServerIp; }		
 		public String getGlobalPort() { return globalPort; }
 		public String getGlobalAiServiceOption() { return globalAiServiceOption; }
@@ -197,7 +193,6 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalCtPath = json.getString("globalCtPath");
 			globalTeamAddress = json.has("globalTeamAddress") ? json.getString("globalTeamAddress") : null;
 			globalTeamPort = json.has("globalTeamPort") ? json.getString("globalTeamPort") : null;
-			globalLicenseFilePath = json.has("globalLicenseFilePath") ? json.getString("globalLicenseFilePath") : null;
 			globalServerIp = json.has("globalServerIp") ? json.getString("globalServerIp") : null;
 			globalPort = json.has("globalPort") ? json.getString("globalPort") : null;
 			globalLicenseOption= json.has("globalLicenseOption") ? json.getString("globalLicenseOption") : "NODELOCKED";

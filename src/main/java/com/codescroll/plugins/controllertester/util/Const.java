@@ -26,6 +26,7 @@ public class Const {
 	public static final String CODESCROLL = "CodeScroll";
 	
 	public static final String LICENSE = "license";
+	public static final String CT_LIC_PATH = LICENSE + "/ct.lic";
 	
 	public static final String ONE_ONE = "1.1";
 	public static final String IMPORTED = "imported";
@@ -65,7 +66,7 @@ public class Const {
 	public static final String CMD_LICENSE = "--license";
 	public static final String CMD_IP = "--ip";
 	public static final String CMD_PORT = "--port";
-	public static final String CMD_PATH = "--path";
+	public static final String CMD_LIC_PATH = "--lic-path";
 	
 	public static final String CMD_AI = "--ai";
 	public static final String CMD_SERVICE = "--service";
@@ -75,6 +76,7 @@ public class Const {
 	public static final String CMD_INI = "--ini";
 	
 	public static final String CMD_IMPORT = "--import";
+	public static final String CMD_PATH = "--path";
 	public static final String CMD_MAPPING_FILE_PATH = "--mapping-file";
 	public static final String CMD_INCLUDE_SRC = "--include-src";
 	public static final String CMD_INCLUDE_TCH = "--include-tch";
@@ -108,11 +110,6 @@ public class Const {
 	
 	public static final String TEAM_ADDRESS = "$TEAM_ADDRESS";
 	public static final String TEAM_PORT = "$TEAM_PORT";
-	
-	public static final String LICENSE_FILE_PATH = "$LICENSE_FILE_PATH";
-	public static final String SERVER_IP = "$SERVER_IP";
-	public static final String PORT = "$PORT";
-	public static final String LICENSE_TYPE = "$LICENSE_TYPE";
 	
 	public static final String NAME = "$NAME";
 	public static final String OUTPUT_DIR = "$OUTPUT_DIR";

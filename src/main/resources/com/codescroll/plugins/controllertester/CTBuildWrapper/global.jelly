@@ -18,9 +18,7 @@
 		<f:entry title="${%license_properties_title}" field="globalLicenseOption">
 			<f:radio name="globalLicenseOption" title="Node-locked" value="NODELOCKED" checked="${instance.globalLicenseOption == 'NODELOCKED'}">
 				<f:nested>
-					<f:entry title="${%node_locked_title}" field="globalLicenseFilePath">
-						<f:textbox default="${descriptor.globalLicenseFilePath}"/>
-					</f:entry>
+					${%node_locked_description}
 				</f:nested>
 		    </f:radio>
 			<f:radio name="globalLicenseOption" title="Floating" value="FLOATING" checked="${instance.globalLicenseOption == 'FLOATING'}">

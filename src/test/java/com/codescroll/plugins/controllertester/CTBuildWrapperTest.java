@@ -27,9 +27,9 @@ public class CTBuildWrapperTest {
 		
 		// [테스트 대상] 프로젝트에 wrapper 추가
 		CTBuildWrapper newWrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
-				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_LICENSE_FILE, TestConst.DUMMY_SERVER_IP,
-				TestConst.DUMMY_SERVER_PORT, TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_SERVER_IP,
-				TestConst.DUMMY_SERVER_PORT, TestConst.DUMMY_OPENAI_MODEL_OPTION, TestConst.DUMMY_OPENAI_KEY_OPTION);
+				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
+				TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
+				TestConst.DUMMY_OPENAI_MODEL_OPTION, TestConst.DUMMY_OPENAI_KEY_OPTION);
 		project.getBuildWrappersList().add(newWrapper);
 		
 		// form 적용이 정상적으로 이루어졌는지 체크
@@ -37,7 +37,6 @@ public class CTBuildWrapperTest {
 		assertThat(newWrapper.getTeamAddress()).isEqualTo(TestConst.DUMMY_TEAM_IP);
 		assertThat(newWrapper.getTeamPort()).isEqualTo(TestConst.DUMMY_TEAM_PORT);
 		assertThat(newWrapper.getLicenseOption()).isEqualTo(TestConst.FLOATING);
-		assertThat(newWrapper.getLicenseFilePath()).isEqualTo(TestConst.DUMMY_LICENSE_FILE);
 		assertThat(newWrapper.getServerIp()).isEqualTo(TestConst.DUMMY_SERVER_IP);
 		assertThat(newWrapper.getPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
 		assertThat(newWrapper.getAiServiceOption()).isEqualTo(TestConst.DUMMY_AI_SERVER_OPTION);
