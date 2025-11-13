@@ -10,6 +10,7 @@ import com.codescroll.plugins.util.TestConst;
 import com.codescroll.plugins.util.TestUtils;
 
 import hudson.model.FreeStyleProject;
+import hudson.util.Secret;
 
 public class CTBuildWrapperTest {
 
@@ -29,7 +30,7 @@ public class CTBuildWrapperTest {
 		CTBuildWrapper newWrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
 				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
 				TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
-				TestConst.DUMMY_OPENAI_MODEL_OPTION, TestConst.DUMMY_OPENAI_KEY_OPTION);
+				TestConst.DUMMY_OPENAI_MODEL_OPTION, Secret.fromString(TestConst.DUMMY_OPENAI_KEY_OPTION));
 		project.getBuildWrappersList().add(newWrapper);
 		
 		// form 적용이 정상적으로 이루어졌는지 체크
@@ -43,6 +44,6 @@ public class CTBuildWrapperTest {
 		assertThat(newWrapper.getAliraIp()).isEqualTo(TestConst.DUMMY_SERVER_IP);
 		assertThat(newWrapper.getAliraPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
 		assertThat(newWrapper.getOpenAiModel()).isEqualTo(TestConst.DUMMY_OPENAI_MODEL_OPTION);
-		assertThat(newWrapper.getOpenAiKey()).isEqualTo(TestConst.DUMMY_OPENAI_KEY_OPTION);
+		assertThat(newWrapper.getOpenAiKey().getPlainText()).isEqualTo(TestConst.DUMMY_OPENAI_KEY_OPTION);
 	}
 }

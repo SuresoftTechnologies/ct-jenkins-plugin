@@ -22,6 +22,7 @@ import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.tasks.BuildWrapperDescriptor;
 import hudson.util.ListBoxModel;
+import hudson.util.Secret;
 import jenkins.tasks.SimpleBuildWrapper;
 import net.sf.json.JSONObject;
 
@@ -46,12 +47,12 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	private String aliraIp;
 	private String aliraPort;
 	private String openAiModel;
-	private String openAiKey;
+	private Secret openAiKey;
 	
 	@DataBoundConstructor
 	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption, String serverIp,
 			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel,
-			String openAiKey) {
+			Secret openAiKey) {
 		this.ctPath = ctPath;
 		this.teamAddress = Util.fixNull(teamAddress);
 		this.teamPort = Util.fixNull(teamPort);
@@ -62,7 +63,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		this.aliraIp = Util.fixNull(aliraIp);
 		this.aliraPort = Util.fixNull(aliraPort);
 		this.openAiModel = Util.fixNull(openAiModel);
-		this.openAiKey = Util.fixNull(openAiKey);
+		this.openAiKey = openAiKey;
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, serverIp, port, aiServiceOption,
@@ -79,7 +80,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	public String getAliraIp() { return aliraIp; }
 	public String getAliraPort() { return aliraPort; }
 	public String getOpenAiModel() { return openAiModel; }
-	public String getOpenAiKey() { return openAiKey; }
+	public Secret getOpenAiKey() { return openAiKey; }
 
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
@@ -124,8 +125,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 				break;
 			}
 			case OPENAI: {
-				commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
-						globalDescriptor.getGlobalOpenAiModel(), globalDescriptor.getGlobalOpenAiKey()));
+				if (!globalDescriptor.getGlobalOpenAiKey().getPlainText().isEmpty()) {					
+					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
+							globalDescriptor.getGlobalOpenAiModel(), globalDescriptor.getGlobalOpenAiKey().getPlainText()));
+				}
 				break;
 			}
 			}
@@ -153,7 +156,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		private String globalAliraIp;
 		private String globalAliraPort;
 		private String globalOpenAiModel;
-		private String globalOpenAiKey;
+		private Secret globalOpenAiKey;
 
 		public DescriptorImpl() {
 			load();
@@ -161,7 +164,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 
 		public void setGlobal(String globalCtPath, String globalTeamAddress, String globalTeamPort,
 				String globalLicenseOption, String globalServerIp, String globalPort, String globalAiServiceOption,
-				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, String globalOpenAiKey) {
+				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, Secret globalOpenAiKey) {
 			this.globalCtPath = globalCtPath;
 			this.globalTeamAddress = globalTeamAddress;
 			this.globalTeamPort = globalTeamPort;
@@ -186,7 +189,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalAliraIp() { return globalAliraIp; }
 		public String getGlobalAliraPort() { return globalAliraPort; }
 		public String getGlobalOpenAiModel() { return globalOpenAiModel; }
-		public String getGlobalOpenAiKey() { return globalOpenAiKey; }
+		public Secret getGlobalOpenAiKey() { return globalOpenAiKey; }
 
 		@Override
 		public boolean configure(StaplerRequest req, JSONObject json) throws FormException {
@@ -200,7 +203,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalAliraIp = json.has("globalAliraIp") ? json.getString("globalAliraIp") : null;
 			globalAliraPort = json.has("globalAliraPort") ? json.getString("globalAliraPort") : null;
 			globalOpenAiModel = json.has("globalOpenAiModel") ? json.getString("globalOpenAiModel") : null;
-			globalOpenAiKey = json.has("globalOpenAiKey") ? json.getString("globalOpenAiKey") : null;
+			globalOpenAiKey = json.has("globalOpenAiKey") ? Secret.decrypt(json.getString("globalOpenAiKey")) : null;
 			save();
 			return super.configure(req, json);
 		}
