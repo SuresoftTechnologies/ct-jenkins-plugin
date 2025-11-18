@@ -30,7 +30,9 @@ public class CTBuildWrapperTest {
 		CTBuildWrapper newWrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
 				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
 				TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
-				TestConst.DUMMY_OPENAI_MODEL_OPTION, Secret.fromString(TestConst.DUMMY_OPENAI_KEY_OPTION));
+				TestConst.DUMMY_OPENAI_MODEL_OPTION, Secret.fromString(TestConst.DUMMY_OPENAI_KEY_OPTION),
+				TestConst.DUMMY_ANTHROPIC_MODEL_OPTION, Secret.fromString(TestConst.DUMMY_ANTHROPIC_KEY_OPTION),
+				TestConst.DUMMY_GOOGLE_MODEL_OPTION, Secret.fromString(TestConst.DUMMY_GOOGLE_KEY_OPTION));
 		project.getBuildWrappersList().add(newWrapper);
 		
 		// form 적용이 정상적으로 이루어졌는지 체크
@@ -45,5 +47,9 @@ public class CTBuildWrapperTest {
 		assertThat(newWrapper.getAliraPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
 		assertThat(newWrapper.getOpenAiModel()).isEqualTo(TestConst.DUMMY_OPENAI_MODEL_OPTION);
 		assertThat(newWrapper.getOpenAiKey().getPlainText()).isEqualTo(TestConst.DUMMY_OPENAI_KEY_OPTION);
+		assertThat(newWrapper.getAnthropicModel()).isEqualTo(TestConst.DUMMY_ANTHROPIC_MODEL_OPTION);
+		assertThat(newWrapper.getAnthropicKey().getPlainText()).isEqualTo(TestConst.DUMMY_ANTHROPIC_KEY_OPTION);
+		assertThat(newWrapper.getGoogleModel()).isEqualTo(TestConst.DUMMY_GOOGLE_MODEL_OPTION);
+		assertThat(newWrapper.getGoogleKey().getPlainText()).isEqualTo(TestConst.DUMMY_GOOGLE_KEY_OPTION);
 	}
 }

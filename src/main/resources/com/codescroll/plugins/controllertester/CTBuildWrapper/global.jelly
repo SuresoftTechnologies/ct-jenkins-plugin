@@ -47,11 +47,31 @@
 		    </f:radio>
 			<f:radio name="globalAiServiceOption" title="${%openai_title}" value="OPENAI" checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
 			    <f:nested>
-					<f:entry title="${%openai_model_title}" field="globalOpenAiModel">
+					<f:entry title="${%ai_model_title}" field="globalOpenAiModel">
 						<f:select />
 					</f:entry>
 					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
 						<f:password default="${descriptor.globalOpenAiKey.plainText}"/>
+					</f:entry>
+				</f:nested>
+		    </f:radio>
+		    <f:radio name="globalAiServiceOption" title="${%anthropic_title}" value="ANTHROPIC" checked="${descriptor.globalAiServiceOption == 'ANTHROPIC'}">
+			    <f:nested>
+					<f:entry title="${%ai_model_title}" field="globalAnthropicModel">
+						<f:select />
+					</f:entry>
+					<f:entry title="${%api_key_title}" field="globalAnthropicKey">
+						<f:password default="${descriptor.globalAnthropicKey.plainText}"/>
+					</f:entry>
+				</f:nested>
+		    </f:radio>
+		    <f:radio name="globalAiServiceOption" title="${%google_title}" value="GOOGLE" checked="${descriptor.globalAiServiceOption == 'GOOGLE'}">
+			    <f:nested>
+					<f:entry title="${%ai_model_title}" field="globalGoogleModel">
+						<f:select />
+					</f:entry>
+					<f:entry title="${%api_key_title}" field="globalGoogleKey">
+						<f:password default="${descriptor.globalGoogleKey.plainText}"/>
 					</f:entry>
 				</f:nested>
 		    </f:radio>

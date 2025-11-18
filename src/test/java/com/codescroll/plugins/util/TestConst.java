@@ -18,7 +18,13 @@ public class TestConst {
 
 	public static final String DUMMY_AI_SERVER_OPTION = "OPENAI";
 	public static final String DUMMY_OPENAI_MODEL_OPTION = "gpt-5";	
-	public static final String DUMMY_OPENAI_KEY_OPTION = "abc1234";	
+	public static final String DUMMY_OPENAI_KEY_OPTION = "abc1234";
+	
+	public static final String DUMMY_ANTHROPIC_MODEL_OPTION = "claude-sonnet-4-5";
+	public static final String DUMMY_ANTHROPIC_KEY_OPTION = "def5678";
+	
+	public static final String DUMMY_GOOGLE_MODEL_OPTION = "gemini-2.5-flash-lite";
+	public static final String DUMMY_GOOGLE_KEY_OPTION = "ghi9012";
 	
 	public static final String DUMMY_MAPPING_FILE_PATH = "D:\\user\\PathMappingFile.csv";
 }

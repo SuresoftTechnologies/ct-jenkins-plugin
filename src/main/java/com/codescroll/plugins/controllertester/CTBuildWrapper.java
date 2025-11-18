@@ -48,11 +48,15 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	private String aliraPort;
 	private String openAiModel;
 	private Secret openAiKey;
-	
+	private String anthropicModel;
+	private Secret anthropicKey;
+	private String googleModel;
+	private Secret googleKey;
+
 	@DataBoundConstructor
 	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption, String serverIp,
-			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel,
-			Secret openAiKey) {
+			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel, Secret openAiKey,
+			String anthropicModel, Secret anthropicKey, String googleModel, Secret googleKey) {
 		this.ctPath = ctPath;
 		this.teamAddress = Util.fixNull(teamAddress);
 		this.teamPort = Util.fixNull(teamPort);
@@ -64,10 +68,14 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		this.aliraPort = Util.fixNull(aliraPort);
 		this.openAiModel = Util.fixNull(openAiModel);
 		this.openAiKey = openAiKey;
+		this.anthropicModel = Util.fixNull(anthropicModel);
+		this.anthropicKey = anthropicKey;
+		this.googleModel = Util.fixNull(googleModel);
+		this.googleKey = googleKey;
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, serverIp, port, aiServiceOption,
-				aliraIp, aliraPort, openAiModel, openAiKey);
+				aliraIp, aliraPort, openAiModel, openAiKey, anthropicModel, anthropicKey, googleModel, googleKey);
 	}
 
 	public String getCtPath() { return ctPath; }
@@ -81,6 +89,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	public String getAliraPort() { return aliraPort; }
 	public String getOpenAiModel() { return openAiModel; }
 	public Secret getOpenAiKey() { return openAiKey; }
+	public String getAnthropicModel() { return anthropicModel; }
+	public Secret getAnthropicKey() { return anthropicKey; }
+	public String getGoogleModel() { return googleModel; }
+	public Secret getGoogleKey() { return googleKey; }
 
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
@@ -127,7 +139,24 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			case OPENAI: {
 				if (!globalDescriptor.getGlobalOpenAiKey().getPlainText().isEmpty()) {					
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
-							globalDescriptor.getGlobalOpenAiModel(), globalDescriptor.getGlobalOpenAiKey().getPlainText()));
+							globalDescriptor.getGlobalOpenAiModel(),
+							globalDescriptor.getGlobalOpenAiKey().getPlainText()));
+				}
+				break;
+			}
+			case ANTHROPIC: {
+				if (!globalDescriptor.getGlobalAnthropicKey().getPlainText().isEmpty()) {
+					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.ANTHROPIC,
+							globalDescriptor.getGlobalAnthropicModel(),
+							globalDescriptor.getGlobalAnthropicKey().getPlainText()));
+				}
+				break;
+			}
+			case GOOGLE: {
+				if (!globalDescriptor.getGlobalGoogleKey().getPlainText().isEmpty()) {
+					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.GOOGLE,
+							globalDescriptor.getGlobalGoogleModel(),
+							globalDescriptor.getGlobalGoogleKey().getPlainText()));
 				}
 				break;
 			}
@@ -157,6 +186,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		private String globalAliraPort;
 		private String globalOpenAiModel;
 		private Secret globalOpenAiKey;
+		private String globalAnthropicModel;
+		private Secret globalAnthropicKey;
+		private String globalGoogleModel;
+		private Secret globalGoogleKey;
 
 		public DescriptorImpl() {
 			load();
@@ -164,7 +197,9 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 
 		public void setGlobal(String globalCtPath, String globalTeamAddress, String globalTeamPort,
 				String globalLicenseOption, String globalServerIp, String globalPort, String globalAiServiceOption,
-				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, Secret globalOpenAiKey) {
+				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, Secret globalOpenAiKey,
+				String globalAnthropicModel, Secret globalAnthropicKey, String globalGoogleModel,
+				Secret globalGoogleKey) {
 			this.globalCtPath = globalCtPath;
 			this.globalTeamAddress = globalTeamAddress;
 			this.globalTeamPort = globalTeamPort;
@@ -176,6 +211,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			this.globalAliraPort = globalAliraPort;
 			this.globalOpenAiModel = globalOpenAiModel;
 			this.globalOpenAiKey = globalOpenAiKey;
+			this.globalAnthropicModel = globalAnthropicModel;
+			this.globalAnthropicKey = globalAnthropicKey;
+			this.globalGoogleModel = globalGoogleModel;
+			this.globalGoogleKey = globalGoogleKey;
 			save();
 		}
 
@@ -190,6 +229,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalAliraPort() { return globalAliraPort; }
 		public String getGlobalOpenAiModel() { return globalOpenAiModel; }
 		public Secret getGlobalOpenAiKey() { return globalOpenAiKey; }
+		public String getGlobalAnthropicModel() { return globalAnthropicModel; }
+		public Secret getGlobalAnthropicKey() { return globalAnthropicKey; }
+		public String getGlobalGoogleModel() { return globalGoogleModel; }
+		public Secret getGlobalGoogleKey() { return globalGoogleKey; }
 
 		@Override
 		public boolean configure(StaplerRequest req, JSONObject json) throws FormException {
@@ -204,6 +247,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalAliraPort = json.has("globalAliraPort") ? json.getString("globalAliraPort") : null;
 			globalOpenAiModel = json.has("globalOpenAiModel") ? json.getString("globalOpenAiModel") : null;
 			globalOpenAiKey = json.has("globalOpenAiKey") ? Secret.decrypt(json.getString("globalOpenAiKey")) : null;
+			globalAnthropicModel = json.has("globalAnthropicModel") ? json.getString("globalAnthropicModel") : null;
+			globalAnthropicKey = json.has("globalAnthropicKey") ? Secret.decrypt(json.getString("globalAnthropicKey")) : null;
+			globalGoogleModel = json.has("globalGoogleModel") ? json.getString("globalGoogleModel") : null;
+			globalGoogleKey = json.has("globalGoogleKey") ? Secret.decrypt(json.getString("globalGoogleKey")) : null;
 			save();
 			return super.configure(req, json);
 		}
@@ -216,13 +263,33 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		}
 		
 		public ListBoxModel doFillOpenAiModelItems() {
+			return getAIModelListItems(AIService.OPENAI);
+		}
+		
+		public ListBoxModel doFillGlobalAnthropicModelItems() {
+			return doFillAnthropicModelItems();
+		}
+
+		public ListBoxModel doFillAnthropicModelItems() {
+			return getAIModelListItems(AIService.ANTHROPIC);
+		}
+
+		public ListBoxModel doFillGlobalGoogleModelItems() {
+			return doFillGoogleModelItems();
+		}
+
+		public ListBoxModel doFillGoogleModelItems() {
+			return getAIModelListItems(AIService.GOOGLE);
+		}
+		
+		private ListBoxModel getAIModelListItems(AIService aiService) {
 			ListBoxModel items = new ListBoxModel();
-			for (String model : AIService.OPENAI.getModels()) {
+			for (String model : aiService.getModels()) {
 				items.add(model);
 			}
 			return items;
 		}
-		
+
 		@Override
 		public boolean isApplicable(AbstractProject<?, ?> item) {
 			return true;
