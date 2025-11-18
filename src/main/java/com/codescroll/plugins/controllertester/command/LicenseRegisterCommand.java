@@ -1,7 +1,5 @@
 package com.codescroll.plugins.controllertester.command;
 
-import java.io.File;
-
 import com.codescroll.plugins.controllertester.Command;
 import com.codescroll.plugins.controllertester.util.Const;
 
@@ -26,11 +24,10 @@ public class LicenseRegisterCommand implements Command {
 	/**
 	 * 노드락 라이선스
 	 */
-	public LicenseRegisterCommand(FilePath workspace, File ctLicPath) {
+	public LicenseRegisterCommand(FilePath workspace) {
 		this.workspace = workspace;
-		// -O "--lic-path '%설치 경로 하위의 노드락 라이선스 파일 경로%"
-		this.optionParam = String.join(Const.BLANK, Const.CMD_LIC_PATH, wrapSingleQuote(ctLicPath.getAbsolutePath()))
-				.trim();
+		// -O "--node-locked"
+		this.optionParam = Const.CMD_NODE_LOCKED;
 	}
 	
 	@Override

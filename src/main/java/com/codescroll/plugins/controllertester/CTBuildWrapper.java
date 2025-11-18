@@ -110,7 +110,7 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 				throw new IOException(
 						"License file should be copied to CT installation path: " + ctLicPath.getAbsolutePath());
 			}
-			commandExecutor.execute(new LicenseRegisterCommand(workspace, ctLicPath));
+			commandExecutor.execute(new LicenseRegisterCommand(workspace));
 			break;
 		}
 		}

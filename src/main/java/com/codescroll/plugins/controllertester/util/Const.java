@@ -66,7 +66,7 @@ public class Const {
 	public static final String CMD_LICENSE = "--license";
 	public static final String CMD_IP = "--ip";
 	public static final String CMD_PORT = "--port";
-	public static final String CMD_LIC_PATH = "--lic-path";
+	public static final String CMD_NODE_LOCKED = "--node-locked";
 	
 	public static final String CMD_AI = "--ai";
 	public static final String CMD_SERVICE = "--service";

@@ -31,8 +31,7 @@ public class LicenseRegisterCommandTest {
 		FilePath workspace = new FilePath(new File(TestConst.PROJECT_NAME));
 		
 		// [테스트 대상] 노드락 라이선스 등록 커맨드 생성
-		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace,
-				new File(TestConst.DUMMY_LICENSE_FILE));
+		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace);
 		String nodelockedResult = nodelockedRegisterCommand.getCommand(false).toString()
 				.replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 
@@ -44,7 +43,7 @@ public class LicenseRegisterCommandTest {
 		
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
-				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_LIC_PATH)
+				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_NODE_LOCKED)
 				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -52,7 +51,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_C, Const.CMD_LICENSE,
 						Const.CMD_O, Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
+				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_NODE_LOCKED);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
@@ -74,8 +73,7 @@ public class LicenseRegisterCommandTest {
 		FilePath workspace = new FilePath(new File(TestConst.PROJECT_NAME));
 		
 		// [테스트 대상] 노드락 라이선스 등록 커맨드 생성
-		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace,
-				new File(TestConst.DUMMY_LICENSE_FILE));
+		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace);
 		String nodelockedResult = nodelockedRegisterCommand.getCommand(false).toString()
 				.replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 
@@ -88,7 +86,7 @@ public class LicenseRegisterCommandTest {
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
 				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C,
-						Const.CMD_LICENSE, Const.CMD_O, Const.CMD_LIC_PATH)
+						Const.CMD_LICENSE, Const.CMD_O, Const.CMD_NODE_LOCKED)
 				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -96,7 +94,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_CMD_EXE, Const.CMD_WIN_C, Const.CMD_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C,
 						Const.CMD_LICENSE, Const.CMD_O, Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
+				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_NODE_LOCKED);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
@@ -118,8 +116,7 @@ public class LicenseRegisterCommandTest {
 		FilePath workspace = new FilePath(new File(TestConst.PROJECT_NAME));
 		
 		// [테스트 대상] 노드락 라이선스 등록 커맨드 생성
-		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace,
-				new File(TestConst.DUMMY_LICENSE_FILE));
+		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace);
 		String nodelockedResult = nodelockedRegisterCommand.getCommand(true).toString()
 				.replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 
@@ -131,7 +128,7 @@ public class LicenseRegisterCommandTest {
 		
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
-				.contains(Const.CMD_DOT_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_LIC_PATH)
+				.contains(Const.CMD_DOT_CSC, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O, Const.CMD_NODE_LOCKED)
 				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -139,7 +136,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_DOT_CSC, Const.CMD_C, Const.CMD_LICENSE,
 						Const.CMD_O, Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
+				.doesNotContain(Const.CMD_NL, Const.CMD_EN_US, TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_NODE_LOCKED);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
@@ -161,8 +158,7 @@ public class LicenseRegisterCommandTest {
 		FilePath workspace = new FilePath(new File(TestConst.PROJECT_NAME));
 		
 		// [테스트 대상] 노드락 라이선스 등록 커맨드 생성
-		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace,
-				new File(TestConst.DUMMY_LICENSE_FILE));
+		LicenseRegisterCommand nodelockedRegisterCommand = new LicenseRegisterCommand(workspace);
 		String nodelockedResult = nodelockedRegisterCommand.getCommand(true).toString()
 				.replace(TestConst.DOUBLE_DOUBLE_QUOTE, Const.DOUBLE_QUOTE);
 
@@ -175,7 +171,7 @@ public class LicenseRegisterCommandTest {
 		// 옵션 토큰, 공백, 따옴표 체크
 		assertThat(nodelockedResult)
 				.contains(Const.CMD_DOT_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O,
-						Const.CMD_LIC_PATH)
+						Const.CMD_NODE_LOCKED)
 				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_IP, Const.CMD_PORT);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
@@ -183,7 +179,7 @@ public class LicenseRegisterCommandTest {
 		assertThat(floatingResult)
 				.contains(Const.CMD_DOT_CSC, Const.CMD_NL, Const.CMD_EN_US, Const.CMD_C, Const.CMD_LICENSE, Const.CMD_O,
 						Const.CMD_IP, Const.CMD_PORT)
-				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_LIC_PATH);
+				.doesNotContain(TestConst.DOUBLE_DOUBLE_QUOTE, Const.CMD_NODE_LOCKED);
 		assertThat(TestUtils.checkValidQuote(nodelockedResult))
 											.as(TestConst.CHECK_VALID_QUOTE)
 											.isTrue();
