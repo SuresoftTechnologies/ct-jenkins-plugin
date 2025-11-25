@@ -52,7 +52,7 @@ class GeneralProject extends CTProject {
 	
 	@Override
 	public FilePath getImportedSourcePath() throws IOException, InterruptedException {
-		if (localMappingFile == null) {			
+		if (localMappingFile.getTempMappingFilePath() == null) {
 			FilePath importPath = new FilePath(workspace,
 					String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.IMPORTED));
 			return new FilePath(importPath.listDirectories().get(0), Const.SOURCES);
