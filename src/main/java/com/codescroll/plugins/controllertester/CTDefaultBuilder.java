@@ -327,6 +327,32 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	            return FormValidation.warning("Cannot find any credentials with id " + credentialsId);
 		}
 		
+		@RequirePOST
+		public FormValidation doCheckCodeBasedTestCoverageGoal(@QueryParameter int codeBasedTestCoverageGoal) {
+			if (codeBasedTestCoverageGoal < 1 || codeBasedTestCoverageGoal > 100) {
+				return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_exceededAICoverageGoal());
+			}
+			return FormValidation.ok();
+		}
+
+		@RequirePOST
+		public FormValidation doCheckCodeBasedTestRetryCount(@QueryParameter int codeBasedTestRetryCount) {
+			return validateAIRetryCount(codeBasedTestRetryCount);
+		}
+
+		@RequirePOST
+		public FormValidation doCheckCodeBasedSelfHealingRetryCount(
+				@QueryParameter int codeBasedSelfHealingRetryCount) {
+			return validateAIRetryCount(codeBasedSelfHealingRetryCount);
+		}
+		
+		private FormValidation validateAIRetryCount(int codeBasedTestRetryCount) {
+			if (codeBasedTestRetryCount < 1 || codeBasedTestRetryCount > 5) {
+				return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_exceededAIRetryCount());
+			}
+			return FormValidation.ok();
+		}
+		
 		@Override
 		public String getDisplayName() {
 			return Messages.CTDefaultBuilder_DisplayName();
