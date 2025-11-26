@@ -51,7 +51,7 @@
 						<f:select />
 					</f:entry>
 					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
-						<f:password default="${descriptor.globalOpenAiKey.plainText}"/>
+						<f:password/>
 					</f:entry>
 				</f:nested>
 		    </f:radio>
@@ -61,7 +61,7 @@
 						<f:select />
 					</f:entry>
 					<f:entry title="${%api_key_title}" field="globalAnthropicKey">
-						<f:password default="${descriptor.globalAnthropicKey.plainText}"/>
+						<f:password/>
 					</f:entry>
 				</f:nested>
 		    </f:radio>
@@ -71,7 +71,7 @@
 						<f:select />
 					</f:entry>
 					<f:entry title="${%api_key_title}" field="globalGoogleKey">
-						<f:password default="${descriptor.globalGoogleKey.plainText}"/>
+						<f:password/>
 					</f:entry>
 				</f:nested>
 		    </f:radio>

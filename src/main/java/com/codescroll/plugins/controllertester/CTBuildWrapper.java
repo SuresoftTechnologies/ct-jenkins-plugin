@@ -47,16 +47,13 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	private String aliraIp;
 	private String aliraPort;
 	private String openAiModel;
-	private Secret openAiKey;
 	private String anthropicModel;
-	private Secret anthropicKey;
 	private String googleModel;
-	private Secret googleKey;
 
 	@DataBoundConstructor
 	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption, String serverIp,
-			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel, Secret openAiKey,
-			String anthropicModel, Secret anthropicKey, String googleModel, Secret googleKey) {
+			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel,
+			String anthropicModel, String googleModel) {
 		this.ctPath = ctPath;
 		this.teamAddress = Util.fixNull(teamAddress);
 		this.teamPort = Util.fixNull(teamPort);
@@ -67,15 +64,12 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		this.aliraIp = Util.fixNull(aliraIp);
 		this.aliraPort = Util.fixNull(aliraPort);
 		this.openAiModel = Util.fixNull(openAiModel);
-		this.openAiKey = openAiKey;
 		this.anthropicModel = Util.fixNull(anthropicModel);
-		this.anthropicKey = anthropicKey;
 		this.googleModel = Util.fixNull(googleModel);
-		this.googleKey = googleKey;
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, serverIp, port, aiServiceOption,
-				aliraIp, aliraPort, openAiModel, openAiKey, anthropicModel, anthropicKey, googleModel, googleKey);
+				aliraIp, aliraPort, openAiModel, anthropicModel, googleModel);
 	}
 
 	public String getCtPath() { return ctPath; }
@@ -88,11 +82,8 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	public String getAliraIp() { return aliraIp; }
 	public String getAliraPort() { return aliraPort; }
 	public String getOpenAiModel() { return openAiModel; }
-	public Secret getOpenAiKey() { return openAiKey; }
 	public String getAnthropicModel() { return anthropicModel; }
-	public Secret getAnthropicKey() { return anthropicKey; }
 	public String getGoogleModel() { return googleModel; }
-	public Secret getGoogleKey() { return googleKey; }
 
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
@@ -197,9 +188,8 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 
 		public void setGlobal(String globalCtPath, String globalTeamAddress, String globalTeamPort,
 				String globalLicenseOption, String globalServerIp, String globalPort, String globalAiServiceOption,
-				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, Secret globalOpenAiKey,
-				String globalAnthropicModel, Secret globalAnthropicKey, String globalGoogleModel,
-				Secret globalGoogleKey) {
+				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, String globalAnthropicModel,
+				String globalGoogleModel) {
 			this.globalCtPath = globalCtPath;
 			this.globalTeamAddress = globalTeamAddress;
 			this.globalTeamPort = globalTeamPort;
@@ -210,11 +200,8 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			this.globalAliraIp = globalAliraIp;
 			this.globalAliraPort = globalAliraPort;
 			this.globalOpenAiModel = globalOpenAiModel;
-			this.globalOpenAiKey = globalOpenAiKey;
 			this.globalAnthropicModel = globalAnthropicModel;
-			this.globalAnthropicKey = globalAnthropicKey;
 			this.globalGoogleModel = globalGoogleModel;
-			this.globalGoogleKey = globalGoogleKey;
 			save();
 		}
 
@@ -246,11 +233,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalAliraIp = json.has("globalAliraIp") ? json.getString("globalAliraIp") : null;
 			globalAliraPort = json.has("globalAliraPort") ? json.getString("globalAliraPort") : null;
 			globalOpenAiModel = json.has("globalOpenAiModel") ? json.getString("globalOpenAiModel") : null;
-			globalOpenAiKey = json.has("globalOpenAiKey") ? Secret.decrypt(json.getString("globalOpenAiKey")) : null;
+			globalOpenAiKey = Secret.fromString(json.optString("globalOpenAiKey"));
 			globalAnthropicModel = json.has("globalAnthropicModel") ? json.getString("globalAnthropicModel") : null;
-			globalAnthropicKey = json.has("globalAnthropicKey") ? Secret.decrypt(json.getString("globalAnthropicKey")) : null;
+			globalAnthropicKey = Secret.fromString(json.optString("globalAnthropicKey"));
 			globalGoogleModel = json.has("globalGoogleModel") ? json.getString("globalGoogleModel") : null;
-			globalGoogleKey = json.has("globalGoogleKey") ? Secret.decrypt(json.getString("globalGoogleKey")) : null;
+			globalGoogleKey = Secret.fromString(json.optString("globalGoogleKey"));
 			save();
 			return super.configure(req, json);
 		}
