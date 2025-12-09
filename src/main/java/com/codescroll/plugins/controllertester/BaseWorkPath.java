@@ -27,6 +27,7 @@ public class BaseWorkPath {
 			getCtWorkspacePath().mkdirs();
 			getAiSelfHealingExportPath().mkdirs();
 			getAiTestCreationExportPath().mkdirs();
+			getAiGlobalDataPath().mkdirs();
 		} catch (IOException e) {
 			e.printStackTrace();
 		} catch (InterruptedException e) {
@@ -41,6 +42,11 @@ public class BaseWorkPath {
 	
 	public FilePath getFloatingLicensePath() {
 		return new FilePath(workspace, String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.LICENSE));
+	}
+	
+	public FilePath getAiGlobalDataPath() {
+		return new FilePath(workspace,
+				String.join(Const.SEPARATOR, Const.CT, Const.GLOBAL, Const.CODESCROLL, Const.ONE_ONE, Const.AI));
 	}
 	
 	public FilePath getReportPath() {

@@ -2,14 +2,23 @@ package com.codescroll.plugins.controllertester;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
+import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.StaplerRequest;
 
 import com.codescroll.plugins.controllertester.ai.model.AIService;
 import com.codescroll.plugins.controllertester.command.AIServerRegisterCommand;
 import com.codescroll.plugins.controllertester.command.LicenseRegisterCommand;
+import com.codescroll.plugins.controllertester.util.AIUtil;
 import com.codescroll.plugins.controllertester.util.Const;
 
 import hudson.EnvVars;
@@ -88,7 +97,8 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
 			EnvVars initialEnvironment) throws IOException, InterruptedException {	
-		new BaseWorkPath(workspace).initWorkspace();
+		BaseWorkPath baseWorkPath = new BaseWorkPath(workspace);
+		baseWorkPath.initWorkspace();
 		
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		
@@ -118,6 +128,10 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		}
 		}
 		
+		// copy AI models
+		new FilePath(baseWorkPath.getAiGlobalDataPath(), Const.MODELS)
+				.copyFrom(new FilePath(globalDescriptor.findModelsPath(globalDescriptor.getGlobalCtPath()).toFile()));
+
 		// register AI server
 		String globalAiServiceOption = globalDescriptor.getGlobalAiServiceOption();
 		if (globalAiServiceOption != null) {			
@@ -245,37 +259,79 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		/**
 		 * 전역 설정용
 		 */
-		public ListBoxModel doFillGlobalOpenAiModelItems() {
-			return doFillOpenAiModelItems();
+		public ListBoxModel doFillGlobalOpenAiModelItems(@QueryParameter String globalCtPath) {
+			return doFillOpenAiModelItems(globalCtPath);
 		}
 		
-		public ListBoxModel doFillOpenAiModelItems() {
-			return getAIModelListItems(AIService.OPENAI);
+		public ListBoxModel doFillOpenAiModelItems(@QueryParameter String ctPath) {
+			return getAIModelListItems(ctPath, AIService.OPENAI);
 		}
 		
-		public ListBoxModel doFillGlobalAnthropicModelItems() {
-			return doFillAnthropicModelItems();
+		public ListBoxModel doFillGlobalAnthropicModelItems(@QueryParameter String globalCtPath) {
+			return doFillAnthropicModelItems(globalCtPath);
 		}
 
-		public ListBoxModel doFillAnthropicModelItems() {
-			return getAIModelListItems(AIService.ANTHROPIC);
+		public ListBoxModel doFillAnthropicModelItems(@QueryParameter String ctPath) {
+			return getAIModelListItems(ctPath, AIService.ANTHROPIC);
 		}
 
-		public ListBoxModel doFillGlobalGoogleModelItems() {
-			return doFillGoogleModelItems();
+		public ListBoxModel doFillGlobalGoogleModelItems(@QueryParameter String globalCtPath) {
+			return doFillGoogleModelItems(globalCtPath);
 		}
 
-		public ListBoxModel doFillGoogleModelItems() {
-			return getAIModelListItems(AIService.GOOGLE);
+		public ListBoxModel doFillGoogleModelItems(@QueryParameter String ctPath) {
+			return getAIModelListItems(ctPath, AIService.GOOGLE);
 		}
 		
-		private ListBoxModel getAIModelListItems(AIService aiService) {
+		private ListBoxModel getAIModelListItems(String ctPath, AIService aiService) {
 			ListBoxModel items = new ListBoxModel();
-			for (String model : aiService.getModels()) {
-				items.add(model);
+
+			try {
+				Path modelsFilePath = findModelsPath(ctPath);
+
+				Map<AIService, List<String>> serviceModelMap = AIUtil.parse(modelsFilePath);
+				if (serviceModelMap == null || !serviceModelMap.containsKey(aiService)) {
+					items.add(Messages.CTBuildWrapper_NotSupportedAISetting(), StringUtils.EMPTY);
+					return items;
+				}
+				for (String model : serviceModelMap.get(aiService)) {
+					items.add(model);
+				}
+			} catch (IOException e) {
+				e.printStackTrace();
 			}
 			return items;
 		}
+
+		/**
+		 * Windows/Linux별 전역 경로 우선 탐색 
+		 * -> 없으면 설치 경로 하위 ai 플러그인/config 하위 탐색
+		 * 
+		 * @throws IOException
+		 */
+		private Path findModelsPath(String ctPath) throws IOException {
+			Path globalModelsPath = Const.getCtGlobalAiModelsPath(ctPath);
+			if (globalModelsPath.toFile().exists()) {
+				return globalModelsPath;
+			}
+
+			// 전역 경로에 models 파일이 없는 경우, 설치 경로 하위에서 탐색
+			Path pluginsDir = Paths.get(ctPath, "plugins");
+
+			if (!pluginsDir.toFile().exists()) {
+				return null;
+			}
+
+			try (DirectoryStream<Path> stream = Files.newDirectoryStream(pluginsDir, "com.codescroll.ai_*")) {
+				for (Path aiPluginDir : stream) {
+					// plugins/com.codescroll.ai_<version>/config/models
+					return aiPluginDir.resolve("config").resolve("models");
+				}
+			}
+
+			return null;
+		}
+
 
 		@Override
 		public boolean isApplicable(AbstractProject<?, ?> item) {

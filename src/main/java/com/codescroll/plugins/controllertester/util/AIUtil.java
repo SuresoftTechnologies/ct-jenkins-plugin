@@ -3,11 +3,17 @@ package com.codescroll.plugins.controllertester.util;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.codescroll.plugins.controllertester.ai.AIResult;
 import com.codescroll.plugins.controllertester.ai.model.AISelfHealingResult;
+import com.codescroll.plugins.controllertester.ai.model.AIService;
 import com.codescroll.plugins.controllertester.ai.model.AITestCreationResult;
 import com.google.gson.Gson;
 
@@ -86,6 +92,54 @@ public class AIUtil {
 
 		FilePath zipFilePath = testExportedDir.getParent().child(testExportedDir.getName() + ".zip");
 		testExportedDir.zip(zipFilePath);
+	}
+	
+	/**
+	 * 입력된 ctPath의 ai 플러그인 하위에서 models 파일 정보를 찾아 지원 가능한 모델 정보 추출
+	 */
+	public static Map<AIService, List<String>> parse(Path modelsFilePath) throws IOException {
+		if (modelsFilePath == null || !modelsFilePath.toFile().exists()) {
+			return new HashMap<>();
+		}
+		
+		Map<AIService, List<String>> result = new EnumMap<>(AIService.class);
+
+		AIService currentService = null;
+
+		for (String line : Files.readAllLines(modelsFilePath)) {
+			line = line.trim();
+
+			if (line.isEmpty() || line.startsWith("#") || line.startsWith(";")) {
+				continue;
+			}
+
+			// [SECTION]
+			if (line.startsWith("[") && line.endsWith("]")) {
+				String section = line.substring(1, line.length() - 1).trim();
+				currentService = toAIService(section);
+				result.putIfAbsent(currentService, new ArrayList<>());
+				continue;
+			}
+
+			// 모델 이름
+			if (currentService != null) {
+				result.get(currentService).add(line);
+			}
+		}
+
+		return result;
+	}
+
+	/**
+	 * 입력된 section String의 값으로 지원되는 AIService 타입 탐색
+	 */
+	private static AIService toAIService(String section) {
+		for (AIService service : AIService.values()) {
+			if (section.toUpperCase().equals(service.name())) {
+				return service;
+			}
+		}
+		return null;
 	}
 	
 	private AIUtil() {}
