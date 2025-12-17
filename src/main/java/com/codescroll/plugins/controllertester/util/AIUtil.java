@@ -66,6 +66,10 @@ public class AIUtil {
 	 */
 	public static void refineAndCompressExportedTests(FilePath testExportedDir, AIResult aiResult)
 			throws IOException, InterruptedException {
+		if (aiResult == null) {
+			return;
+		}
+		
 		List<String> neededFiles = new ArrayList<>();
 		neededFiles.addAll(aiResult.getAllResultFileNames());
 		neededFiles.add(CODEBASEDFILES_INFO_CTSON);

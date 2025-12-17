@@ -30,7 +30,14 @@
         </l:side-panel>
         <l:main-panel>
         	<h2>${%pageTitle}</h2>
-        	<p>${%pageDescription}</p>
+        	<j:choose>
+			    <j:when test="${it.aiTestCreationResult == null and it.aiSelfHealingResult == null}">
+			        <p>${%pageError}</p>
+			    </j:when>
+			    <j:otherwise>
+			        <p>${%pageDescription}</p>
+			    </j:otherwise>
+			</j:choose>
 			<br/><br/>
 			
 			<!-- AI Test Creation Result-->
