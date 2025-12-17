@@ -83,8 +83,7 @@ public class AIExecutionOption implements IBuildOption {
 		if (isCodeBasedSelfHealing()) {
 			commandExecutor.execute(commandHandler.getAISelfHealingCommand(getCodeBasedSelfHealingRetryCount()));
 			aiSelfHealingResult = AIUtil.getAISelfHealingResult(commandExecutor.getWorkspace());
-			// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
-			AIUtil.refineAndCompressExportedTests(
+			AIUtil.compressExportedTests(
 					commandExecutor.getWorkspace().child(Const.AI_SELF_HEALING_TEST_EXPORT_PATH),
 					aiSelfHealingResult);
 		}
@@ -95,8 +94,7 @@ public class AIExecutionOption implements IBuildOption {
 			commandExecutor.execute(commandHandler.getAITestCreationCommand(getCodeBasedTestCoverageGoal(),
 					getCodeBasedTestRetryCount(), isForUntestedFunctions()));
 			aiTestCreationResult = AIUtil.getAITestCreationResult(commandExecutor.getWorkspace());
-			// 내보낸 테스트 파일 중 결과에 포함되지 않은 파일을 삭제
-			AIUtil.refineAndCompressExportedTests(
+			AIUtil.compressExportedTests(
 					commandExecutor.getWorkspace().child(Const.AI_TEST_CREATION_TEST_EXPORT_PATH),
 					aiTestCreationResult);
 		}
