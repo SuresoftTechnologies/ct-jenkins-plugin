@@ -21,8 +21,6 @@ import hudson.FilePath;
 
 public class AIUtil {
 	
-	private static final String CODE_BASED_TESTS_DIR = "CodeBasedTests";
-	private static final String IMPORTED_DIR = "imported";
 	private static final String CODEBASEDFILES_INFO_CTSON  = "codebasedfiles_info.ctson";
 
 	public static AISelfHealingResult getAISelfHealingResult(FilePath workspace) {
@@ -64,31 +62,15 @@ public class AIUtil {
 	 * @throws IOException
 	 * @throws InterruptedException
 	 */
-	public static void refineAndCompressExportedTests(FilePath testExportedDir, AIResult aiResult)
+	public static void compressExportedTests(FilePath testExportedDir, AIResult aiResult)
 			throws IOException, InterruptedException {
+		if (aiResult == null) {
+			return;
+		}
+		
 		List<String> neededFiles = new ArrayList<>();
 		neededFiles.addAll(aiResult.getAllResultFileNames());
 		neededFiles.add(CODEBASEDFILES_INFO_CTSON);
-
-		for (FilePath file : testExportedDir.list().get(0).listDirectories()) {
-			if (file.getName().equals(CODE_BASED_TESTS_DIR)) {
-				// 코드 기반 테스트 디렉터리인 경우 가져온 gtest 삭제
-				FilePath importedCodeBasedTestDir = file.child(IMPORTED_DIR);
-				if (importedCodeBasedTestDir.exists()) {
-					importedCodeBasedTestDir.deleteRecursive();
-				}
-				for (FilePath codeBasedTestFile : file.list()) {
-					if (!neededFiles.contains(codeBasedTestFile.getName())) {
-						// 코드 기반 테스트 중 결과에 포함되지 않는 파일 삭제
-						codeBasedTestFile.delete();
-					}
-				}
-				continue;
-			} else {
-				// 코드 기반 테스트가 아닌 경우 디렉터리 전체 삭제 (유닛/통합 테스트, 스텁)
-				file.deleteRecursive();
-			}
-		}
 
 		FilePath zipFilePath = testExportedDir.getParent().child(testExportedDir.getName() + ".zip");
 		testExportedDir.zip(zipFilePath);
