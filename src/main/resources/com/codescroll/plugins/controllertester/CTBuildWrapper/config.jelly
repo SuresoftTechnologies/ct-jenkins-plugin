@@ -33,14 +33,15 @@
 	</f:entry>
 	
 	<f:entry title="${%ai_properties_title}" field="aiServiceOption">
-		<f:radio name="aiServiceOption" title="${%alira_title}" value="ALIRA" checked="${descriptor.globalAiServiceOption == 'ALIRA'}">
-			<f:nested>
-		    	<f:entry title="${%server_ip_title}" field="aliraIp">
-					<f:textbox default="${descriptor.globalAliraIp}"/>
-				</f:entry>
-				<f:entry title="${%port_title}" field="aliraPort">
-					<f:textbox default="${descriptor.globalAliraPort}"/>
-				</f:entry>
+		<f:radio name="aiServiceOption" title="${%litellm_title}" value="LITELLM"
+		         checked="${descriptor.globalAiServiceOption == 'LITELLM'}">
+		    <f:nested>
+		        <f:entry title="${%ai_model_title}" field="liteLlmModel">
+		            <f:textbox default="${descriptor.globalLiteLlmModel}"/>
+		        </f:entry>
+		        <f:entry title="${%api_key_title}">
+		            ${%api_key_description}
+		        </f:entry>
 		    </f:nested>
 	    </f:radio>
 	
@@ -49,6 +50,18 @@
 	        <f:nested>
 	            <f:entry title="${%ai_model_title}" field="openAiModel">
 	                <f:select default="${descriptor.globalOpenAiModel}" />
+	            </f:entry>
+	            <f:entry title="${%api_key_title}">
+	                ${%api_key_description}
+	            </f:entry>
+	        </f:nested>
+	    </f:radio>
+	
+	    <f:radio name="aiServiceOption" title="${%azure_openai_title}" value="AZURE_OPENAI"
+	             checked="${descriptor.globalAiServiceOption == 'AZURE_OPENAI'}">
+	        <f:nested>
+	            <f:entry title="${%ai_model_title}" field="azureOpenAiModel">
+	                <f:select default="${descriptor.globalAzureOpenAiModel}" />
 	            </f:entry>
 	            <f:entry title="${%api_key_title}">
 	                ${%api_key_description}

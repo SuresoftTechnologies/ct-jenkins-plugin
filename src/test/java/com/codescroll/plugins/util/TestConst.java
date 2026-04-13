@@ -25,6 +25,15 @@ public class TestConst {
 	
 	public static final String DUMMY_GOOGLE_MODEL_OPTION = "gemini-2.5-flash-lite";
 	public static final String DUMMY_GOOGLE_KEY_OPTION = "ghi9012";
+
+	public static final String DUMMY_AZURE_OPENAI_MODEL_OPTION = "gpt-4.1";
+	public static final String DUMMY_AZURE_OPENAI_KEY_OPTION = "jkl3456";
+	public static final String DUMMY_AZURE_OPENAI_BASE_URL = "https://myinstance.openai.azure.com";
+	public static final String DUMMY_AZURE_OPENAI_API_VERSION = "2024-02-15-preview";
+
+	public static final String DUMMY_LITELLM_MODEL_OPTION = "openai/gpt-4.1";
+	public static final String DUMMY_LITELLM_KEY_OPTION = "mno7890";
+	public static final String DUMMY_LITELLM_BASE_URL = "http://10.10.10.200:19630/";
 	
 	public static final String DUMMY_MAPPING_FILE_PATH = "D:\\user\\PathMappingFile.csv";
 }

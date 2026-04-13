@@ -117,7 +117,7 @@ public class AIUtil {
 	 */
 	private static AIService toAIService(String section) {
 		for (AIService service : AIService.values()) {
-			if (section.toUpperCase().equals(service.name())) {
+			if (section.equalsIgnoreCase(service.getServiceName())) {
 				return service;
 			}
 		}

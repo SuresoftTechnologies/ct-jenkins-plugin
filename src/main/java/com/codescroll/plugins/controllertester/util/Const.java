@@ -75,6 +75,8 @@ public class Const {
 	public static final String CMD_SERVICE = "--service";
 	public static final String CMD_MODEL = "--model";
 	public static final String CMD_API_KEY = "--api-key";
+	public static final String CMD_BASE_URL = "--base-url";
+	public static final String CMD_API_VERSION = "--api-version";
 	
 	public static final String CMD_INI = "--ini";
 	
