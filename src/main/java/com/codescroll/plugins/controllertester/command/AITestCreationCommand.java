@@ -10,14 +10,11 @@ public class AITestCreationCommand implements Command {
 
 	private FilePath workspace;
 	private String projectName;
-	private String coverage;
 	private boolean forUntestedFunctions;
 
-	public AITestCreationCommand(FilePath workspace, String projectName, String coverage,
-			boolean forUntestedFunctions) {
+	public AITestCreationCommand(FilePath workspace, String projectName, boolean forUntestedFunctions) {
 		this.workspace = workspace;
 		this.projectName = projectName;
-		this.coverage = coverage;
 		this.forUntestedFunctions = forUntestedFunctions;
 	}
 
@@ -33,7 +30,6 @@ public class AITestCreationCommand implements Command {
 		String optionParam = String.join(Const.BLANK,
 				Const.CMD_CREATE_CODEBASED_TESTS,
 				functionScope,
-				Const.CMD_STATEMENT_COVERAGE_GOAL, wrapSingleQuote(coverage),
 				Const.CMD_RESULT_FILE_PATH, wrapSingleQuote(resultFilePath.getRemote()),
 				Const.CMD_EXPORT_TESTS, wrapSingleQuote(exportTestPath.getRemote()))
 			.trim();

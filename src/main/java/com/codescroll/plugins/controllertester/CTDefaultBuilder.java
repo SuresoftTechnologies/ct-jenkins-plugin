@@ -91,7 +91,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	// ALIRA AI
 	private boolean codeBasedSelfHealing;
 	private boolean codeBasedTestCreation;
-	private String codeBasedTestCoverageGoal;
 	private String testCreationScope;
 	
 	// Report Format
@@ -103,8 +102,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 			String projectName, boolean sourceCodeOption, String gitSourcePath, String gitSourceRootPath,
 			String gitSourceBranch, String credentialsId, boolean selfHealing, boolean autoCommit, String retryCount,
 			boolean createTest, boolean codeBasedSelfHealing,
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal,
-			String testCreationScope, boolean htmlReport, boolean pdfReport) {
+			boolean codeBasedTestCreation, String testCreationScope, boolean htmlReport, boolean pdfReport) {
 		this.projectOption = projectOption;
 		this.localProjectPath = localProjectPath;
 		this.localProjectMappingFilePath = localProjectMappingFilePath;
@@ -120,7 +118,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		this.createTest = createTest;
 		this.codeBasedSelfHealing = codeBasedSelfHealing;
 		this.codeBasedTestCreation = codeBasedTestCreation;
-		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
 		this.testCreationScope = testCreationScope;
 		this.htmlReport = htmlReport;
 		this.pdfReport = pdfReport;
@@ -141,7 +138,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	public boolean isCreateTest() { return createTest; }
 	public boolean isCodeBasedSelfHealing() { return codeBasedSelfHealing; }
 	public boolean isCodeBasedTestCreation() { return codeBasedTestCreation; }
-	public String getCodeBasedTestCoverageGoal() { return codeBasedTestCoverageGoal; }
 	public String getTestCreationScope() { return testCreationScope; }
 	public boolean isHtmlReport() { return htmlReport; }
 	public boolean isPdfReport() { return pdfReport; }
@@ -168,7 +164,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		ProjectSettingOption projectSettingOption = new ProjectSettingOption(projectOption, projectName, localProjectPath, localProjectMappingFilePath);
 		SourceCodeUpdateOption sourceCodeSettingOption = new SourceCodeUpdateOption(sourceCodeOption, gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		TestExecutionOption generalSelfHealingOption = new TestExecutionOption(selfHealing, retryCount, autoCommit, createTest);
-		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing, codeBasedTestCreation, codeBasedTestCoverageGoal, testCreationScope);
+		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing, codeBasedTestCreation, testCreationScope);
 		ReportOption reportOption = new ReportOption(htmlReport, pdfReport);
 		
 		DefaultBuildPerformer defaultBuildPerformer = new DefaultBuildPerformer(List.of(projectSettingOption,
@@ -321,14 +317,6 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	            return FormValidation.warning("Cannot find any credentials with id " + credentialsId);
 		}
 		
-		@RequirePOST
-		public FormValidation doCheckCodeBasedTestCoverageGoal(@QueryParameter int codeBasedTestCoverageGoal) {
-			if (codeBasedTestCoverageGoal < 1 || codeBasedTestCoverageGoal > 100) {
-				return FormValidation.error(Messages.CTDefaultBuilder_DescriptorImpl_errors_exceededAICoverageGoal());
-			}
-			return FormValidation.ok();
-		}
-
 		@Override
 		public String getDisplayName() {
 			return Messages.CTDefaultBuilder_DisplayName();

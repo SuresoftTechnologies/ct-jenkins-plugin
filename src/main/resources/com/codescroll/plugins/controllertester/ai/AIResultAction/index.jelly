@@ -46,12 +46,6 @@
 					<h3>${%testCreationResult}</h3>
 
 					<j:if test="${it.aiTestCreationResult.summaryContents != null and it.aiTestCreationResult.summaryContents.summary != null}">
-						<!-- Settings -->
-						<h4>${%settings}</h4>
-						<j:forEach var="item" items="${it.getAISettingSummary()}">
-							<p class="indent">• ${item}</p>
-						</j:forEach>
-
 						<!-- Summary -->
 						<h4>${%summary}</h4>
 						<j:forEach var="item" items="${it.getAICreationResultSummary()}">

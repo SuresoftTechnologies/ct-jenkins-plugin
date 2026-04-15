@@ -24,16 +24,13 @@ public class AIExecutionOption implements IBuildOption {
 	private final FilePath ctPath;
 	private final boolean codeBasedSelfHealing;
 	private final boolean codeBasedTestCreation;
-	private final String codeBasedTestCoverageGoal;
 	private final String testCreationScope;
 
 	public AIExecutionOption(String ctPath, boolean codeBasedSelfHealing,
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal,
-			String testCreationScope) {
+			boolean codeBasedTestCreation, String testCreationScope) {
 		this.ctPath = new FilePath(new File(ctPath));
 		this.codeBasedSelfHealing = codeBasedSelfHealing;
 		this.codeBasedTestCreation = codeBasedTestCreation;
-		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
 		this.testCreationScope = testCreationScope;
 	}
 
@@ -43,10 +40,6 @@ public class AIExecutionOption implements IBuildOption {
 
 	public boolean isCodeBasedTestCreation() {
 		return codeBasedTestCreation;
-	}
-
-	public String getCodeBasedTestCoverageGoal() {
-		return codeBasedTestCoverageGoal;
 	}
 
 	public boolean isForUntestedFunctions() {
@@ -79,8 +72,7 @@ public class AIExecutionOption implements IBuildOption {
 		// AI-based test generation
 		AITestCreationResult aiTestCreationResult = null;
 		if (isCodeBasedTestCreation()) {
-			commandExecutor.execute(commandHandler.getAITestCreationCommand(getCodeBasedTestCoverageGoal(),
-					isForUntestedFunctions()));
+			commandExecutor.execute(commandHandler.getAITestCreationCommand(isForUntestedFunctions()));
 			aiTestCreationResult = AIUtil.getAITestCreationResult(commandExecutor.getWorkspace());
 			AIUtil.compressExportedTests(
 					commandExecutor.getWorkspace().child(Const.AI_TEST_CREATION_TEST_EXPORT_PATH),

@@ -158,9 +158,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 				if (!isKeySet(openAiKey)) {
 					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
 				} else {
+					String openAiBaseUrl = globalDescriptor.getGlobalOpenAiBaseUrl();
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
 							globalDescriptor.getGlobalOpenAiModel(),
-							openAiKey.getPlainText()));
+							openAiKey.getPlainText(),
+							StringUtils.isEmpty(openAiBaseUrl) ? null : openAiBaseUrl));
 				}
 				break;
 			}
@@ -188,9 +190,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 				if (!isKeySet(anthropicKey)) {
 					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
 				} else {
+					String anthropicBaseUrl = globalDescriptor.getGlobalAnthropicBaseUrl();
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.ANTHROPIC,
 							globalDescriptor.getGlobalAnthropicModel(),
-							anthropicKey.getPlainText()));
+							anthropicKey.getPlainText(),
+							StringUtils.isEmpty(anthropicBaseUrl) ? null : anthropicBaseUrl));
 				}
 				break;
 			}
@@ -199,9 +203,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 				if (!isKeySet(googleKey)) {
 					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
 				} else {
+					String googleBaseUrl = globalDescriptor.getGlobalGoogleBaseUrl();
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.GOOGLE,
 							globalDescriptor.getGlobalGoogleModel(),
-							googleKey.getPlainText()));
+							googleKey.getPlainText(),
+							StringUtils.isEmpty(googleBaseUrl) ? null : googleBaseUrl));
 				}
 				break;
 			}
@@ -233,10 +239,13 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		private String globalAiServiceOption;
 		private String globalOpenAiModel;
 		private Secret globalOpenAiKey;
+		private String globalOpenAiBaseUrl;
 		private String globalAnthropicModel;
 		private Secret globalAnthropicKey;
+		private String globalAnthropicBaseUrl;
 		private String globalGoogleModel;
 		private Secret globalGoogleKey;
+		private String globalGoogleBaseUrl;
 		private String globalAzureOpenAiModel;
 		private Secret globalAzureOpenAiKey;
 		private String globalAzureOpenAiBaseUrl;
@@ -277,10 +286,13 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalAiServiceOption() { return globalAiServiceOption; }
 		public String getGlobalOpenAiModel() { return globalOpenAiModel; }
 		public Secret getGlobalOpenAiKey() { return globalOpenAiKey; }
+		public String getGlobalOpenAiBaseUrl() { return globalOpenAiBaseUrl; }
 		public String getGlobalAnthropicModel() { return globalAnthropicModel; }
 		public Secret getGlobalAnthropicKey() { return globalAnthropicKey; }
+		public String getGlobalAnthropicBaseUrl() { return globalAnthropicBaseUrl; }
 		public String getGlobalGoogleModel() { return globalGoogleModel; }
 		public Secret getGlobalGoogleKey() { return globalGoogleKey; }
+		public String getGlobalGoogleBaseUrl() { return globalGoogleBaseUrl; }
 		public String getGlobalAzureOpenAiModel() { return globalAzureOpenAiModel; }
 		public Secret getGlobalAzureOpenAiKey() { return globalAzureOpenAiKey; }
 		public String getGlobalAzureOpenAiBaseUrl() { return globalAzureOpenAiBaseUrl; }
@@ -300,10 +312,13 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalAiServiceOption = json.has("globalAiServiceOption") ? json.getString("globalAiServiceOption") : "OPENAI";
 			globalOpenAiModel = json.has("globalOpenAiModel") ? json.getString("globalOpenAiModel") : null;
 			globalOpenAiKey = Secret.fromString(json.optString("globalOpenAiKey"));
+			globalOpenAiBaseUrl = json.has("globalOpenAiBaseUrl") ? json.getString("globalOpenAiBaseUrl") : null;
 			globalAnthropicModel = json.has("globalAnthropicModel") ? json.getString("globalAnthropicModel") : null;
 			globalAnthropicKey = Secret.fromString(json.optString("globalAnthropicKey"));
+			globalAnthropicBaseUrl = json.has("globalAnthropicBaseUrl") ? json.getString("globalAnthropicBaseUrl") : null;
 			globalGoogleModel = json.has("globalGoogleModel") ? json.getString("globalGoogleModel") : null;
 			globalGoogleKey = Secret.fromString(json.optString("globalGoogleKey"));
+			globalGoogleBaseUrl = json.has("globalGoogleBaseUrl") ? json.getString("globalGoogleBaseUrl") : null;
 			globalAzureOpenAiModel = json.has("globalAzureOpenAiModel") ? json.getString("globalAzureOpenAiModel") : null;
 			globalAzureOpenAiKey = Secret.fromString(json.optString("globalAzureOpenAiKey"));
 			globalAzureOpenAiBaseUrl = json.has("globalAzureOpenAiBaseUrl") ? json.getString("globalAzureOpenAiBaseUrl") : null;

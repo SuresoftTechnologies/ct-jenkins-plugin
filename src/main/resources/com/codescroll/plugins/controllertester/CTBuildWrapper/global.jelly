@@ -56,6 +56,9 @@
 					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
 						<f:password/>
 					</f:entry>
+					<f:entry title="${%base_url_title}" field="globalOpenAiBaseUrl">
+						<f:textbox default="${descriptor.globalOpenAiBaseUrl}"/>
+					</f:entry>
 				</f:nested>
 		    </f:radio>
 		    <f:radio name="globalAiServiceOption" title="${%azure_openai_title}" value="AZURE_OPENAI" checked="${descriptor.globalAiServiceOption == 'AZURE_OPENAI'}">
@@ -82,6 +85,9 @@
 					<f:entry title="${%api_key_title}" field="globalAnthropicKey">
 						<f:password/>
 					</f:entry>
+					<f:entry title="${%base_url_title}" field="globalAnthropicBaseUrl">
+						<f:textbox default="${descriptor.globalAnthropicBaseUrl}"/>
+					</f:entry>
 				</f:nested>
 		    </f:radio>
 		    <f:radio name="globalAiServiceOption" title="${%google_title}" value="GOOGLE" checked="${descriptor.globalAiServiceOption == 'GOOGLE'}">
@@ -91,6 +97,9 @@
 					</f:entry>
 					<f:entry title="${%api_key_title}" field="globalGoogleKey">
 						<f:password/>
+					</f:entry>
+					<f:entry title="${%base_url_title}" field="globalGoogleBaseUrl">
+						<f:textbox default="${descriptor.globalGoogleBaseUrl}"/>
 					</f:entry>
 				</f:nested>
 		    </f:radio>
