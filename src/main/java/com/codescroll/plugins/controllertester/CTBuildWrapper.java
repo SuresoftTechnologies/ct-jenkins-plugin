@@ -14,6 +14,7 @@ import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.StaplerRequest;
+import org.kohsuke.stapler.interceptor.RequirePOST;
 
 import com.codescroll.plugins.controllertester.ai.model.AIService;
 import com.codescroll.plugins.controllertester.command.AIServerRegisterCommand;
@@ -30,6 +31,7 @@ import hudson.model.AbstractProject;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 import hudson.tasks.BuildWrapperDescriptor;
+import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
 import hudson.util.Secret;
 import jenkins.tasks.SimpleBuildWrapper;
@@ -53,16 +55,16 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	
 	// AI
 	private String aiServiceOption;
-	private String aliraIp;
-	private String aliraPort;
 	private String openAiModel;
 	private String anthropicModel;
 	private String googleModel;
+	private String azureOpenAiModel;
+	private String liteLlmModel;
 
 	@DataBoundConstructor
 	public CTBuildWrapper(String ctPath, String teamAddress, String teamPort, String licenseOption, String serverIp,
-			String port, String aiServiceOption, String aliraIp, String aliraPort, String openAiModel,
-			String anthropicModel, String googleModel) {
+			String port, String aiServiceOption, String openAiModel, String anthropicModel, String googleModel,
+			String azureOpenAiModel, String liteLlmModel) {
 		this.ctPath = ctPath;
 		this.teamAddress = Util.fixNull(teamAddress);
 		this.teamPort = Util.fixNull(teamPort);
@@ -70,15 +72,15 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		this.serverIp = Util.fixNull(serverIp);
 		this.port = Util.fixNull(port);
 		this.aiServiceOption = Util.fixNull(aiServiceOption);
-		this.aliraIp = Util.fixNull(aliraIp);
-		this.aliraPort = Util.fixNull(aliraPort);
 		this.openAiModel = Util.fixNull(openAiModel);
 		this.anthropicModel = Util.fixNull(anthropicModel);
 		this.googleModel = Util.fixNull(googleModel);
+		this.azureOpenAiModel = Util.fixNull(azureOpenAiModel);
+		this.liteLlmModel = Util.fixNull(liteLlmModel);
 
 		DescriptorImpl globalDescriptor = (DescriptorImpl) getDescriptor();
 		globalDescriptor.setGlobal(ctPath, teamAddress, teamPort, licenseOption, serverIp, port, aiServiceOption,
-				aliraIp, aliraPort, openAiModel, anthropicModel, googleModel);
+				openAiModel, anthropicModel, googleModel, azureOpenAiModel, liteLlmModel);
 	}
 
 	public String getCtPath() { return ctPath; }
@@ -88,11 +90,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 	public String getServerIp() { return serverIp; }
 	public String getPort() { return port; }
 	public String getAiServiceOption() { return aiServiceOption; }
-	public String getAliraIp() { return aliraIp; }
-	public String getAliraPort() { return aliraPort; }
 	public String getOpenAiModel() { return openAiModel; }
 	public String getAnthropicModel() { return anthropicModel; }
 	public String getGoogleModel() { return googleModel; }
+	public String getAzureOpenAiModel() { return azureOpenAiModel; }
+	public String getLiteLlmModel() { return liteLlmModel; }
 
 	@Override
 	public void setUp(Context context, Run<?, ?> build, FilePath workspace, Launcher launcher, TaskListener listener,
@@ -134,39 +136,87 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 
 		// register AI server
 		String globalAiServiceOption = globalDescriptor.getGlobalAiServiceOption();
-		if (globalAiServiceOption != null) {			
+		if (globalAiServiceOption != null) {
 			switch (AIService.valueOf(globalAiServiceOption)) {
-			case ALIRA: {
-				commandExecutor.execute(new AIServerRegisterCommand(workspace, globalDescriptor.getGlobalAliraIp(),
-						globalDescriptor.getGlobalAliraPort()));
+			case LITELLM: {
+				Secret liteLlmKey = globalDescriptor.getGlobalLiteLlmKey();
+				String liteLlmBaseUrl = globalDescriptor.getGlobalLiteLlmBaseUrl();
+				if (!isKeySet(liteLlmKey)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
+				} else if (StringUtils.isEmpty(liteLlmBaseUrl)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: Base URL is not configured.");
+				} else {
+					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.LITELLM,
+							globalDescriptor.getGlobalLiteLlmModel(),
+							liteLlmKey.getPlainText(),
+							liteLlmBaseUrl));
+				}
 				break;
 			}
 			case OPENAI: {
-				if (!globalDescriptor.getGlobalOpenAiKey().getPlainText().isEmpty()) {					
+				Secret openAiKey = globalDescriptor.getGlobalOpenAiKey();
+				if (!isKeySet(openAiKey)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
+				} else {
+					String openAiBaseUrl = globalDescriptor.getGlobalOpenAiBaseUrl();
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.OPENAI,
 							globalDescriptor.getGlobalOpenAiModel(),
-							globalDescriptor.getGlobalOpenAiKey().getPlainText()));
+							openAiKey.getPlainText(),
+							StringUtils.isEmpty(openAiBaseUrl) ? null : openAiBaseUrl));
+				}
+				break;
+			}
+			case AZURE_OPENAI: {
+				Secret azureKey = globalDescriptor.getGlobalAzureOpenAiKey();
+				String azureBaseUrl = globalDescriptor.getGlobalAzureOpenAiBaseUrl();
+				String azureApiVersion = globalDescriptor.getGlobalAzureOpenAiApiVersion();
+				if (!isKeySet(azureKey)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
+				} else if (StringUtils.isEmpty(azureBaseUrl)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: Base URL is not configured.");
+				} else if (StringUtils.isEmpty(azureApiVersion)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API Version is not configured.");
+				} else {
+					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.AZURE_OPENAI,
+							globalDescriptor.getGlobalAzureOpenAiModel(),
+							azureKey.getPlainText(),
+							azureBaseUrl,
+							azureApiVersion));
 				}
 				break;
 			}
 			case ANTHROPIC: {
-				if (!globalDescriptor.getGlobalAnthropicKey().getPlainText().isEmpty()) {
+				Secret anthropicKey = globalDescriptor.getGlobalAnthropicKey();
+				if (!isKeySet(anthropicKey)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
+				} else {
+					String anthropicBaseUrl = globalDescriptor.getGlobalAnthropicBaseUrl();
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.ANTHROPIC,
 							globalDescriptor.getGlobalAnthropicModel(),
-							globalDescriptor.getGlobalAnthropicKey().getPlainText()));
+							anthropicKey.getPlainText(),
+							StringUtils.isEmpty(anthropicBaseUrl) ? null : anthropicBaseUrl));
 				}
 				break;
 			}
 			case GOOGLE: {
-				if (!globalDescriptor.getGlobalGoogleKey().getPlainText().isEmpty()) {
+				Secret googleKey = globalDescriptor.getGlobalGoogleKey();
+				if (!isKeySet(googleKey)) {
+					listener.getLogger().println("[ALIRA AI] Skipping AI server registration: API key is not configured.");
+				} else {
+					String googleBaseUrl = globalDescriptor.getGlobalGoogleBaseUrl();
 					commandExecutor.execute(new AIServerRegisterCommand(workspace, AIService.GOOGLE,
 							globalDescriptor.getGlobalGoogleModel(),
-							globalDescriptor.getGlobalGoogleKey().getPlainText()));
+							googleKey.getPlainText(),
+							StringUtils.isEmpty(googleBaseUrl) ? null : googleBaseUrl));
 				}
 				break;
 			}
 			}
 		}
+	}
+
+	private static boolean isKeySet(Secret key) {
+		return key != null && !key.getPlainText().isEmpty();
 	}
 	
 	@Symbol("ctEnvironment")
@@ -187,14 +237,22 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		
 		// AI
 		private String globalAiServiceOption;
-		private String globalAliraIp;
-		private String globalAliraPort;
 		private String globalOpenAiModel;
 		private Secret globalOpenAiKey;
+		private String globalOpenAiBaseUrl;
 		private String globalAnthropicModel;
 		private Secret globalAnthropicKey;
+		private String globalAnthropicBaseUrl;
 		private String globalGoogleModel;
 		private Secret globalGoogleKey;
+		private String globalGoogleBaseUrl;
+		private String globalAzureOpenAiModel;
+		private Secret globalAzureOpenAiKey;
+		private String globalAzureOpenAiBaseUrl;
+		private String globalAzureOpenAiApiVersion;
+		private String globalLiteLlmModel;
+		private Secret globalLiteLlmKey;
+		private String globalLiteLlmBaseUrl;
 
 		public DescriptorImpl() {
 			load();
@@ -202,8 +260,8 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 
 		public void setGlobal(String globalCtPath, String globalTeamAddress, String globalTeamPort,
 				String globalLicenseOption, String globalServerIp, String globalPort, String globalAiServiceOption,
-				String globalAliraIp, String globalAliraPort, String globalOpenAiModel, String globalAnthropicModel,
-				String globalGoogleModel) {
+				String globalOpenAiModel, String globalAnthropicModel, String globalGoogleModel,
+				String globalAzureOpenAiModel, String globalLiteLlmModel) {
 			this.globalCtPath = globalCtPath;
 			this.globalTeamAddress = globalTeamAddress;
 			this.globalTeamPort = globalTeamPort;
@@ -211,11 +269,11 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			this.globalServerIp = globalServerIp;
 			this.globalPort = globalPort;
 			this.globalAiServiceOption = globalAiServiceOption;
-			this.globalAliraIp = globalAliraIp;
-			this.globalAliraPort = globalAliraPort;
 			this.globalOpenAiModel = globalOpenAiModel;
 			this.globalAnthropicModel = globalAnthropicModel;
 			this.globalGoogleModel = globalGoogleModel;
+			this.globalAzureOpenAiModel = globalAzureOpenAiModel;
+			this.globalLiteLlmModel = globalLiteLlmModel;
 			save();
 		}
 
@@ -226,14 +284,22 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 		public String getGlobalServerIp() { return globalServerIp; }		
 		public String getGlobalPort() { return globalPort; }
 		public String getGlobalAiServiceOption() { return globalAiServiceOption; }
-		public String getGlobalAliraIp() { return globalAliraIp; }
-		public String getGlobalAliraPort() { return globalAliraPort; }
 		public String getGlobalOpenAiModel() { return globalOpenAiModel; }
 		public Secret getGlobalOpenAiKey() { return globalOpenAiKey; }
+		public String getGlobalOpenAiBaseUrl() { return globalOpenAiBaseUrl; }
 		public String getGlobalAnthropicModel() { return globalAnthropicModel; }
 		public Secret getGlobalAnthropicKey() { return globalAnthropicKey; }
+		public String getGlobalAnthropicBaseUrl() { return globalAnthropicBaseUrl; }
 		public String getGlobalGoogleModel() { return globalGoogleModel; }
 		public Secret getGlobalGoogleKey() { return globalGoogleKey; }
+		public String getGlobalGoogleBaseUrl() { return globalGoogleBaseUrl; }
+		public String getGlobalAzureOpenAiModel() { return globalAzureOpenAiModel; }
+		public Secret getGlobalAzureOpenAiKey() { return globalAzureOpenAiKey; }
+		public String getGlobalAzureOpenAiBaseUrl() { return globalAzureOpenAiBaseUrl; }
+		public String getGlobalAzureOpenAiApiVersion() { return globalAzureOpenAiApiVersion; }
+		public String getGlobalLiteLlmModel() { return globalLiteLlmModel; }
+		public Secret getGlobalLiteLlmKey() { return globalLiteLlmKey; }
+		public String getGlobalLiteLlmBaseUrl() { return globalLiteLlmBaseUrl; }
 
 		@Override
 		public boolean configure(StaplerRequest req, JSONObject json) throws FormException {
@@ -243,15 +309,23 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			globalServerIp = json.has("globalServerIp") ? json.getString("globalServerIp") : null;
 			globalPort = json.has("globalPort") ? json.getString("globalPort") : null;
 			globalLicenseOption= json.has("globalLicenseOption") ? json.getString("globalLicenseOption") : "NODELOCKED";
-			globalAiServiceOption = json.has("globalAiServiceOption") ? json.getString("globalAiServiceOption") : "ALIRA";
-			globalAliraIp = json.has("globalAliraIp") ? json.getString("globalAliraIp") : null;
-			globalAliraPort = json.has("globalAliraPort") ? json.getString("globalAliraPort") : null;
+			globalAiServiceOption = json.has("globalAiServiceOption") ? json.getString("globalAiServiceOption") : "OPENAI";
 			globalOpenAiModel = json.has("globalOpenAiModel") ? json.getString("globalOpenAiModel") : null;
 			globalOpenAiKey = Secret.fromString(json.optString("globalOpenAiKey"));
+			globalOpenAiBaseUrl = json.has("globalOpenAiBaseUrl") ? json.getString("globalOpenAiBaseUrl") : null;
 			globalAnthropicModel = json.has("globalAnthropicModel") ? json.getString("globalAnthropicModel") : null;
 			globalAnthropicKey = Secret.fromString(json.optString("globalAnthropicKey"));
+			globalAnthropicBaseUrl = json.has("globalAnthropicBaseUrl") ? json.getString("globalAnthropicBaseUrl") : null;
 			globalGoogleModel = json.has("globalGoogleModel") ? json.getString("globalGoogleModel") : null;
 			globalGoogleKey = Secret.fromString(json.optString("globalGoogleKey"));
+			globalGoogleBaseUrl = json.has("globalGoogleBaseUrl") ? json.getString("globalGoogleBaseUrl") : null;
+			globalAzureOpenAiModel = json.has("globalAzureOpenAiModel") ? json.getString("globalAzureOpenAiModel") : null;
+			globalAzureOpenAiKey = Secret.fromString(json.optString("globalAzureOpenAiKey"));
+			globalAzureOpenAiBaseUrl = json.has("globalAzureOpenAiBaseUrl") ? json.getString("globalAzureOpenAiBaseUrl") : null;
+			globalAzureOpenAiApiVersion = json.has("globalAzureOpenAiApiVersion") ? json.getString("globalAzureOpenAiApiVersion") : null;
+			globalLiteLlmModel = json.has("globalLiteLlmModel") ? json.getString("globalLiteLlmModel") : null;
+			globalLiteLlmKey = Secret.fromString(json.optString("globalLiteLlmKey"));
+			globalLiteLlmBaseUrl = json.has("globalLiteLlmBaseUrl") ? json.getString("globalLiteLlmBaseUrl") : null;
 			save();
 			return super.configure(req, json);
 		}
@@ -283,6 +357,38 @@ public class CTBuildWrapper extends SimpleBuildWrapper {
 			return getAIModelListItems(ctPath, AIService.GOOGLE);
 		}
 		
+		public ListBoxModel doFillGlobalAzureOpenAiModelItems(@QueryParameter String globalCtPath) {
+			return doFillAzureOpenAiModelItems(globalCtPath);
+		}
+		
+		public ListBoxModel doFillAzureOpenAiModelItems(@QueryParameter String ctPath) {
+			return getAIModelListItems(ctPath, AIService.AZURE_OPENAI);
+		}
+
+		@RequirePOST
+		public FormValidation doCheckGlobalLiteLlmBaseUrl(@QueryParameter String globalLiteLlmBaseUrl) {
+			if (globalLiteLlmBaseUrl.isEmpty()) {
+				return FormValidation.error(Messages.CTBuildWrapper_DescriptorImpl_errors_missingBaseUrl());
+			}
+			return FormValidation.ok();
+		}
+
+		@RequirePOST
+		public FormValidation doCheckGlobalAzureOpenAiBaseUrl(@QueryParameter String globalAzureOpenAiBaseUrl) {
+			if (globalAzureOpenAiBaseUrl.isEmpty()) {
+				return FormValidation.error(Messages.CTBuildWrapper_DescriptorImpl_errors_missingBaseUrl());
+			}
+			return FormValidation.ok();
+		}
+
+		@RequirePOST
+		public FormValidation doCheckGlobalAzureOpenAiApiVersion(@QueryParameter String globalAzureOpenAiApiVersion) {
+			if (globalAzureOpenAiApiVersion.isEmpty()) {
+				return FormValidation.error(Messages.CTBuildWrapper_DescriptorImpl_errors_missingApiVersion());
+			}
+			return FormValidation.ok();
+		}
+
 		private ListBoxModel getAIModelListItems(String ctPath, AIService aiService) {
 			ListBoxModel items = new ListBoxModel();
 

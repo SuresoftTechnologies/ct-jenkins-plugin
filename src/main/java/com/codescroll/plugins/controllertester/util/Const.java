@@ -75,6 +75,8 @@ public class Const {
 	public static final String CMD_SERVICE = "--service";
 	public static final String CMD_MODEL = "--model";
 	public static final String CMD_API_KEY = "--api-key";
+	public static final String CMD_BASE_URL = "--base-url";
+	public static final String CMD_API_VERSION = "--api-version";
 	
 	public static final String CMD_INI = "--ini";
 	
@@ -103,8 +105,7 @@ public class Const {
 	public static final String CMD_ALL_FUNCTIONS = "--all-functions";
 	public static final String CMD_UNTESTED_FUNCTIONS = "--untested-functions";
 	public static final String CMD_STATEMENT_COVERAGE_GOAL = "--statement-coverage-goal";
-	public static final String CMD_MAX_RETRY_COUNT = "--max-retry-count";
-	
+
 	public static final String CMD_RESULT_FILE_PATH = "--result-file-path";
 	public static final String CMD_EXPORT_TESTS = "--export-tests";
 	

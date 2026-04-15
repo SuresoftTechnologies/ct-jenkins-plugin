@@ -23,21 +23,14 @@ public class AIExecutionOption implements IBuildOption {
 	
 	private final FilePath ctPath;
 	private final boolean codeBasedSelfHealing;
-	private final String codeBasedSelfHealingRetryCount;
 	private final boolean codeBasedTestCreation;
-	private final String codeBasedTestCoverageGoal;
-	private final String codeBasedTestRetryCount;
 	private final String testCreationScope;
 
-	public AIExecutionOption(String ctPath, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount,
-			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount,
-			String testCreationScope) {
+	public AIExecutionOption(String ctPath, boolean codeBasedSelfHealing,
+			boolean codeBasedTestCreation, String testCreationScope) {
 		this.ctPath = new FilePath(new File(ctPath));
 		this.codeBasedSelfHealing = codeBasedSelfHealing;
-		this.codeBasedSelfHealingRetryCount = codeBasedSelfHealingRetryCount;
 		this.codeBasedTestCreation = codeBasedTestCreation;
-		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
-		this.codeBasedTestRetryCount = codeBasedTestRetryCount;
 		this.testCreationScope = testCreationScope;
 	}
 
@@ -45,20 +38,8 @@ public class AIExecutionOption implements IBuildOption {
 		return codeBasedSelfHealing;
 	}
 
-	public String getCodeBasedSelfHealingRetryCount() {
-		return codeBasedSelfHealingRetryCount;
-	}
-	
 	public boolean isCodeBasedTestCreation() {
 		return codeBasedTestCreation;
-	}
-	
-	public String getCodeBasedTestCoverageGoal() {
-		return codeBasedTestCoverageGoal;
-	}
-	
-	public String getCodeBasedTestRetryCount() {
-		return codeBasedTestRetryCount;
 	}
 
 	public boolean isForUntestedFunctions() {
@@ -81,7 +62,7 @@ public class AIExecutionOption implements IBuildOption {
 		// AI self-healing
 		AISelfHealingResult aiSelfHealingResult = null;
 		if (isCodeBasedSelfHealing()) {
-			commandExecutor.execute(commandHandler.getAISelfHealingCommand(getCodeBasedSelfHealingRetryCount()));
+			commandExecutor.execute(commandHandler.getAISelfHealingCommand());
 			aiSelfHealingResult = AIUtil.getAISelfHealingResult(commandExecutor.getWorkspace());
 			AIUtil.compressExportedTests(
 					commandExecutor.getWorkspace().child(Const.AI_SELF_HEALING_TEST_EXPORT_PATH),
@@ -91,8 +72,7 @@ public class AIExecutionOption implements IBuildOption {
 		// AI-based test generation
 		AITestCreationResult aiTestCreationResult = null;
 		if (isCodeBasedTestCreation()) {
-			commandExecutor.execute(commandHandler.getAITestCreationCommand(getCodeBasedTestCoverageGoal(),
-					getCodeBasedTestRetryCount(), isForUntestedFunctions()));
+			commandExecutor.execute(commandHandler.getAITestCreationCommand(isForUntestedFunctions()));
 			aiTestCreationResult = AIUtil.getAITestCreationResult(commandExecutor.getWorkspace());
 			AIUtil.compressExportedTests(
 					commandExecutor.getWorkspace().child(Const.AI_TEST_CREATION_TEST_EXPORT_PATH),

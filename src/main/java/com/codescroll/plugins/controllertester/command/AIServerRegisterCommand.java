@@ -13,24 +13,36 @@ public class AIServerRegisterCommand implements Command {
 	private String optionParam;
 	
 	/**
-	 * ALiRA
+	 * 클라우드 서비스 (OpenAI, Anthropic, Google)
 	 */
-	public AIServerRegisterCommand(FilePath workspace, String ip, String port) {
-		this.workspace = workspace;
-		// "--service 'alira' --model 'alira' --ip '%ALiRA 서버 IP%' --port '%ALiRA 서버 Port%'"
-		this.optionParam = String.join(Const.BLANK, Const.CMD_SERVICE, wrapSingleQuote(AIService.ALIRA.name().toLowerCase()),
-				Const.CMD_MODEL, wrapSingleQuote(AIService.ALIRA.name()), Const.CMD_IP, wrapSingleQuote(ip),
-				Const.CMD_PORT, wrapSingleQuote(port)).trim();
+	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey) {
+		// --ai -O "--service 'OpenAI' --model 'gpt-5' --api-key 'API_KEY'"
+		this(workspace, aiService, model, apiKey, null, null);
 	}
 	
 	/**
-	 * OpenAI 외
+	 * Base URL이 필요한 서비스 (LiteLLM)
 	 */
-	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey) {
+	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey, String baseUrl) {
+		// --ai -O "--service 'LiteLLM' --model 'openai/gpt-4.1' --api-key 'API_KEY' --base-url 'http://...'"
+		this(workspace, aiService, model, apiKey, baseUrl, null);
+	}
+
+	/**
+	 * Base URL + API Version이 필요한 서비스 (Azure OpenAI)
+	 */
+	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey, String baseUrl, String apiVersion) {
+		// --ai -O "--service 'Azure OpenAI' --model 'gpt-5-mini' --api-key 'API_KEY' --base-url 'https://...' --api-version '2024-xx-xx'"
 		this.workspace = workspace;
-		// "--service '%AI 서비스명%' --model '%AI 모델명%' --api-key '%API 키%'"
-		this.optionParam = String.join(Const.BLANK, Const.CMD_SERVICE, wrapSingleQuote(aiService.name().toLowerCase()),
-				Const.CMD_MODEL, wrapSingleQuote(model), Const.CMD_API_KEY, wrapSingleQuote(apiKey)).trim();
+		String param = String.join(Const.BLANK, Const.CMD_SERVICE, wrapSingleQuote(aiService.getServiceName()),
+				Const.CMD_MODEL, wrapSingleQuote(model), Const.CMD_API_KEY, wrapSingleQuote(apiKey));
+		if (baseUrl != null) {
+			param = String.join(Const.BLANK, param, Const.CMD_BASE_URL, wrapSingleQuote(baseUrl));
+		}
+		if (apiVersion != null) {
+			param = String.join(Const.BLANK, param, Const.CMD_API_VERSION, wrapSingleQuote(apiVersion));
+		}
+		this.optionParam = param;
 	}
 	
 	@Override

@@ -28,9 +28,9 @@ public class CTBuildWrapperTest {
 		// [테스트 대상] 프로젝트에 wrapper 추가
 		CTBuildWrapper newWrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
 				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
-				TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
-				TestConst.DUMMY_OPENAI_MODEL_OPTION, TestConst.DUMMY_ANTHROPIC_MODEL_OPTION,
-				TestConst.DUMMY_GOOGLE_MODEL_OPTION);
+				TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_OPENAI_MODEL_OPTION,
+				TestConst.DUMMY_ANTHROPIC_MODEL_OPTION, TestConst.DUMMY_GOOGLE_MODEL_OPTION,
+				TestConst.DUMMY_AZURE_OPENAI_MODEL_OPTION, TestConst.DUMMY_LITELLM_MODEL_OPTION);
 		project.getBuildWrappersList().add(newWrapper);
 		
 		// form 적용이 정상적으로 이루어졌는지 체크
@@ -41,10 +41,10 @@ public class CTBuildWrapperTest {
 		assertThat(newWrapper.getServerIp()).isEqualTo(TestConst.DUMMY_SERVER_IP);
 		assertThat(newWrapper.getPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
 		assertThat(newWrapper.getAiServiceOption()).isEqualTo(TestConst.DUMMY_AI_SERVER_OPTION);
-		assertThat(newWrapper.getAliraIp()).isEqualTo(TestConst.DUMMY_SERVER_IP);
-		assertThat(newWrapper.getAliraPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
 		assertThat(newWrapper.getOpenAiModel()).isEqualTo(TestConst.DUMMY_OPENAI_MODEL_OPTION);
 		assertThat(newWrapper.getAnthropicModel()).isEqualTo(TestConst.DUMMY_ANTHROPIC_MODEL_OPTION);
 		assertThat(newWrapper.getGoogleModel()).isEqualTo(TestConst.DUMMY_GOOGLE_MODEL_OPTION);
+		assertThat(newWrapper.getAzureOpenAiModel()).isEqualTo(TestConst.DUMMY_AZURE_OPENAI_MODEL_OPTION);
+		assertThat(newWrapper.getLiteLlmModel()).isEqualTo(TestConst.DUMMY_LITELLM_MODEL_OPTION);
 	}
 }

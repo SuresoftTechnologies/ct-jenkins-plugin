@@ -56,12 +56,6 @@
 	<f:entry title="${%ai_settings_title}" description="${%ai_settings_description}">
 		<f:optionalBlock title="${%code_based_creation_title}" field="codeBasedTestCreation" inline="true">
 		    <f:nested>
-		        <f:entry title="${%code_based_creation_coverage_goal_title}" field="codeBasedTestCoverageGoal">
-		            <f:number min="1" max="100" default="90" style="width: 100px;"></f:number>
-		        </f:entry>
-		        <f:entry title="${%ai_retry_count_title}" field="codeBasedTestRetryCount">
-		            <f:number min="1" max="5" default="5" style="width: 100px;"></f:number>
-		        </f:entry>
 		        <f:entry title="${%test_creation_scope_title}" field="testCreationScope">
 					<f:radio name="testCreationScope" title="${%untested_functions_option_title}" value="untestedFunctions" checked="${instance.testCreationScope == null || instance.testCreationScope == 'untestedFunctions'}"/>
 		        	<f:radio name="testCreationScope" title="${%all_functions_option_title}" value="allFunctions" checked="${instance.testCreationScope == 'allFunctions'}"/>
@@ -69,11 +63,6 @@
 		    </f:nested>
 		</f:optionalBlock>
 		<f:optionalBlock title="${%code_based_self_healing_title}" field="codeBasedSelfHealing" inline="true">
-			<f:nested>
-				<f:entry title="${%ai_retry_count_title}" field="codeBasedSelfHealingRetryCount">
-					<f:number min="1" max="5" default="5" style="width: 100px;"></f:number>
-				</f:entry>
-			</f:nested>
 		</f:optionalBlock>
 	</f:entry>
     

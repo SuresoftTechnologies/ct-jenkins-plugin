@@ -30,7 +30,6 @@ public class CTLogger {
 	private static final String ITEM_RETRY_COUNT = "> Retry Count:";
 	private static final String ITEM_CODE_BASED_SELF_HEALING = "AI Self-healing:";
 	private static final String ITEM_CODE_BASED_TEST_CREATION = "AI Test Creation:";
-	private static final String ITEM_CODE_BASED_TEST_COVERAGE_GOAL = "> Coverage Goal:";
 	private static final String ITEM_HTML_REPORT = "HTML Report:";
 	private static final String ITEM_PDF_REPORT = "PDF Report:";
 	
@@ -129,23 +128,11 @@ public class CTLogger {
 			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(testSettingOption.isSelfHealing()));
 		}
 		
-		String aiSelfHealing;
-		if (aiSettingOption.isCodeBasedSelfHealing()) {
-			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING, String.valueOf(aiSettingOption.isCodeBasedSelfHealing()),
-					Const.NEXT_LINE, ITEM_RETRY_COUNT, aiSettingOption.getCodeBasedSelfHealingRetryCount());
-		} else {
-			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING,
-					String.valueOf(aiSettingOption.isCodeBasedSelfHealing()));
-		}
-		
-		String aiTestCreation;
-		if (aiSettingOption.isCodeBasedTestCreation()) {
-			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION, String.valueOf(aiSettingOption.isCodeBasedTestCreation()),
-					Const.NEXT_LINE, ITEM_CODE_BASED_TEST_COVERAGE_GOAL, aiSettingOption.getCodeBasedTestCoverageGoal(), Const.NEXT_LINE, ITEM_RETRY_COUNT, aiSettingOption.getCodeBasedTestRetryCount());
-		} else {
-			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION,
-					String.valueOf(aiSettingOption.isCodeBasedTestCreation()));
-		}
+		String aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING,
+				String.valueOf(aiSettingOption.isCodeBasedSelfHealing()));
+
+		String aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION,
+				String.valueOf(aiSettingOption.isCodeBasedTestCreation()));
 		
 		String projectHtmlReport = String.join(Const.BLANK, ITEM_HTML_REPORT, String.valueOf(reportOption.isHtmlReport()));
 		String projectPdfReport = String.join(Const.BLANK, ITEM_PDF_REPORT, String.valueOf(reportOption.isPdfReport()));
