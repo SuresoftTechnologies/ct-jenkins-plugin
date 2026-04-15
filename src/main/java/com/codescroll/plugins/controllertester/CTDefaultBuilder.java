@@ -88,7 +88,7 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 	private String retryCount;
 	private boolean createTest;
 	
-	// AI Assistant
+	// ALIRA AI
 	private boolean codeBasedSelfHealing;
 	private String codeBasedSelfHealingRetryCount;
 	private boolean codeBasedTestCreation;
