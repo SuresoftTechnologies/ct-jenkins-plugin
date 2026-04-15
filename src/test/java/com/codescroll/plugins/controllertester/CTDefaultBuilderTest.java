@@ -26,7 +26,6 @@ public class CTDefaultBuilderTest {
 	private static final String BRANCH = "branch";
 	private static final String ID = "id";
 	private static final String COUNT_10 = "10";
-	private static final String COUNT_5 = "5";
 	private static final String PERCENT_70 = "70";
 	private static final String ALL_FUNCTIONS = "allFunctions";
 	
@@ -43,7 +42,7 @@ public class CTDefaultBuilderTest {
 		CTDefaultBuilder newBuilder = new CTDefaultBuilder(GENERAL_PROJECT, C_DATA, PATH_MAPPING_FILE, PROJECT_TEST,
 				/* sourceCodeOption */true, GIT_URL, ROOT, BRANCH, ID, /* selfHealing */false, /* autoCommit */false,
 				COUNT_10, /* createTest */ false, /* codeBasedSelfHealing */ true,
-				/* codeBasedSelfHealingRetryCount */ COUNT_5, true, PERCENT_70, COUNT_5,
+				true, PERCENT_70,
 				/* testCreationScope */ ALL_FUNCTIONS, /* html */false, /* pdf */true);
 		project.getBuildersList().add(newBuilder);
 		jenkins.submit(jenkins.createWebClient().getPage(project, CONFIGURE).getFormByName(CONFIG));
@@ -63,10 +62,8 @@ public class CTDefaultBuilderTest {
 		assertThat(newBuilder.getRetryCount()).isEqualTo(COUNT_10);
 		assertThat(newBuilder.isCreateTest()).isFalse();
 		assertThat(newBuilder.isCodeBasedSelfHealing()).isTrue();
-		assertThat(newBuilder.getCodeBasedSelfHealingRetryCount()).isEqualTo(COUNT_5);
 		assertThat(newBuilder.isCodeBasedTestCreation()).isTrue();
 		assertThat(newBuilder.getCodeBasedTestCoverageGoal()).isEqualTo(PERCENT_70);
-		assertThat(newBuilder.getCodeBasedTestRetryCount()).isEqualTo(COUNT_5);
 		assertThat(newBuilder.getTestCreationScope()).isEqualTo(ALL_FUNCTIONS);
 		assertThat(newBuilder.isHtmlReport()).isFalse();
 		assertThat(newBuilder.isPdfReport()).isTrue();

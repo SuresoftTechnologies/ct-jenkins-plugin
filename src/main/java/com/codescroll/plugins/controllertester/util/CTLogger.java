@@ -129,19 +129,13 @@ public class CTLogger {
 			projectSelfHealing = String.join(Const.BLANK, ITEM_SELF_HEALING, String.valueOf(testSettingOption.isSelfHealing()));
 		}
 		
-		String aiSelfHealing;
-		if (aiSettingOption.isCodeBasedSelfHealing()) {
-			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING, String.valueOf(aiSettingOption.isCodeBasedSelfHealing()),
-					Const.NEXT_LINE, ITEM_RETRY_COUNT, aiSettingOption.getCodeBasedSelfHealingRetryCount());
-		} else {
-			aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING,
-					String.valueOf(aiSettingOption.isCodeBasedSelfHealing()));
-		}
-		
+		String aiSelfHealing = String.join(Const.BLANK, ITEM_CODE_BASED_SELF_HEALING,
+				String.valueOf(aiSettingOption.isCodeBasedSelfHealing()));
+
 		String aiTestCreation;
 		if (aiSettingOption.isCodeBasedTestCreation()) {
 			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION, String.valueOf(aiSettingOption.isCodeBasedTestCreation()),
-					Const.NEXT_LINE, ITEM_CODE_BASED_TEST_COVERAGE_GOAL, aiSettingOption.getCodeBasedTestCoverageGoal(), Const.NEXT_LINE, ITEM_RETRY_COUNT, aiSettingOption.getCodeBasedTestRetryCount());
+					Const.NEXT_LINE, ITEM_CODE_BASED_TEST_COVERAGE_GOAL, aiSettingOption.getCodeBasedTestCoverageGoal());
 		} else {
 			aiTestCreation = String.join(Const.BLANK, ITEM_CODE_BASED_TEST_CREATION,
 					String.valueOf(aiSettingOption.isCodeBasedTestCreation()));

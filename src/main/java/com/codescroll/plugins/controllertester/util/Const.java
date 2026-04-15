@@ -105,8 +105,7 @@ public class Const {
 	public static final String CMD_ALL_FUNCTIONS = "--all-functions";
 	public static final String CMD_UNTESTED_FUNCTIONS = "--untested-functions";
 	public static final String CMD_STATEMENT_COVERAGE_GOAL = "--statement-coverage-goal";
-	public static final String CMD_MAX_RETRY_COUNT = "--max-retry-count";
-	
+
 	public static final String CMD_RESULT_FILE_PATH = "--result-file-path";
 	public static final String CMD_EXPORT_TESTS = "--export-tests";
 	

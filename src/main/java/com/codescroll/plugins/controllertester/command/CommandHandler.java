@@ -51,12 +51,12 @@ public class CommandHandler {
 		return new SelfHealingCommand(workspace, projectName, retryCount, autoCommit);
 	}
 	
-	public Command getAISelfHealingCommand(String retryCount) {
-		return new AISelfHealingCommand(workspace, projectName, retryCount);
+	public Command getAISelfHealingCommand() {
+		return new AISelfHealingCommand(workspace, projectName);
 	}
 
-	public Command getAITestCreationCommand(String coverageGoal, String retryCount, boolean forUntestedFunctions) {
-		return new AITestCreationCommand(workspace, projectName, coverageGoal, retryCount, forUntestedFunctions);
+	public Command getAITestCreationCommand(String coverageGoal, boolean forUntestedFunctions) {
+		return new AITestCreationCommand(workspace, projectName, coverageGoal, forUntestedFunctions);
 	}
 	
 	public FilePath getSelfHealedProjectPath() {
