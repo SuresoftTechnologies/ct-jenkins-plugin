@@ -1,14 +1,6 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
 	<style>
-		.hidden {
-			display: none;
-		}
-
-		.indent {
-			margin: -15 0 25 20;
-		}
-		
 		.section-box {
 			background-color: #f8f9fa;
 			border: 1px solid #dee2e6;
@@ -16,106 +8,154 @@
 			padding: 25px;
 			margin-bottom: 30px;
 		}
-
 		.section-box h3 {
 			margin-top: 0;
 			padding-bottom: 10px;
 			border-bottom: 2px solid #dee2e6;
 		}
+		.section-box h4 {
+			margin: 24px 0 12px 0;
+		}
+		.section-box h4:first-of-type {
+			margin-top: 8px;
+		}
+		.ai-summary-line {
+			margin: 0 0 8px 0;
+			font-weight: 600;
+		}
+		.ai-table {
+			width: auto;
+			min-width: 480px;
+			max-width: 720px;
+			border-collapse: collapse;
+			margin: 6px 0 18px 32px;
+			background-color: #ffffff;
+		}
+		.ai-table th, .ai-table td {
+			border-bottom: 1px solid #e5e7eb;
+			padding: 8px 12px;
+			text-align: left;
+			vertical-align: top;
+		}
+		.ai-table th {
+			background-color: #f1f3f5;
+			font-weight: 600;
+		}
+		.ai-table td.col-coverage, .ai-table th.col-coverage {
+			text-align: right;
+			white-space: nowrap;
+			width: 120px;
+		}
+		.ai-table td.col-file, .ai-table th.col-file {
+			white-space: nowrap;
+		}
+		.ai-coverage-line {
+			margin: 6px 0 0 0;
+		}
+		.ai-coverage-line .sep {
+			margin: 0 8px;
+			color: #6c757d;
+		}
 	</style>
 
 	<l:layout title="${%pageTitle}">
-        <l:side-panel> 
-        	<st:include page="sidepanel.jelly" it="${it.run}" optional="true" /> 
-        </l:side-panel>
-        <l:main-panel>
-        	<h2>${%pageTitle}</h2>
-        	<j:choose>
-			    <j:when test="${it.aiTestCreationResult == null and it.aiSelfHealingResult == null}">
-			        <p>${%pageError}</p>
-			    </j:when>
-			    <j:otherwise>
-			        <p>${%pageDescription}</p>
-			    </j:otherwise>
+		<l:side-panel>
+			<st:include page="sidepanel.jelly" it="${it.run}" optional="true" />
+		</l:side-panel>
+		<l:main-panel>
+			<h2>${%pageTitle}</h2>
+			<j:choose>
+				<j:when test="${it.aiTestCreationResult == null and it.aiSelfHealingResult == null}">
+					<p>${%pageError}</p>
+				</j:when>
+				<j:otherwise>
+					<p>${%pageDescription}</p>
+				</j:otherwise>
 			</j:choose>
-			<br/><br/>
-			
-			<!-- AI Test Creation Result-->
-			<div class="${it.aiTestCreationResult == null ? 'hidden' : ''}">
+
+			<!-- ===== AI Test Creation Result ===== -->
+			<j:if test="${it.aiTestCreationResult != null}">
 				<div class="section-box">
 					<h3>${%testCreationResult}</h3>
 
-					<j:if test="${it.aiTestCreationResult.summaryContents != null and it.aiTestCreationResult.summaryContents.summary != null}">
-						<!-- Summary -->
-						<h4>${%summary}</h4>
-						<j:forEach var="item" items="${it.getAICreationResultSummary()}">
-							<p class="indent">• ${item}</p>
-						</j:forEach>
-						
-						<!-- Coverage -->
-						<h4>${%coverage}</h4>
-						<j:forEach var="item" items="${it.getAICreationCoverageSummary()}">
-							<p class="indent">• ${item}</p>
-						</j:forEach>
-						
-						<!-- Successful File List -->
-						<j:if test="${!it.getSuccessfulCodeBasedCreationTests().isEmpty()}">
-							<h4>${%successfulTests}</h4>
-							<j:forEach var="item" items="${it.getSuccessfulCodeBasedCreationTests()}">
-								<p class="indent">• ${item}</p>
-							</j:forEach>
+					<h4>${%resultSection}</h4>
+					<j:forEach var="item" items="${it.creationSummaryItems}">
+						<p class="ai-summary-line">${item.key.title}: ${item.value}</p>
+						<j:if test="${it.hasRows(item)}">
+							<table class="ai-table">
+								<thead>
+									<tr>
+										<j:forEach var="col" items="${it.getColumnsFor(item)}">
+											<th class="col-${col.name().toLowerCase()}">${it.getColumnTitle(col)}</th>
+										</j:forEach>
+									</tr>
+								</thead>
+								<tbody>
+									<j:forEach var="row" items="${item.rows}">
+										<tr>
+											<j:forEach var="col" items="${it.getColumnsFor(item)}">
+												<td class="col-${col.name().toLowerCase()}">${it.getCellValue(row, col)}</td>
+											</j:forEach>
+										</tr>
+									</j:forEach>
+								</tbody>
+							</table>
 						</j:if>
-		
-						<!-- Failed File List -->
-						<j:if test="${!it.getFailedCodeBasedCreationTests().isEmpty()}">
-							<h4>${%failedCoverageTests}</h4>
-							<j:forEach var="item" items="${it.getFailedCodeBasedCreationTests()}">
-								<p class="indent">• ${item}</p>
+					</j:forEach>
+
+					<j:if test="${!it.creationCoverageItems.isEmpty()}">
+						<h4>${%statementCoverageSection}</h4>
+						<p class="ai-coverage-line">
+							<j:forEach var="cov" items="${it.creationCoverageItems}" varStatus="loop">
+								<j:if test="${!loop.first}"><span class="sep">·</span></j:if>
+								<span>${cov.key.title}: ${cov.value}</span>
 							</j:forEach>
-						</j:if>
-						
-						<!-- Compile-Error File List -->
-						<j:if test="${!it.getCompileErrorCodeBasedCreationTests().isEmpty()}">
-							<h4>${%errorTests}</h4>
-							<j:forEach var="item" items="${it.getCompileErrorCodeBasedCreationTests()}">
-								<p class="indent">• ${item}</p>
-							</j:forEach>
-						</j:if>
+						</p>
 					</j:if>
 				</div>
-			</div>
-			
-			<!-- AI Self Healing Result-->
-			<div class="${it.aiSelfHealingResult == null ? 'hidden' : ''}">
+			</j:if>
+
+			<!-- ===== AI Self Healing Result ===== -->
+			<j:if test="${it.aiSelfHealingResult != null}">
 				<div class="section-box">
 					<h3>${%selfHealingResult}</h3>
 
-					<j:if test="${it.aiSelfHealingResult.summaryContents != null and it.aiSelfHealingResult.summaryContents.summary != null}">
-						<!-- Summary -->
-						<h4>${%summary}</h4>
-						<j:forEach var="item" items="${it.getAISelfHealingResultSummary()}">
-							<p class="indent">• ${item}</p>
-						</j:forEach>
-						
-						<!-- Successful File List -->
-						<j:if test="${!it.getSuccessfulCodeBasedSelfHealingTests().isEmpty()}">
-							<h4>${%successfulTests}</h4>
-							<j:forEach var="item" items="${it.getSuccessfulCodeBasedSelfHealingTests()}">
-								<p class="indent">• ${item}</p>
-							</j:forEach>
-			            </j:if>
-		
-						<!-- Failed File List -->
-						<j:if test="${!it.getFailedCodeBasedSelfHealingTests().isEmpty()}">
-							<h4>${%failedTests}</h4>
-							<j:forEach var="item" items="${it.getFailedCodeBasedSelfHealingTests()}">
-								<p class="indent">• ${item}</p>
-							</j:forEach>
+					<h4>${%resultSection}</h4>
+					<j:forEach var="item" items="${it.selfHealingSummaryItems}">
+						<p class="ai-summary-line">${item.key.title}: ${item.value}</p>
+						<j:if test="${it.hasRows(item)}">
+							<table class="ai-table">
+								<thead>
+									<tr>
+										<j:forEach var="col" items="${it.getSelfHealingColumnsFor(item)}">
+											<th class="col-${col.name().toLowerCase()}">${it.getColumnTitle(col)}</th>
+										</j:forEach>
+									</tr>
+								</thead>
+								<tbody>
+									<j:forEach var="row" items="${item.rows}">
+										<tr>
+											<j:forEach var="col" items="${it.getSelfHealingColumnsFor(item)}">
+												<td class="col-${col.name().toLowerCase()}">${it.getCellValue(row, col)}</td>
+											</j:forEach>
+										</tr>
+									</j:forEach>
+								</tbody>
+							</table>
 						</j:if>
+					</j:forEach>
+
+					<j:if test="${!it.selfHealingCoverageItems.isEmpty()}">
+						<h4>${%statementCoverageSection}</h4>
+						<p class="ai-coverage-line">
+							<j:forEach var="cov" items="${it.selfHealingCoverageItems}" varStatus="loop">
+								<j:if test="${!loop.first}"><span class="sep">·</span></j:if>
+								<span>${cov.key.title}: ${cov.value}</span>
+							</j:forEach>
+						</p>
 					</j:if>
 				</div>
-			</div>
-        </l:main-panel>
-    </l:layout>
-	
+			</j:if>
+		</l:main-panel>
+	</l:layout>
 </j:jelly>
