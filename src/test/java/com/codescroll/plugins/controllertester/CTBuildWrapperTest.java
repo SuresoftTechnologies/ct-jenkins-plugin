@@ -2,14 +2,20 @@ package com.codescroll.plugins.controllertester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.jvnet.hudson.test.JenkinsRule;
 
+import com.codescroll.plugins.controllertester.ai.config.LiteLlmGlobalConfiguration;
 import com.codescroll.plugins.util.TestConst;
 import com.codescroll.plugins.util.TestUtils;
 
+import com.codescroll.plugins.controllertester.ai.model.AIService;
+
 import hudson.model.FreeStyleProject;
+import hudson.util.Secret;
 
 public class CTBuildWrapperTest {
 
@@ -28,9 +34,7 @@ public class CTBuildWrapperTest {
 		// [테스트 대상] 프로젝트에 wrapper 추가
 		CTBuildWrapper newWrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
 				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
-				TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_OPENAI_MODEL_OPTION,
-				TestConst.DUMMY_ANTHROPIC_MODEL_OPTION, TestConst.DUMMY_GOOGLE_MODEL_OPTION,
-				TestConst.DUMMY_AZURE_OPENAI_MODEL_OPTION, TestConst.DUMMY_LITELLM_MODEL_OPTION);
+				true, TestConst.DUMMY_AI_SERVER_OPTION, TestConst.DUMMY_OPENAI_MODEL_OPTION);
 		project.getBuildWrappersList().add(newWrapper);
 		
 		// form 적용이 정상적으로 이루어졌는지 체크
@@ -40,11 +44,76 @@ public class CTBuildWrapperTest {
 		assertThat(newWrapper.getLicenseOption()).isEqualTo(TestConst.FLOATING);
 		assertThat(newWrapper.getServerIp()).isEqualTo(TestConst.DUMMY_SERVER_IP);
 		assertThat(newWrapper.getPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
+		assertThat(newWrapper.isAiEnabled()).isTrue();
 		assertThat(newWrapper.getAiServiceOption()).isEqualTo(TestConst.DUMMY_AI_SERVER_OPTION);
-		assertThat(newWrapper.getOpenAiModel()).isEqualTo(TestConst.DUMMY_OPENAI_MODEL_OPTION);
-		assertThat(newWrapper.getAnthropicModel()).isEqualTo(TestConst.DUMMY_ANTHROPIC_MODEL_OPTION);
-		assertThat(newWrapper.getGoogleModel()).isEqualTo(TestConst.DUMMY_GOOGLE_MODEL_OPTION);
-		assertThat(newWrapper.getAzureOpenAiModel()).isEqualTo(TestConst.DUMMY_AZURE_OPENAI_MODEL_OPTION);
-		assertThat(newWrapper.getLiteLlmModel()).isEqualTo(TestConst.DUMMY_LITELLM_MODEL_OPTION);
+		assertThat(newWrapper.getAiModel()).isEqualTo(TestConst.DUMMY_OPENAI_MODEL_OPTION);
+	}
+
+	@Test
+	public void test_wrapper_configuration_does_not_overwrite_global_configuration() throws Exception {
+		CTBuildWrapper.DescriptorImpl descriptor = new CTBuildWrapper.DescriptorImpl();
+		descriptor.setGlobal(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP, TestConst.DUMMY_TEAM_PORT,
+				TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT);
+
+		// 전역 설정과 다른 값으로 wrapper를 생성해도 전역 설정이 변경되지 않아야 한다
+		new CTBuildWrapper("D:\\other\\ct", "9.9.9.9", "59999", TestConst.FLOATING, "8.8.8.8", "58888",
+				true, "LITELLM", TestConst.DUMMY_OPENAI_MODEL_OPTION);
+
+		assertThat(descriptor.getGlobalCtPath()).isEqualTo(TestConst.DUMMY_CT_PATH);
+		assertThat(descriptor.getGlobalTeamAddress()).isEqualTo(TestConst.DUMMY_TEAM_IP);
+		assertThat(descriptor.getGlobalTeamPort()).isEqualTo(TestConst.DUMMY_TEAM_PORT);
+		assertThat(descriptor.getGlobalServerIp()).isEqualTo(TestConst.DUMMY_SERVER_IP);
+		assertThat(descriptor.getGlobalPort()).isEqualTo(TestConst.DUMMY_SERVER_PORT);
+	}
+
+	@Test
+	public void test_ai_server_setting_uses_job_service_and_job_model_first() {
+		CTBuildWrapper.DescriptorImpl descriptor = new CTBuildWrapper.DescriptorImpl();
+		descriptor.setGlobal(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP, TestConst.DUMMY_TEAM_PORT,
+				TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT);
+		descriptor.setGlobalAiServerConfigurations(Arrays.asList(
+				new LiteLlmGlobalConfiguration(Secret.fromString("litellm-key"), "http://litellm.example.com")));
+
+		CTBuildWrapper wrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
+				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
+				true, "LITELLM", "job-litellm-model");
+
+		AIServerConfiguration setting = AIServerConfiguration.resolve(wrapper, descriptor);
+
+		assertThat(setting.getService()).isEqualTo(AIService.LITELLM);
+		assertThat(setting.getModel()).isEqualTo("job-litellm-model");
+		assertThat(setting.getApiKey()).isEqualTo("litellm-key");
+		assertThat(setting.getOptionalBaseUrl()).isEqualTo("http://litellm.example.com");
+	}
+
+	@Test
+	public void test_unchecked_ai_option_disables_ai_even_if_service_is_selected() {
+		CTBuildWrapper.DescriptorImpl descriptor = new CTBuildWrapper.DescriptorImpl();
+		descriptor.setGlobal(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP, TestConst.DUMMY_TEAM_PORT,
+				TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT);
+
+		CTBuildWrapper wrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
+				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
+				false, "OPENAI", TestConst.DUMMY_OPENAI_MODEL_OPTION);
+
+		AIServerConfiguration setting = AIServerConfiguration.resolve(wrapper, descriptor);
+
+		assertThat(setting.isEnabled()).isFalse();
+	}
+
+	@Test
+	public void test_ai_server_setting_requires_job_model_for_selected_service() {
+		CTBuildWrapper.DescriptorImpl descriptor = new CTBuildWrapper.DescriptorImpl();
+		descriptor.setGlobal(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP, TestConst.DUMMY_TEAM_PORT,
+				TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT);
+
+		CTBuildWrapper wrapper = new CTBuildWrapper(TestConst.DUMMY_CT_PATH, TestConst.DUMMY_TEAM_IP,
+				TestConst.DUMMY_TEAM_PORT, TestConst.FLOATING, TestConst.DUMMY_SERVER_IP, TestConst.DUMMY_SERVER_PORT,
+				true, "OPENAI", "");
+
+		AIServerConfiguration setting = AIServerConfiguration.resolve(wrapper, descriptor);
+
+		assertThat(setting.getService()).isEqualTo(AIService.OPENAI);
+		assertThat(setting.getValidationMessage()).isEqualTo(Messages.AIServerConfiguration_MissingModel());
 	}
 }

@@ -13,13 +13,14 @@
 		<f:textbox default="${descriptor.globalTeamPort}"/>
 	</f:entry>
 	
+	<j:set var="licenseOption" value="${instance.licenseOption ?: descriptor.globalLicenseOption ?: 'NODELOCKED'}"/>
 	<f:entry title="${%license_properties_title}" field="licenseOption">
-		<f:radio name="licenseOption" title="Node-locked" value="NODELOCKED" checked="${descriptor.globalLicenseOption == 'NODELOCKED'}">
+		<f:radio name="licenseOption" title="Node-locked" value="NODELOCKED" checked="${licenseOption == 'NODELOCKED'}">
 			<f:nested>
 				${%node_locked_description}
 			</f:nested>
 	    </f:radio>
-		<f:radio name="licenseOption" title="Floating" value="FLOATING" checked="${descriptor.globalLicenseOption == 'FLOATING'}">
+		<f:radio name="licenseOption" title="Floating" value="FLOATING" checked="${licenseOption == 'FLOATING'}">
 		    <f:nested>
 		    	<f:entry title="${%server_ip_title}" field="serverIp">
 					<f:textbox default="${descriptor.globalServerIp}"/>
@@ -32,66 +33,65 @@
 	    </f:radio>
 	</f:entry>
 	
-	<f:entry title="${%ai_properties_title}" field="aiServiceOption">
-		<f:radio name="aiServiceOption" title="${%litellm_title}" value="LITELLM"
-		         checked="${descriptor.globalAiServiceOption == 'LITELLM'}">
-		    <f:nested>
-		        <f:entry title="${%ai_model_title}" field="liteLlmModel">
-		            <f:textbox default="${descriptor.globalLiteLlmModel}"/>
-		        </f:entry>
-		        <f:entry title="${%api_key_title}">
-		            ${%api_key_description}
-		        </f:entry>
-		    </f:nested>
-	    </f:radio>
-	
-	    <f:radio name="aiServiceOption" title="${%openai_title}" value="OPENAI"
-	             checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
-	        <f:nested>
-	            <f:entry title="${%ai_model_title}" field="openAiModel">
-	                <f:select default="${descriptor.globalOpenAiModel}" />
-	            </f:entry>
-	            <f:entry title="${%api_key_title}">
-	                ${%api_key_description}
-	            </f:entry>
-	        </f:nested>
-	    </f:radio>
-	
-	    <f:radio name="aiServiceOption" title="${%azure_openai_title}" value="AZURE_OPENAI"
-	             checked="${descriptor.globalAiServiceOption == 'AZURE_OPENAI'}">
-	        <f:nested>
-	            <f:entry title="${%ai_model_title}" field="azureOpenAiModel">
-	                <f:select default="${descriptor.globalAzureOpenAiModel}" />
-	            </f:entry>
-	            <f:entry title="${%api_key_title}">
-	                ${%api_key_description}
-	            </f:entry>
-	        </f:nested>
-	    </f:radio>
-	
-	    <f:radio name="aiServiceOption" title="${%anthropic_title}" value="ANTHROPIC"
-	             checked="${descriptor.globalAiServiceOption == 'ANTHROPIC'}">
-	        <f:nested>
-	            <f:entry title="${%ai_model_title}" field="anthropicModel">
-	                <f:select default="${descriptor.globalAnthropicModel}" />
-	            </f:entry>
-	            <f:entry title="${%api_key_title}">
-	                ${%api_key_description}
-	            </f:entry>
-	        </f:nested>
-	    </f:radio>
-	
-	    <f:radio name="aiServiceOption" title="${%google_title}" value="GOOGLE"
-	             checked="${descriptor.globalAiServiceOption == 'GOOGLE'}">
-	        <f:nested>
-	            <f:entry title="${%ai_model_title}" field="googleModel">
-	                <f:select default="${descriptor.globalGoogleModel}" />
-	            </f:entry>
-	            <f:entry title="${%api_key_title}">
-	                ${%api_key_description}
-	            </f:entry>
-	        </f:nested>
-	    </f:radio>
+	<f:entry>
+		<f:optionalBlock title="${%ai_properties_title}" field="aiEnabled" inline="true">
+			<f:nested>
+				<f:entry>
+					${%api_key_description}
+				</f:entry>
+
+				<f:entry title="${%ai_service_title}" field="aiServiceOption">
+					<f:select clazz="alira-ai-service" />
+				</f:entry>
+
+				<f:entry title="${%ai_model_title}">
+					<input type="hidden" name="_.aiModel" class="alira-ai-model-value" value="${instance.aiModel}" />
+					<f:select field="aiModelSelect" value="${instance.aiServiceOption != 'LITELLM' ? instance.aiModel : ''}" clazz="alira-ai-model-select" fillDependsOn="ctPath aiEnabled aiServiceOption" />
+					<f:textbox name="_.aiModelText" value="${instance.aiServiceOption == 'LITELLM' ? instance.aiModel : ''}" clazz="alira-ai-model-text" disabled="true" style="display:none" />
+				</f:entry>
+			</f:nested>
+		</f:optionalBlock>
 	</f:entry>
+
+	<script>
+		Behaviour.specify("SELECT.alira-ai-service", "alira-ai-model-mode", 0, function(serviceSelect) {
+			function findModelControl(selector) {
+				var block = serviceSelect.closest(".optional-block") || document;
+				return block.querySelector(selector);
+			}
+
+			function updateModelMode() {
+				var modelSelect = findModelControl("SELECT.alira-ai-model-select");
+				var modelText = findModelControl("INPUT.alira-ai-model-text");
+				var modelValue = findModelControl("INPUT.alira-ai-model-value");
+				if (!modelSelect || !modelText || !modelValue) {
+					return;
+				}
+
+				var useTextModel = serviceSelect.value === "LITELLM";
+				var selectContainer = modelSelect.closest(".jenkins-select") || modelSelect;
+				selectContainer.style.display = useTextModel ? "none" : "";
+				modelText.style.display = useTextModel ? "" : "none";
+				modelSelect.disabled = useTextModel;
+				modelText.disabled = !useTextModel;
+				modelValue.value = useTextModel ? modelText.value : modelSelect.value;
+			}
+
+			var modelSelect = findModelControl("SELECT.alira-ai-model-select");
+			var modelText = findModelControl("INPUT.alira-ai-model-text");
+			var form = serviceSelect.closest("form");
+			serviceSelect.addEventListener("change", updateModelMode);
+			if (modelSelect) {
+				modelSelect.addEventListener("change", updateModelMode);
+			}
+			if (modelText) {
+				modelText.addEventListener("input", updateModelMode);
+			}
+			if (form) {
+				form.addEventListener("submit", updateModelMode);
+			}
+			updateModelMode();
+		});
+	</script>
 	
 </j:jelly>

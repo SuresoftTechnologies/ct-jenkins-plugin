@@ -12,25 +12,6 @@ public class AIServerRegisterCommand implements Command {
 	private FilePath workspace;
 	private String optionParam;
 	
-	/**
-	 * 클라우드 서비스 (OpenAI, Anthropic, Google)
-	 */
-	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey) {
-		// --ai -O "--service 'OpenAI' --model 'gpt-5' --api-key 'API_KEY'"
-		this(workspace, aiService, model, apiKey, null, null);
-	}
-	
-	/**
-	 * Base URL이 필요한 서비스 (LiteLLM)
-	 */
-	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey, String baseUrl) {
-		// --ai -O "--service 'LiteLLM' --model 'openai/gpt-4.1' --api-key 'API_KEY' --base-url 'http://...'"
-		this(workspace, aiService, model, apiKey, baseUrl, null);
-	}
-
-	/**
-	 * Base URL + API Version이 필요한 서비스 (Azure OpenAI)
-	 */
 	public AIServerRegisterCommand(FilePath workspace, AIService aiService, String model, String apiKey, String baseUrl, String apiVersion) {
 		// --ai -O "--service 'Azure OpenAI' --model 'gpt-5-mini' --api-key 'API_KEY' --base-url 'https://...' --api-version '2024-xx-xx'"
 		this.workspace = workspace;
