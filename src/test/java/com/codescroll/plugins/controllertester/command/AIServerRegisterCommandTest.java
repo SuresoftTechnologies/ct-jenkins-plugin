@@ -29,7 +29,7 @@ public class AIServerRegisterCommandTest {
 
 		// [테스트 대상] OpenAI AI 서버 등록 커맨드 생성
 		AIServerRegisterCommand command = new AIServerRegisterCommand(workspace, AIService.OPENAI,
-				TestConst.DUMMY_OPENAI_MODEL_OPTION, TestConst.DUMMY_OPENAI_KEY_OPTION);
+				TestConst.DUMMY_OPENAI_MODEL_OPTION, TestConst.DUMMY_OPENAI_KEY_OPTION, null, null);
 		String result = command.getCommand(false).toList().toString();
 
 		// 커맨드 토큰 체크
@@ -55,7 +55,7 @@ public class AIServerRegisterCommandTest {
 		// [테스트 대상] LiteLLM AI 서버 등록 커맨드 생성
 		AIServerRegisterCommand command = new AIServerRegisterCommand(workspace, AIService.LITELLM,
 				TestConst.DUMMY_LITELLM_MODEL_OPTION, TestConst.DUMMY_LITELLM_KEY_OPTION,
-				TestConst.DUMMY_LITELLM_BASE_URL);
+				TestConst.DUMMY_LITELLM_BASE_URL, null);
 		String result = command.getCommand(false).toList().toString();
 
 		// 커맨드 토큰 체크
@@ -109,7 +109,7 @@ public class AIServerRegisterCommandTest {
 
 		// [테스트 대상] Anthropic AI 서버 등록 커맨드 생성 (Linux)
 		AIServerRegisterCommand command = new AIServerRegisterCommand(workspace, AIService.ANTHROPIC,
-				TestConst.DUMMY_ANTHROPIC_MODEL_OPTION, TestConst.DUMMY_ANTHROPIC_KEY_OPTION);
+				TestConst.DUMMY_ANTHROPIC_MODEL_OPTION, TestConst.DUMMY_ANTHROPIC_KEY_OPTION, null, null);
 		String result = command.getCommand(true).toList().toString();
 
 		// 커맨드 토큰 체크

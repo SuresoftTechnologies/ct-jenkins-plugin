@@ -34,75 +34,12 @@
 		    </f:radio>
 		</f:entry>
 		
-		<f:entry title="${%ai_properties_title}" field="globalAiServiceOption">
-			<f:radio name="globalAiServiceOption" title="${%litellm_title}" value="LITELLM" checked="${descriptor.globalAiServiceOption == 'LITELLM'}">
-				<f:nested>
-					<f:entry title="${%ai_model_title}" field="globalLiteLlmModel">
-						<f:textbox default="${descriptor.globalLiteLlmModel}"/>
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalLiteLlmKey">
-						<f:password/>
-					</f:entry>
-					<f:entry title="${%base_url_title}" field="globalLiteLlmBaseUrl">
-						<f:textbox default="${descriptor.globalLiteLlmBaseUrl}"/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
-			<f:radio name="globalAiServiceOption" title="${%openai_title}" value="OPENAI" checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalOpenAiModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
-						<f:password/>
-					</f:entry>
-					<f:entry title="${%base_url_title}" field="globalOpenAiBaseUrl">
-						<f:textbox default="${descriptor.globalOpenAiBaseUrl}"/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
-		    <f:radio name="globalAiServiceOption" title="${%azure_openai_title}" value="AZURE_OPENAI" checked="${descriptor.globalAiServiceOption == 'AZURE_OPENAI'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalAzureOpenAiModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalAzureOpenAiKey">
-						<f:password/>
-					</f:entry>
-					<f:entry title="${%base_url_title}" field="globalAzureOpenAiBaseUrl">
-						<f:textbox default="${descriptor.globalAzureOpenAiBaseUrl}"/>
-					</f:entry>
-					<f:entry title="${%api_version_title}" field="globalAzureOpenAiApiVersion">
-						<f:textbox default="${descriptor.globalAzureOpenAiApiVersion}"/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
-		    <f:radio name="globalAiServiceOption" title="${%anthropic_title}" value="ANTHROPIC" checked="${descriptor.globalAiServiceOption == 'ANTHROPIC'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalAnthropicModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalAnthropicKey">
-						<f:password/>
-					</f:entry>
-					<f:entry title="${%base_url_title}" field="globalAnthropicBaseUrl">
-						<f:textbox default="${descriptor.globalAnthropicBaseUrl}"/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
-		    <f:radio name="globalAiServiceOption" title="${%google_title}" value="GOOGLE" checked="${descriptor.globalAiServiceOption == 'GOOGLE'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalGoogleModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalGoogleKey">
-						<f:password/>
-					</f:entry>
-					<f:entry title="${%base_url_title}" field="globalGoogleBaseUrl">
-						<f:textbox default="${descriptor.globalGoogleBaseUrl}"/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
+		<f:entry title="${%ai_server_configurations_title}">
+			<f:repeatableHeteroProperty field="globalAiServerConfigurations"
+					addCaption="${%ai_server_configurations_add}"
+					hasHeader="true"
+					honorOrder="true"
+					oneEach="true" />
 		</f:entry>
 		
 	</f:section>
