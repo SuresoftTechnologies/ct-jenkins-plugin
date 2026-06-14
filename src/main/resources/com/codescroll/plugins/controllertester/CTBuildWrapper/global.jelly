@@ -34,47 +34,12 @@
 		    </f:radio>
 		</f:entry>
 		
-		<f:entry title="${%ai_properties_title}" field="globalAiServiceOption">
-			<f:radio name="globalAiServiceOption" title="${%alira_title}" value="ALIRA" checked="${descriptor.globalAiServiceOption == 'ALIRA'}">
-				<f:nested>
-			    	<f:entry title="${%server_ip_title}" field="globalAliraIp">
-						<f:textbox default="${descriptor.globalAliraIp}"/>
-					</f:entry>
-					<f:entry title="${%port_title}" field="globalAliraPort">
-						<f:textbox default="${descriptor.globalAliraPort}"/>
-					</f:entry>
-			    </f:nested>
-		    </f:radio>
-			<f:radio name="globalAiServiceOption" title="${%openai_title}" value="OPENAI" checked="${descriptor.globalAiServiceOption == 'OPENAI'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalOpenAiModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalOpenAiKey">
-						<f:password/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
-		    <f:radio name="globalAiServiceOption" title="${%anthropic_title}" value="ANTHROPIC" checked="${descriptor.globalAiServiceOption == 'ANTHROPIC'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalAnthropicModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalAnthropicKey">
-						<f:password/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
-		    <f:radio name="globalAiServiceOption" title="${%google_title}" value="GOOGLE" checked="${descriptor.globalAiServiceOption == 'GOOGLE'}">
-			    <f:nested>
-					<f:entry title="${%ai_model_title}" field="globalGoogleModel">
-						<f:select />
-					</f:entry>
-					<f:entry title="${%api_key_title}" field="globalGoogleKey">
-						<f:password/>
-					</f:entry>
-				</f:nested>
-		    </f:radio>
+		<f:entry title="${%ai_server_configurations_title}">
+			<f:repeatableHeteroProperty field="globalAiServerConfigurations"
+					addCaption="${%ai_server_configurations_add}"
+					hasHeader="true"
+					honorOrder="true"
+					oneEach="true" />
 		</f:entry>
 		
 	</f:section>

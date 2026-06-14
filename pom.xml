@@ -35,7 +35,7 @@ THE SOFTWARE.
   </parent>
   <groupId>com.codescroll.plugins</groupId>
   <artifactId>ct-jenkins-plugin</artifactId>
-  <version>1.4.1</version>
+  <version>1.4.2</version>
   <packaging>hpi</packaging>
   <name>CT</name>
   <url>https://github.com/jenkinsci/${project.artifactId}</url>

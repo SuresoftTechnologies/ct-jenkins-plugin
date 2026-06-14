@@ -113,6 +113,7 @@ public class Const {
 	
 	public static final String TEAM_ADDRESS = "$TEAM_ADDRESS";
 	public static final String TEAM_PORT = "$TEAM_PORT";
+	public static final String AI_SERVER_REGISTERED = "$AI_SERVER_REGISTERED";
 	
 	public static final String NAME = "$NAME";
 	public static final String OUTPUT_DIR = "$OUTPUT_DIR";

@@ -174,7 +174,13 @@ public class CTDefaultBuilder extends Builder implements SimpleBuildStep {
 		ProjectSettingOption projectSettingOption = new ProjectSettingOption(projectOption, projectName, localProjectPath, localProjectMappingFilePath);
 		SourceCodeUpdateOption sourceCodeSettingOption = new SourceCodeUpdateOption(sourceCodeOption, gitSourcePath, gitSourceRootPath, gitSourceBranch, credentialsId);
 		TestExecutionOption generalSelfHealingOption = new TestExecutionOption(selfHealing, retryCount, autoCommit, createTest);
-		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing, codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal, codeBasedTestRetryCount, testCreationScope);
+		boolean aiServerRegistered = Boolean.parseBoolean(env.get(Const.AI_SERVER_REGISTERED));
+		if ((codeBasedSelfHealing || codeBasedTestCreation) && !aiServerRegistered) {
+			listener.getLogger().println(Messages.AIExecutionOption_SkippedBecauseServerNotRegistered());
+		}
+		AIExecutionOption aiSettingOption = new AIExecutionOption(env.get(Const.CTPATH), codeBasedSelfHealing,
+				codeBasedSelfHealingRetryCount, codeBasedTestCreation, codeBasedTestCoverageGoal,
+				codeBasedTestRetryCount, testCreationScope, aiServerRegistered);
 		ReportOption reportOption = new ReportOption(htmlReport, pdfReport);
 		
 		DefaultBuildPerformer defaultBuildPerformer = new DefaultBuildPerformer(List.of(projectSettingOption,

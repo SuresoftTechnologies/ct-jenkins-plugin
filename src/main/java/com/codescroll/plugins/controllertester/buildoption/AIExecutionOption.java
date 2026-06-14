@@ -28,10 +28,11 @@ public class AIExecutionOption implements IBuildOption {
 	private final String codeBasedTestCoverageGoal;
 	private final String codeBasedTestRetryCount;
 	private final String testCreationScope;
+	private final boolean aiServerRegistered;
 
 	public AIExecutionOption(String ctPath, boolean codeBasedSelfHealing, String codeBasedSelfHealingRetryCount,
 			boolean codeBasedTestCreation, String codeBasedTestCoverageGoal, String codeBasedTestRetryCount,
-			String testCreationScope) {
+			String testCreationScope, boolean aiServerRegistered) {
 		this.ctPath = new FilePath(new File(ctPath));
 		this.codeBasedSelfHealing = codeBasedSelfHealing;
 		this.codeBasedSelfHealingRetryCount = codeBasedSelfHealingRetryCount;
@@ -39,6 +40,7 @@ public class AIExecutionOption implements IBuildOption {
 		this.codeBasedTestCoverageGoal = codeBasedTestCoverageGoal;
 		this.codeBasedTestRetryCount = codeBasedTestRetryCount;
 		this.testCreationScope = testCreationScope;
+		this.aiServerRegistered = aiServerRegistered;
 	}
 
 	public boolean isCodeBasedSelfHealing() {
@@ -67,6 +69,9 @@ public class AIExecutionOption implements IBuildOption {
 
 	@Override
 	public boolean isEnabled() {
+		if (!aiServerRegistered) {
+			return false;
+		}
 		if (!CTVersionValidator.canUseCodeBasedTestCreationAndSelfHealing(ctPath)) {
 			return false;
 		}
