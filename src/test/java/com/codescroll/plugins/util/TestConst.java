@@ -33,7 +33,7 @@ public class TestConst {
 
 	public static final String DUMMY_LITELLM_MODEL_OPTION = "openai/gpt-4.1";
 	public static final String DUMMY_LITELLM_KEY_OPTION = "mno7890";
-	public static final String DUMMY_LITELLM_BASE_URL = "http://10.10.10.200:19630/";
+	public static final String DUMMY_LITELLM_BASE_URL = "http://litellm.example.test:8080/";
 	
 	public static final String DUMMY_MAPPING_FILE_PATH = "D:\\user\\PathMappingFile.csv";
 }

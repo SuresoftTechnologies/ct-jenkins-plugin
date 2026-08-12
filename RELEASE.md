@@ -1,32 +1,29 @@
-# 릴리즈 & 패치 관리 가이드
+# Release Policy
 
-플러그인 **major 버전 = 호환성 라인**이다. 구버전 제품(CT) 고객을 위한 패치를 어떻게 분기·배포하는지 정의한다.
+## Support policy
 
-## 호환성 경계는 major로 가른다
+The plugin major version identifies an officially supported CT compatibility line.
 
-플러그인은 설치된 제품 버전을 런타임에 확인해 기능을 분기한다(`CTVersionValidator`, forward-only).
-변경은 두 종류이며, 이 구분이 major 증분 기준이다.
+| Plugin line | Officially supported CT version | Status |
+| --- | --- | --- |
+| 2.x | 2026.06 or later | Current development line |
+| 1.x | 2025.12 or earlier | Maintenance only |
 
-- **Additive** — 기능을 *추가*만 하고 기존 CLI 규약/결과 포맷은 그대로.
-  구제품에선 그 기능만 꺼질 뿐 깨지지 않는다 → **major 유지**, minor/patch 증분.
-- **하드 브레이크** — 기존 기능의 규약(인자·포맷·경로)을 **하위호환 깨지게 변경**.
-  구제품에서 실제로 망가진다 → **major 를 올리고 이전 major 와 호환성을 끊는다.**
+Runtime feature gates do not change this support policy. `CTVersionValidator` checks whether a specific feature can run with an installed CT version; for example, source synchronization requires CT 2024.12 or later, and AI features require CT 2025.12 or later.
 
-## 브랜치 모델 (lazy)
+## Versioning rules
 
-- `master` = 현재 major 릴리즈 라인.
-- 레거시 major 에 **패치가 실제 필요해진 시점에만** `release/v<major>` 브랜치(예: `release/v1`)를 마지막 릴리즈 태그에서 생성한다.
-- 같은 major 안에서 minor/patch 를 증분하고, 릴리즈마다 태그를 단다.
+- Use a minor or patch release for additive changes that preserve existing CT CLI arguments and result formats.
+- Start a new major line when a change breaks compatibility with previous CT CLI arguments, paths, or result formats.
+- Keep compatibility checks in `CTVersionValidator` when a feature has a CT version requirement.
 
-## 패치 워크플로우
+## Release steps
 
-1. 고객의 (제품 버전, 설치된 플러그인 버전)을 확인한다.
-2. 현재 major면 → **master 에서 수정 후 릴리즈.**
-3. 레거시 major면 → `release/v<major>`(없으면 생성)에서 수정 → minor/patch 증분 → 태그 → HPI 전달.
+1. Verify the target CT compatibility line.
+2. Update the plugin version in `pom.xml`.
+3. Run the test suite and build the HPI artifact with `mvn clean package`.
+4. Tag the release and publish the HPI through the approved distribution channel.
 
-## 호환성 라인
+## Legacy maintenance
 
-| major | 지원 제품 | 라인 | 상태 |
-|-------|----------|------|------|
-| 2.x | 2026.06 이상 | `master` | active |
-| 1.x | 2025.12 이하 | `release/v1` | 유지보수 (신규 기능 없음) |
+Create a `release/v<major>` branch only when a maintenance fix is required for a legacy major line. Do not add new features to a legacy line.
